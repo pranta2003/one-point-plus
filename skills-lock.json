@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "anti-slop-design": {
+      "commit": "071fd3c40a57d1e6bd6953b4d10974afb4626d04",
+      "computedHash": "5a5c6b208febb30f43752bc75b0906f37661ebc25b27a5dcd3353243d133d4c5",
+      "skillPath": "SKILL.md",
+      "source": "wwewtech/anti-slop-design",
+      "sourceType": "github"
+    },
+    "spec-driven-development": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "e560111a2823150a1be6d5a264cd3449dbdb9c67de011eea29204b4dee438e58",
+      "skillPath": "skills/spec-driven-development/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "unmistakable": {
+      "commit": "c65eddbd81bc7611fcc1fbe555d81769d9fd69bb",
+      "computedHash": "dcacebb5623cf152a130075014485396c75c74f23422d0d8953f97c9d144583f",
+      "skillPath": "SKILL.md",
+      "source": "AntonioCardenas/unmistakable",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
