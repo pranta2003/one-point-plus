@@ -1,0 +1,70 @@
+"use client";
+
+import React from "react";
+import { Shirt } from "lucide-react";
+import { useStore } from "@/context/StoreProvider";
+
+interface RealPhotoSlotProps {
+  url?: string | null;
+  alt: string;
+  productName?: string;
+  fabric?: string;
+  priority?: boolean;
+  className?: string;
+}
+
+export function RealPhotoSlot({
+  url,
+  alt,
+  productName,
+  fabric,
+  priority = false,
+  className = "",
+}: RealPhotoSlotProps) {
+  const { locale } = useStore();
+  const hasRealPhoto = Boolean(url && url.trim().length > 0);
+
+  if (hasRealPhoto && url) {
+    return (
+      <div
+        className={`relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)] ${className}`}
+      >
+        <img
+          src={url}
+          alt={alt}
+          width={600}
+          height={800}
+          loading={priority ? "eager" : "lazy"}
+          className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col items-center justify-center p-4 text-center ${className}`}
+    >
+      <div className="transition-transform duration-200 ease-out group-hover:scale-[1.03] flex flex-col items-center">
+        <Shirt
+          className="h-6 w-6 text-[var(--color-text-muted)] mb-2"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <span className="text-[12px] font-semibold text-[var(--color-text)]">
+          {locale === "bn" ? "রিয়েল ছবি আপলোড করুন" : "Upload Real Photo"}
+        </span>
+        {productName && (
+          <span className="text-[12px] text-[var(--color-text-muted)] mt-1 line-clamp-2">
+            {productName}
+          </span>
+        )}
+        {fabric && (
+          <span className="mt-2 inline-block px-2 py-0.5 border border-[var(--color-border)] bg-[var(--color-bg)] text-[12px] text-[var(--color-text-muted)]">
+            {fabric}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
