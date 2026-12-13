@@ -19,6 +19,7 @@ import { getFacebookPageUrl } from "@/lib/facebook";
 
 export function CartDrawer() {
   const {
+    locale,
     settings,
     cart,
     cartCount,
@@ -52,13 +53,15 @@ export function CartDrawer() {
           <Drawer.Dialog className="p-0 flex flex-col h-full">
             <Drawer.Header className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
               <Drawer.Heading className="text-[16px] font-bold text-[var(--color-text)] tabular-nums">
-                শপিং ব্যাগ ({cartCount})
+                {locale === "bn"
+                  ? `শপিং ব্যাগ (${cartCount})`
+                  : `Shopping Bag (${cartCount})`}
               </Drawer.Heading>
               <button
                 type="button"
                 onClick={close}
-                aria-label="ব্যাগ বন্ধ করুন"
-                className="inline-flex items-center justify-center h-11 w-11 text-[var(--color-text)] hover:bg-[var(--color-surface)]"
+                aria-label={locale === "bn" ? "ব্যাগ বন্ধ করুন" : "Close bag"}
+                className="inline-flex items-center justify-center h-11 w-11 text-[var(--color-text)] hover:bg-[var(--color-ivory)]"
               >
                 <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -73,17 +76,21 @@ export function CartDrawer() {
                     aria-hidden="true"
                   />
                   <p className="text-[15px] font-semibold text-[var(--color-text)]">
-                    আপনার ব্যাগ এখন খালি
+                    {locale === "bn"
+                      ? "আপনার ব্যাগ এখন খালি"
+                      : "Your bag is currently empty"}
                   </p>
                   <p className="text-[13px] text-[var(--color-text-muted)] mt-1 mb-5">
-                    উইন্টার হুডি, পোলো টি-শার্ট বা ফরমাল শার্ট থেকে আপনার পছন্দের পণ্য যোগ করুন।
+                    {locale === "bn"
+                      ? "উইন্টার হুডি, পোলো টি-শার্ট বা ফর্মাল শার্ট থেকে আপনার পছন্দের পণ্য যোগ করুন।"
+                      : "Add Winter Hoodies, Polo T-Shirts, or Formal Shirts to place a COD order."}
                   </p>
                   <Link
                     href="/shop"
                     onClick={close}
                     className="inline-flex items-center justify-center h-11 px-6 bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[var(--radius-sm)]"
                   >
-                    কালেকশন দেখুন
+                    {locale === "bn" ? "কালেকশন দেখুন" : "Browse Collection"}
                   </Link>
                 </div>
               ) : (
@@ -93,12 +100,14 @@ export function CartDrawer() {
                       <Link
                         href={`/products/${item.slug}`}
                         onClick={close}
-                        className="w-16 aspect-[3/4] shrink-0 bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center overflow-hidden"
+                        className="w-16 aspect-[3/4] shrink-0 bg-[var(--color-ivory)] border border-[var(--color-border)] flex items-center justify-center overflow-hidden"
                       >
                         {item.image_url ? (
                           <img
                             src={item.image_url}
-                            alt={item.name_en}
+                            alt={
+                              locale === "bn" ? item.name_bn : item.name_en
+                            }
                             width={64}
                             height={85}
                             className="h-full w-full object-cover"
@@ -118,13 +127,14 @@ export function CartDrawer() {
                           onClick={close}
                           className="block text-[14px] font-medium text-[var(--color-text)] truncate hover:underline"
                         >
-                          {item.name_bn}
+                          {locale === "bn" ? item.name_bn : item.name_en}
                         </Link>
                         <p className="text-[12px] text-[var(--color-text-muted)] mt-0.5">
-                          {item.colour} · সাইজ {item.size}
+                          {item.colour} ·{" "}
+                          {locale === "bn" ? "সাইজ" : "Size"} {item.size}
                         </p>
                         <p className="text-[13px] font-bold text-[var(--color-text)] mt-1 tabular-nums">
-                          {formatPriceTk(item.price_tk, "bn")}
+                          {formatPriceTk(item.price_tk, locale)}
                         </p>
 
                         <div className="flex items-center justify-between mt-2.5">
@@ -132,8 +142,10 @@ export function CartDrawer() {
                             <button
                               type="button"
                               onClick={() => updateCartQty(item.key, item.qty - 1)}
-                              aria-label="পরিমাণ কমান"
-                              className="h-8 w-8 inline-flex items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-surface)]"
+                              aria-label={
+                                locale === "bn" ? "পরিমাণ কমান" : "Decrease quantity"
+                              }
+                              className="h-8 w-8 inline-flex items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-ivory)]"
                             >
                               <Minus
                                 className="h-4 w-4"
@@ -147,8 +159,10 @@ export function CartDrawer() {
                             <button
                               type="button"
                               onClick={() => updateCartQty(item.key, item.qty + 1)}
-                              aria-label="পরিমাণ বাড়ান"
-                              className="h-8 w-8 inline-flex items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-surface)]"
+                              aria-label={
+                                locale === "bn" ? "পরিমাণ বাড়ান" : "Increase quantity"
+                              }
+                              className="h-8 w-8 inline-flex items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-ivory)]"
                             >
                               <Plus
                                 className="h-4 w-4"
@@ -169,7 +183,7 @@ export function CartDrawer() {
                               strokeWidth={1.5}
                               aria-hidden="true"
                             />
-                            <span>মুছুন</span>
+                            <span>{locale === "bn" ? "মুছুন" : "Remove"}</span>
                           </button>
                         </div>
                       </div>
@@ -180,16 +194,19 @@ export function CartDrawer() {
             </Drawer.Body>
 
             {cart.length > 0 && (
-              <Drawer.Footer className="p-4 border-t border-[var(--color-border)] bg-[var(--color-surface)] flex flex-col gap-3">
-                {/* Inside vs Outside Dhaka zone toggle */}
+              <Drawer.Footer className="p-4 border-t border-[var(--color-border)] bg-[var(--color-ivory)] flex flex-col gap-3">
                 <div>
                   <p className="text-[12px] font-medium text-[var(--color-text-muted)] mb-1.5">
-                    ডেলিভারি জোন নির্বাচন করুন (ক্যাশ অন ডেলিভারি):
+                    {locale === "bn"
+                      ? "ডেলিভারি জোন নির্বাচন করুন (ক্যাশ অন ডেলিভারি):"
+                      : "Select Delivery Zone (Cash on Delivery):"}
                   </p>
                   <div
                     className="grid grid-cols-2 gap-2"
                     role="group"
-                    aria-label="ডেলিভারি জোন"
+                    aria-label={
+                      locale === "bn" ? "ডেলিভারি জোন" : "Delivery Zone"
+                    }
                   >
                     <button
                       type="button"
@@ -201,7 +218,9 @@ export function CartDrawer() {
                           : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)]"
                       }`}
                     >
-                      ঢাকার ভিতরে (৮০ টাকা)
+                      {locale === "bn"
+                        ? "ঢাকার ভিতরে (৮০ টাকা)"
+                        : "Inside Dhaka (80 Tk)"}
                     </button>
                     <button
                       type="button"
@@ -213,37 +232,46 @@ export function CartDrawer() {
                           : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)]"
                       }`}
                     >
-                      ঢাকার বাইরে (১২০ টাকা)
+                      {locale === "bn"
+                        ? "ঢাকার বাইরে (১২০ টাকা)"
+                        : "Outside Dhaka (120 Tk)"}
                     </button>
                   </div>
                 </div>
 
-                {/* Live Totals */}
                 <div className="space-y-1 text-[13px] pt-1 border-t border-[var(--color-border)]">
                   <div className="flex justify-between text-[var(--color-text-muted)]">
-                    <span>পণ্যের মূল্য</span>
+                    <span>{locale === "bn" ? "পণ্যের মূল্য" : "Subtotal"}</span>
                     <span className="tabular-nums font-medium text-[var(--color-text)]">
-                      {cartSubtotalTk} Tk
+                      {formatPriceTk(cartSubtotalTk, locale)}
                     </span>
                   </div>
                   <div className="flex justify-between text-[var(--color-text-muted)]">
-                    <span>ডেলিভারি চার্জ</span>
+                    <span>
+                      {locale === "bn" ? "ডেলিভারি চার্জ" : "Delivery Charge"}
+                    </span>
                     <span className="tabular-nums font-medium text-[var(--color-text)]">
-                      {deliveryCharge} Tk
+                      {formatPriceTk(deliveryCharge, locale)}
                     </span>
                   </div>
                   <div className="flex justify-between text-[15px] font-bold text-[var(--color-text)] pt-1 border-t border-[var(--color-border)]">
-                    <span>মোট (COD)</span>
+                    <span>{locale === "bn" ? "মোট (COD)" : "Total (COD)"}</span>
                     <span className="tabular-nums">
-                      {estimatedTotal} Tk
-                      {hasInboxItems ? " + ইনবক্স দাম" : ""}
+                      {formatPriceTk(estimatedTotal, locale)}
+                      {hasInboxItems
+                        ? locale === "bn"
+                          ? " + ইনবক্স দাম"
+                          : " + Inbox Price"
+                        : ""}
                     </span>
                   </div>
                 </div>
 
                 {hasInboxItems && (
-                  <p className="text-[12px] text-[var(--color-accent)]">
-                    ব্যাগে &ldquo;ইনবক্সে দাম জানুন&rdquo; পণ্য রয়েছে। অর্ডার করলে আমাদের টিম বা ফেসবুক ইনবক্সে দাম নিশ্চিত করা হবে।
+                  <p className="text-[12px] text-[var(--color-accent-ink)]">
+                    {locale === "bn"
+                      ? 'ব্যাগে "ইনবক্সে দাম জানুন" পণ্য রয়েছে। অর্ডার করলে ইনবক্স বা কলের মাধ্যমে দাম নিশ্চিত করা হবে।'
+                      : 'Your bag includes "Price by Inbox" items. Final price will be confirmed via Inbox.'}
                   </p>
                 )}
 
@@ -253,7 +281,9 @@ export function CartDrawer() {
                     onClick={close}
                     className="h-11 w-full inline-flex items-center justify-center bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90"
                   >
-                    ক্যাশ অন ডেলিভারি অর্ডার করুন
+                    {locale === "bn"
+                      ? "ক্যাশ অন ডেলিভারি অর্ডার করুন"
+                      : "Proceed to COD Checkout"}
                   </Link>
                   <a
                     href={fbUrl}
@@ -266,7 +296,11 @@ export function CartDrawer() {
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                    <span>Order via Facebook Inbox</span>
+                    <span>
+                      {locale === "bn"
+                        ? "ফেসবুক ইনবক্সে অর্ডার করুন"
+                        : "Order via Facebook Inbox"}
+                    </span>
                   </a>
                 </div>
               </Drawer.Footer>

@@ -7,9 +7,11 @@ import { ChevronDown, ChevronRight, MessageCircle, X } from "lucide-react";
 import { getEnabledNavigation } from "@/config/navigation";
 import { useStore } from "@/context/StoreProvider";
 import { getFacebookPageUrl } from "@/lib/facebook";
+import { BrandLogo } from "./BrandLogo";
 
 export function MobileNavDrawer() {
-  const { settings, isMobileMenuOpen, setMobileMenuOpen } = useStore();
+  const { locale, setLocale, settings, isMobileMenuOpen, setMobileMenuOpen } =
+    useStore();
   const [expandedId, setExpandedId] = useState<string | null>("categories");
 
   const navItems = getEnabledNavigation();
@@ -26,21 +28,57 @@ export function MobileNavDrawer() {
         >
           <Drawer.Dialog className="p-0 flex flex-col h-full">
             <Drawer.Header className="flex items-center justify-between px-4 py-3 bg-[var(--color-header)] text-[var(--color-header-text)] border-b border-[var(--color-border)]">
-              <Drawer.Heading className="font-brand text-[16px] font-bold tracking-[0.04em] text-[var(--color-header-text)]">
-                ONE POINT PLUS
+              <Drawer.Heading className="text-[var(--color-header-text)]">
+                <BrandLogo />
               </Drawer.Heading>
               <button
                 type="button"
                 onClick={close}
-                aria-label="মেনু বন্ধ করুন"
-                className="inline-flex items-center justify-center h-11 w-11 text-[var(--color-header-text)] hover:opacity-80"
+                aria-label={locale === "bn" ? "মেনু বন্ধ করুন" : "Close menu"}
+                className="inline-flex items-center justify-center h-11 w-11 text-[var(--color-header-text)] hover:text-[var(--color-accent)]"
               >
                 <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </Drawer.Header>
 
             <Drawer.Body className="p-0 overflow-y-auto flex-1">
-              <nav aria-label="মোবাইল মেনু">
+              <div className="px-4 py-2.5 bg-[var(--color-ivory)] border-b border-[var(--color-border)] flex items-center justify-between">
+                <span className="text-[12px] font-medium text-[var(--color-text-muted)]">
+                  {locale === "bn" ? "ভাষা" : "Language"}
+                </span>
+                <div
+                  role="group"
+                  aria-label="ভাষা পরিবর্তন"
+                  className="inline-flex items-center border border-[var(--color-border)] rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-bg)]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLocale("bn")}
+                    aria-pressed={locale === "bn"}
+                    className={`h-8 px-2.5 text-[12px] font-semibold ${
+                      locale === "bn"
+                        ? "bg-[var(--color-primary)] text-[var(--color-primary-contrast)]"
+                        : "text-[var(--color-text)]"
+                    }`}
+                  >
+                    বাংলা
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLocale("en")}
+                    aria-pressed={locale === "en"}
+                    className={`h-8 px-2.5 text-[12px] font-semibold font-brand ${
+                      locale === "en"
+                        ? "bg-[var(--color-primary)] text-[var(--color-primary-contrast)]"
+                        : "text-[var(--color-text)]"
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+
+              <nav aria-label={locale === "bn" ? "মোবাইল মেনু" : "Mobile Menu"}>
                 <ul className="divide-y divide-[var(--color-border)]">
                   {navItems.map((item) => {
                     const hasSubs = item.subcategories.length > 0;
@@ -53,10 +91,7 @@ export function MobileNavDrawer() {
                             onClick={close}
                             className="flex-1 px-4 py-3.5 text-[14px] font-medium text-[var(--color-text)]"
                           >
-                            {item.label_en}
-                            <span className="block text-[12px] font-normal text-[var(--color-text-muted)]">
-                              {item.label_bn}
-                            </span>
+                            {locale === "bn" ? item.label_bn : item.label_en}
                           </Link>
                           {hasSubs && (
                             <button
@@ -64,7 +99,7 @@ export function MobileNavDrawer() {
                               onClick={() =>
                                 setExpandedId(isExpanded ? null : item.id)
                               }
-                              aria-label={`${item.label_en} সাব-ক্যাটাগরি`}
+                              aria-label={`${item.label_bn} সাব-ক্যাটাগরি`}
                               aria-expanded={isExpanded}
                               className="inline-flex items-center justify-center h-12 w-12 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                             >
@@ -86,7 +121,7 @@ export function MobileNavDrawer() {
                         </div>
 
                         {hasSubs && isExpanded && (
-                          <ul className="bg-[var(--color-surface)] border-t border-[var(--color-border)] divide-y divide-[var(--color-border)]/60">
+                          <ul className="bg-[var(--color-ivory)] border-t border-[var(--color-border)] divide-y divide-[var(--color-border)]/60">
                             {item.subcategories.map((sub) => (
                               <li key={sub.href + sub.label_en}>
                                 <Link
@@ -94,7 +129,9 @@ export function MobileNavDrawer() {
                                   onClick={close}
                                   className="block px-6 py-2.5 text-[13px] text-[var(--color-text)] hover:bg-[var(--color-bg)]"
                                 >
-                                  {sub.label_bn}
+                                  {locale === "bn"
+                                    ? sub.label_bn
+                                    : sub.label_en}
                                 </Link>
                               </li>
                             ))}
@@ -112,33 +149,37 @@ export function MobileNavDrawer() {
                   onClick={close}
                   className="block py-1.5 text-[var(--color-text)] hover:underline"
                 >
-                  ক্যাশ অন ডেলিভারি ও ডেলিভারি চার্জ
+                  {locale === "bn"
+                    ? "ক্যাশ অন ডেলিভারি ও ডেলিভারি চার্জ"
+                    : "Delivery & COD Policy"}
                 </Link>
                 <Link
                   href="/about"
                   onClick={close}
                   className="block py-1.5 text-[var(--color-text)] hover:underline"
                 >
-                  আমাদের সম্পর্কে (About)
+                  {locale === "bn"
+                    ? "One Point Plus সম্পর্কে"
+                    : "About One Point Plus"}
                 </Link>
                 <Link
                   href="/contact"
                   onClick={close}
                   className="block py-1.5 text-[var(--color-text)] hover:underline"
                 >
-                  অর্ডার হেল্প ও যোগাযোগ
+                  {locale === "bn" ? "অর্ডার হেল্প ও যোগাযোগ" : "Order Help"}
                 </Link>
                 <Link
                   href="/admin"
                   onClick={close}
                   className="block py-1.5 text-[var(--color-text-muted)] hover:underline"
                 >
-                  Owner Admin Panel
+                  {locale === "bn" ? "অ্যাডমিন প্যানেল" : "Owner Admin"}
                 </Link>
               </div>
             </Drawer.Body>
 
-            <Drawer.Footer className="p-4 border-t border-[var(--color-border)] bg-[var(--color-surface)]">
+            <Drawer.Footer className="p-4 border-t border-[var(--color-border)] bg-[var(--color-ivory)]">
               <a
                 href={fbUrl}
                 target="_blank"
@@ -150,7 +191,11 @@ export function MobileNavDrawer() {
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <span>অর্ডার করতে ফেসবুক ইনবক্স করুন</span>
+                <span>
+                  {locale === "bn"
+                    ? "অর্ডার করতে ফেসবুক ইনবক্স করুন"
+                    : "Order via Facebook Inbox"}
+                </span>
               </a>
             </Drawer.Footer>
           </Drawer.Dialog>
