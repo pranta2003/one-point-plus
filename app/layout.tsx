@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
@@ -70,7 +71,13 @@ export default function RootLayout({
           }}
         />
         <StoreProvider>
-          <StoreHeader />
+          <Suspense
+            fallback={
+              <div className="h-[108px] bg-[var(--color-header)]" />
+            }
+          >
+            <StoreHeader />
+          </Suspense>
           <main id="main-content" className="flex-1">
             {children}
           </main>
