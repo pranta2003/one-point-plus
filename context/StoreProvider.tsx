@@ -1,9 +1,18 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import type { CartItem, Product, SiteSettings } from "@/types";
 import { SEED_SETTINGS } from "@/lib/mock-data";
 import { api } from "@/lib/api";
+
+export type StoreLocale = "bn" | "en";
 
 interface AddToCartInput {
   product: Product;
@@ -13,6 +22,9 @@ interface AddToCartInput {
 }
 
 interface StoreContextValue {
+  locale: StoreLocale;
+  setLocale: (locale: StoreLocale) => void;
+  toggleLocale: () => void;
   settings: SiteSettings;
   cart: CartItem[];
   wishlist: string[];
@@ -33,10 +45,12 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
+const LOCALE_STORAGE_KEY = "opp_locale_v1";
 const CART_STORAGE_KEY = "opp_cart_v1";
 const WISHLIST_STORAGE_KEY = "opp_wishlist_v1";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<StoreLocale>("bn");
   const [settings, setSettings] = useState<SiteSettings>(SEED_SETTINGS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -46,6 +60,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
+      const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (savedLocale === "bn" || savedLocale === "en") {
+        setLocaleState(savedLocale);
+      }
       const savedCart = window.localStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
         setCart(JSON.parse(savedCart) as CartItem[]);
@@ -68,6 +86,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+      document.documentElement.lang = locale;
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [locale, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch {
       // Ignore storage write errors
@@ -82,6 +110,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       // Ignore storage write errors
     }
   }, [wishlist, hydrated]);
+
+  const setLocale = useCallback((next: StoreLocale) => {
+    setLocaleState(next);
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocaleState((prev) => (prev === "bn" ? "en" : "bn"));
+  }, []);
 
   const addToCart = useCallback(
     ({ product, colour, size, qty = 1 }: AddToCartInput) => {
@@ -173,6 +209,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<StoreContextValue>(
     () => ({
+      locale,
+      setLocale,
+      toggleLocale,
       settings,
       cart,
       wishlist,
@@ -191,6 +230,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       isWishlisted,
     }),
     [
+      locale,
+      setLocale,
+      toggleLocale,
       settings,
       cart,
       wishlist,

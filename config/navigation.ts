@@ -30,7 +30,7 @@ export const STORE_NAVIGATION: NavCategoryItem[] = [
     id: "categories",
     slug: "categories",
     label_en: "Categories",
-    label_bn: "সব ক্যাটাগরি",
+    label_bn: "ক্যাটাগরি",
     href: "/shop",
     enabled: true,
     subcategories: [
@@ -62,7 +62,7 @@ export const STORE_NAVIGATION: NavCategoryItem[] = [
     id: "new-in",
     slug: "new-in",
     label_en: "New In",
-    label_bn: "নতুন এসেছে",
+    label_bn: "নতুন কালেকশন",
     href: "/shop?sort=newest",
     enabled: true,
     subcategories: [
@@ -86,7 +86,7 @@ export const STORE_NAVIGATION: NavCategoryItem[] = [
     id: "mens-clothing",
     slug: "mens-clothing",
     label_en: "Men's Clothing",
-    label_bn: "মেনস কালেকশন",
+    label_bn: "ছেলেদের পোশাক",
     href: "/shop",
     enabled: true,
     subcategories: [
@@ -122,7 +122,7 @@ export const STORE_NAVIGATION: NavCategoryItem[] = [
     id: "babys-clothing",
     slug: "babys-clothing",
     label_en: "Baby's Clothing",
-    label_bn: "বেবি ক্লথিং",
+    label_bn: "বেবি কালেকশন",
     href: "/shop/babys-clothing",
     enabled: true,
     subcategories: [
@@ -187,7 +187,7 @@ export const STORE_NAVIGATION: NavCategoryItem[] = [
     id: "formal-shirts",
     slug: "formal-shirts",
     label_en: "Formal Shirts",
-    label_bn: "ফরমাল শার্ট",
+    label_bn: "ফর্মাল শার্ট",
     href: "/shop/formal-shirts",
     enabled: true,
     subcategories: [
