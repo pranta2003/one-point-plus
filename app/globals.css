@@ -1,26 +1,140 @@
-@import "tailwindcss";
+@import "@heroui/styles";
 
 :root {
+  /* Brand & Retail Tokens (DESIGN.md Single Source of Truth) */
+  --color-bg: #ffffff;
+  --color-surface: #f6f6f6;
+  --color-surface-raised: #ffffff;
+  --color-header: #000000;
+  --color-header-text: #ffffff;
+  --color-text: #111111;
+  --color-text-muted: #555555;
+  --color-border: #e5e5e5;
+  --color-border-strong: #111111;
+  --color-primary: #111111;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #b45309;
+  --color-fb: #0866ff;
+  --color-danger: #b91c1c;
+  --color-success: #15803d;
+
+  /* Sharp Retail Radii (max 3 steps) */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-pill: 9999px;
+
+  /* Shadows reserved strictly for floating layers */
+  --shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --z-header: 30;
+  --z-overlay: 50;
+  --z-toast: 60;
+
+  /* Typography */
+  --font-sans: var(--font-hind), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-en: var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  /* HeroUI v3 Flat Retail Overrides */
+  --radius: 0.125rem;
+  --field-radius: 0.125rem;
+  --field-border-width: 1px;
+  --field-border: #d4d4d4;
+  --field-background: #ffffff;
+  --field-foreground: #111111;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #111111;
+  --surface: #ffffff;
+  --surface-foreground: #111111;
+  --overlay: #ffffff;
+  --overlay-foreground: #111111;
+  --accent: #111111;
+  --accent-foreground: #ffffff;
+  --focus: #111111;
+  --border: #e5e5e5;
+  --separator: #e5e5e5;
+  --surface-shadow: none;
+  --field-shadow: none;
+  --overlay-shadow: var(--shadow-overlay);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--color-bg);
+  --color-surface-step: var(--color-surface);
+  --color-ink: var(--color-text);
+  --color-ink-muted: var(--color-text-muted);
+  --color-hairline: var(--color-border);
+  --color-retail-accent: var(--color-accent);
+  --color-facebook: var(--color-fb);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-en);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+input,
+textarea,
+select {
+  font-size: 1rem;
+  caret-color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-border-strong);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-brand {
+  font-family: var(--font-en);
+}
+
+/* Strip HeroUI default shadows and glow rings for sharp retail surfaces */
+.heroui-flat-control,
+[data-slot="input-wrapper"],
+[data-slot="trigger"],
+[data-slot="base"] {
+  box-shadow: none;
+}
+
+/* Scrollbar styling for horizontal category bar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

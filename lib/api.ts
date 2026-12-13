@@ -1,0 +1,526 @@
+import type {
+  Category,
+  CreateOrderPayload,
+  CreatePostPayload,
+  CreateProductPayload,
+  FabricType,
+  Order,
+  OrderStatus,
+  Post,
+  PostType,
+  Product,
+  ProductListResponse,
+  SiteSettings,
+} from "@/types";
+import { getDeliveryChargeTk, normalizeBangladeshiMobile } from "./format";
+import {
+  SEED_CATEGORIES,
+  SEED_ORDERS,
+  SEED_POSTS,
+  SEED_PRODUCTS,
+  SEED_SETTINGS,
+} from "./mock-data";
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "";
+
+const STORAGE_KEYS = {
+  products: "opp_mock_products_v1",
+  orders: "opp_mock_orders_v1",
+  posts: "opp_mock_posts_v1",
+  settings: "opp_mock_settings_v1",
+} as const;
+
+export interface ProductQuery {
+  category?: string;
+  fabric?: FabricType | string;
+  q?: string;
+  featured?: boolean;
+  winter?: boolean;
+  priced_only?: boolean;
+  sort?: "newest" | "price_asc" | "price_desc";
+  include_inactive?: boolean;
+}
+
+function isBrowser(): boolean {
+  return typeof window !== "undefined";
+}
+
+function readLocalStore<T>(key: string, fallback: T): T {
+  if (!isBrowser()) return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocalStore<T>(key: string, value: T): void {
+  if (!isBrowser()) return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors in restricted browsers
+  }
+}
+
+async function requestJson<T>(
+  path: string,
+  init?: RequestInit & { adminKey?: string }
+): Promise<T> {
+  if (!API_BASE) {
+    throw new Error("API_BASE_UNSET");
+  }
+  const headers = new Headers(init?.headers);
+  if (!(init?.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (init?.adminKey) {
+    headers.set("x-admin-key", init.adminKey);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers,
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    let message = `Request failed (${res.status})`;
+    try {
+      const payload = (await res.json()) as {
+        error?: { message?: string };
+        message?: string;
+      };
+      message = payload?.error?.message || payload?.message || message;
+    } catch {
+      // Ignore parse failure
+    }
+    throw new Error(message);
+  }
+  return (await res.json()) as T;
+}
+
+function getLocalProducts(): Product[] {
+  return readLocalStore<Product[]>(STORAGE_KEYS.products, SEED_PRODUCTS);
+}
+
+function getLocalOrders(): Order[] {
+  return readLocalStore<Order[]>(STORAGE_KEYS.orders, SEED_ORDERS);
+}
+
+function getLocalPosts(): Post[] {
+  return readLocalStore<Post[]>(STORAGE_KEYS.posts, SEED_POSTS);
+}
+
+function getLocalSettings(): SiteSettings {
+  return readLocalStore<SiteSettings>(STORAGE_KEYS.settings, SEED_SETTINGS);
+}
+
+function filterMockProducts(products: Product[], query?: ProductQuery): Product[] {
+  let list = products.filter((p) => (query?.include_inactive ? true : p.is_active));
+
+  if (query?.category && query.category !== "all") {
+    list = list.filter((p) => {
+      const cat = p.category || SEED_CATEGORIES.find((c) => c.id === p.category_id);
+      return cat?.slug === query.category;
+    });
+  }
+
+  if (query?.fabric && query.fabric !== "all") {
+    list = list.filter(
+      (p) => p.fabric.toLowerCase() === query.fabric?.toLowerCase()
+    );
+  }
+
+  if (query?.featured) {
+    list = list.filter((p) => p.is_featured);
+  }
+
+  if (query?.winter) {
+    list = list.filter((p) => p.is_winter_focus);
+  }
+
+  if (query?.priced_only) {
+    list = list.filter((p) => p.price_tk !== null);
+  }
+
+  if (query?.q && query.q.trim().length > 0) {
+    const needle = query.q.trim().toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.name_en.toLowerCase().includes(needle) ||
+        p.name_bn.toLowerCase().includes(needle) ||
+        p.fabric.toLowerCase().includes(needle) ||
+        p.description_bn.toLowerCase().includes(needle)
+    );
+  }
+
+  if (query?.sort === "price_asc") {
+    list = [...list].sort((a, b) => (a.price_tk ?? 999999) - (b.price_tk ?? 999999));
+  } else if (query?.sort === "price_desc") {
+    list = [...list].sort((a, b) => (b.price_tk ?? -1) - (a.price_tk ?? -1));
+  } else {
+    list = [...list].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }
+
+  return list;
+}
+
+export const api = {
+  isRemoteEnabled(): boolean {
+    return Boolean(API_BASE);
+  },
+
+  async getSettings(): Promise<SiteSettings> {
+    try {
+      return await requestJson<SiteSettings>("/settings");
+    } catch {
+      return getLocalSettings();
+    }
+  },
+
+  async updateSettings(
+    patch: Partial<SiteSettings>,
+    adminKey?: string
+  ): Promise<SiteSettings> {
+    try {
+      return await requestJson<SiteSettings>("/admin/settings", {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+        adminKey,
+      });
+    } catch {
+      const updated = { ...getLocalSettings(), ...patch };
+      writeLocalStore(STORAGE_KEYS.settings, updated);
+      return updated;
+    }
+  },
+
+  async getCategories(): Promise<Category[]> {
+    try {
+      return await requestJson<Category[]>("/categories");
+    } catch {
+      return [...SEED_CATEGORIES].sort((a, b) => a.sort_order - b.sort_order);
+    }
+  },
+
+  async getProducts(query?: ProductQuery): Promise<ProductListResponse> {
+    try {
+      const params = new URLSearchParams();
+      if (query?.category) params.set("category", query.category);
+      if (query?.fabric) params.set("fabric", query.fabric);
+      if (query?.q) params.set("q", query.q);
+      if (query?.featured) params.set("featured", "true");
+      if (query?.winter) params.set("winter", "true");
+      if (query?.priced_only) params.set("priced_only", "true");
+      if (query?.sort) params.set("sort", query.sort);
+      const qs = params.toString();
+      return await requestJson<ProductListResponse>(`/products${qs ? `?${qs}` : ""}`);
+    } catch {
+      const filtered = filterMockProducts(getLocalProducts(), query);
+      return { items: filtered, total: filtered.length };
+    }
+  },
+
+  async getProductBySlug(slug: string): Promise<Product | null> {
+    try {
+      return await requestJson<Product>(`/products/${encodeURIComponent(slug)}`);
+    } catch {
+      const found = getLocalProducts().find((p) => p.slug === slug);
+      return found ?? null;
+    }
+  },
+
+  async createProduct(
+    payload: CreateProductPayload,
+    adminKey?: string
+  ): Promise<Product> {
+    try {
+      return await requestJson<Product>("/admin/products", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        adminKey,
+      });
+    } catch {
+      const id = `prod-${Date.now()}`;
+      const category = SEED_CATEGORIES.find((c) => c.id === payload.category_id);
+      const newProduct: Product = {
+        id,
+        slug: payload.slug,
+        name_bn: payload.name_bn,
+        name_en: payload.name_en,
+        category_id: payload.category_id,
+        category,
+        fabric: payload.fabric,
+        price_tk: payload.price_tk,
+        description_bn: payload.description_bn,
+        is_featured: payload.is_featured,
+        is_winter_focus: payload.is_winter_focus,
+        is_active: payload.is_active,
+        created_at: new Date().toISOString(),
+        images: payload.images.map((img, i) => ({
+          id: `${id}-img-${i + 1}`,
+          product_id: id,
+          url: img.url,
+          alt_text: img.alt_text,
+          sort_order: img.sort_order,
+        })),
+        variants: payload.variants.map((v, i) => ({
+          id: `${id}-var-${i + 1}`,
+          product_id: id,
+          colour: v.colour,
+          colour_hex: v.colour_hex ?? null,
+          size: v.size,
+          stock: v.stock,
+        })),
+      };
+      const updated = [newProduct, ...getLocalProducts()];
+      writeLocalStore(STORAGE_KEYS.products, updated);
+      return newProduct;
+    }
+  },
+
+  async updateProduct(
+    id: string,
+    patch: Partial<CreateProductPayload>,
+    adminKey?: string
+  ): Promise<Product> {
+    try {
+      return await requestJson<Product>(`/admin/products/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+        adminKey,
+      });
+    } catch {
+      const list = getLocalProducts();
+      const idx = list.findIndex((p) => p.id === id);
+      if (idx === -1) throw new Error("Product not found");
+      const current = list[idx];
+      const next: Product = {
+        ...current,
+        ...patch,
+        category: patch.category_id
+          ? SEED_CATEGORIES.find((c) => c.id === patch.category_id)
+          : current.category,
+        images: patch.images
+          ? patch.images.map((img, i) => ({
+              id: `${id}-img-${i + 1}`,
+              product_id: id,
+              url: img.url,
+              alt_text: img.alt_text,
+              sort_order: img.sort_order,
+            }))
+          : current.images,
+        variants: patch.variants
+          ? patch.variants.map((v, i) => ({
+              id: `${id}-var-${i + 1}`,
+              product_id: id,
+              colour: v.colour,
+              colour_hex: v.colour_hex ?? null,
+              size: v.size,
+              stock: v.stock,
+            }))
+          : current.variants,
+      };
+      const updated = [...list];
+      updated[idx] = next;
+      writeLocalStore(STORAGE_KEYS.products, updated);
+      return next;
+    }
+  },
+
+  async deleteProduct(id: string, adminKey?: string): Promise<void> {
+    try {
+      await requestJson<{ deleted: boolean }>(
+        `/admin/products/${encodeURIComponent(id)}`,
+        { method: "DELETE", adminKey }
+      );
+    } catch {
+      const updated = getLocalProducts().filter((p) => p.id !== id);
+      writeLocalStore(STORAGE_KEYS.products, updated);
+    }
+  },
+
+  async getPosts(filter?: { type?: PostType; fabric?: string }): Promise<Post[]> {
+    try {
+      const params = new URLSearchParams();
+      if (filter?.type) params.set("type", filter.type);
+      if (filter?.fabric) params.set("fabric", filter.fabric);
+      const qs = params.toString();
+      return await requestJson<Post[]>(`/posts${qs ? `?${qs}` : ""}`);
+    } catch {
+      let list = getLocalPosts();
+      if (filter?.type) {
+        list = list.filter((p) => p.type === filter.type);
+      }
+      if (filter?.fabric && filter.fabric !== "all") {
+        list = list.filter(
+          (p) => p.fabric_tag?.toLowerCase() === filter.fabric?.toLowerCase()
+        );
+      }
+      return [...list].sort(
+        (a, b) =>
+          new Date(b.published_at).getTime() - new Date(a.published_at).getTime()
+      );
+    }
+  },
+
+  async getPostBySlug(slug: string): Promise<Post | null> {
+    try {
+      return await requestJson<Post>(`/posts/${encodeURIComponent(slug)}`);
+    } catch {
+      return getLocalPosts().find((p) => p.slug === slug) ?? null;
+    }
+  },
+
+  async createPost(payload: CreatePostPayload, adminKey?: string): Promise<Post> {
+    try {
+      return await requestJson<Post>("/admin/posts", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        adminKey,
+      });
+    } catch {
+      const newPost: Post = {
+        id: `post-${Date.now()}`,
+        ...payload,
+      };
+      const updated = [newPost, ...getLocalPosts()];
+      writeLocalStore(STORAGE_KEYS.posts, updated);
+      return newPost;
+    }
+  },
+
+  async createOrder(payload: CreateOrderPayload): Promise<Order> {
+    try {
+      return await requestJson<Order>("/orders", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      const products = getLocalProducts();
+      const settings = getLocalSettings();
+      const deliveryCharge = getDeliveryChargeTk(
+        payload.delivery_zone,
+        settings.delivery_inside_dhaka_tk,
+        settings.delivery_outside_dhaka_tk
+      );
+      const orderId = `ord-${Date.now()}`;
+      const orderCode = `OPP-${Math.floor(1000 + Math.random() * 9000)}`;
+
+      let subtotal = 0;
+      let hasInboxPricedItems = false;
+
+      const items = payload.items.map((item, idx) => {
+        const product = products.find((p) => p.id === item.product_id);
+        const unitPrice = product?.price_tk ?? null;
+        if (unitPrice === null) {
+          hasInboxPricedItems = true;
+        } else {
+          subtotal += unitPrice * item.qty;
+        }
+        return {
+          id: `${orderId}-item-${idx + 1}`,
+          order_id: orderId,
+          product_id: item.product_id,
+          product_name_bn: product?.name_bn ?? "পণ্য",
+          product_name_en: product?.name_en ?? "Product",
+          colour: item.colour,
+          size: item.size,
+          qty: item.qty,
+          unit_price_tk: unitPrice,
+        };
+      });
+
+      const order: Order = {
+        id: orderId,
+        order_code: orderCode,
+        customer_name: payload.customer_name.trim(),
+        mobile: normalizeBangladeshiMobile(payload.mobile),
+        address: payload.address.trim(),
+        district: payload.district.trim(),
+        delivery_zone: payload.delivery_zone,
+        delivery_charge_tk: deliveryCharge,
+        subtotal_tk: subtotal,
+        total_tk: subtotal + deliveryCharge,
+        has_inbox_priced_items: hasInboxPricedItems,
+        payment_method: "cod",
+        status: "new",
+        created_at: new Date().toISOString(),
+        items,
+      };
+
+      const updated = [order, ...getLocalOrders()];
+      writeLocalStore(STORAGE_KEYS.orders, updated);
+      return order;
+    }
+  },
+
+  async getOrderByCode(orderCode: string): Promise<Order | null> {
+    try {
+      return await requestJson<Order>(`/orders/${encodeURIComponent(orderCode)}`);
+    } catch {
+      return (
+        getLocalOrders().find(
+          (o) => o.order_code.toLowerCase() === orderCode.toLowerCase()
+        ) ?? null
+      );
+    }
+  },
+
+  async getAdminOrders(status?: OrderStatus, adminKey?: string): Promise<Order[]> {
+    try {
+      const qs = status ? `?status=${encodeURIComponent(status)}` : "";
+      return await requestJson<Order[]>(`/admin/orders${qs}`, { adminKey });
+    } catch {
+      const list = getLocalOrders();
+      return status ? list.filter((o) => o.status === status) : list;
+    }
+  },
+
+  async updateOrderStatus(
+    id: string,
+    status: OrderStatus,
+    adminKey?: string
+  ): Promise<Order> {
+    try {
+      return await requestJson<Order>(`/admin/orders/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+        adminKey,
+      });
+    } catch {
+      const list = getLocalOrders();
+      const idx = list.findIndex((o) => o.id === id);
+      if (idx === -1) throw new Error("Order not found");
+      const updatedOrder = { ...list[idx], status };
+      const updated = [...list];
+      updated[idx] = updatedOrder;
+      writeLocalStore(STORAGE_KEYS.orders, updated);
+      return updatedOrder;
+    }
+  },
+
+  async uploadImage(file: File, adminKey?: string): Promise<{ url: string }> {
+    if (API_BASE) {
+      const formData = new FormData();
+      formData.append("file", file);
+      return await requestJson<{ url: string }>("/admin/uploads", {
+        method: "POST",
+        body: formData,
+        adminKey,
+      });
+    }
+    // Local preview fallback using DataURL when backend upload endpoint is unavailable
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ url: String(reader.result || "") });
+      reader.onerror = () => reject(new Error("Failed to read local image"));
+      reader.readAsDataURL(file);
+    });
+  },
+};
