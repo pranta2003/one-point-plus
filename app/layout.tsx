@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreProvider";
+import { StoreHeader } from "@/components/layout/StoreHeader";
+import { StoreFooter } from "@/components/layout/StoreFooter";
+import { CartDrawer } from "@/components/layout/CartDrawer";
+import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 
 const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind",
@@ -34,6 +38,16 @@ export const metadata: Metadata = {
   },
 };
 
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "ClothingStore",
+  name: "One Point Plus",
+  url: "https://www.facebook.com/profile.php?id=1571746892679063",
+  sameAs: ["https://www.facebook.com/profile.php?id=1571746892679063"],
+  areaServed: "BD",
+  priceRange: "600-950 BDT",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -49,7 +63,21 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-canvas text-ink antialiased"
       >
-        <StoreProvider>{children}</StoreProvider>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(ORGANIZATION_JSON_LD),
+          }}
+        />
+        <StoreProvider>
+          <StoreHeader />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <StoreFooter />
+          <CartDrawer />
+          <MobileNavDrawer />
+        </StoreProvider>
       </body>
     </html>
   );
