@@ -1,19 +1,21 @@
 @import "@heroui/styles";
 
 :root {
-  /* Brand & Retail Tokens (DESIGN.md Single Source of Truth) */
+  /* Brand & Retail Tokens (DESIGN.md — Midnight Navy, Warm Amber, Warm Ivory, Crisp White) */
   --color-bg: #ffffff;
-  --color-surface: #f6f6f6;
+  --color-ivory: #faf8f5;
+  --color-surface: #f4f1eb;
   --color-surface-raised: #ffffff;
-  --color-header: #000000;
+  --color-header: #0e1525;
   --color-header-text: #ffffff;
-  --color-text: #111111;
-  --color-text-muted: #555555;
-  --color-border: #e5e5e5;
-  --color-border-strong: #111111;
-  --color-primary: #111111;
+  --color-text: #0e1525;
+  --color-text-muted: #4a5264;
+  --color-border: #e5e2dc;
+  --color-border-strong: #0e1525;
+  --color-primary: #0e1525;
   --color-primary-contrast: #ffffff;
-  --color-accent: #b45309;
+  --color-accent: #c87d20;
+  --color-accent-ink: #9a5d12;
   --color-fb: #0866ff;
   --color-danger: #b91c1c;
   --color-success: #15803d;
@@ -24,7 +26,7 @@
   --radius-pill: 9999px;
 
   /* Shadows reserved strictly for floating layers */
-  --shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-overlay: 0 4px 16px rgba(14, 21, 37, 0.1);
   --z-header: 30;
   --z-overlay: 50;
   --z-toast: 60;
@@ -37,20 +39,20 @@
   --radius: 0.125rem;
   --field-radius: 0.125rem;
   --field-border-width: 1px;
-  --field-border: #d4d4d4;
+  --field-border: #e5e2dc;
   --field-background: #ffffff;
-  --field-foreground: #111111;
+  --field-foreground: #0e1525;
   --background: #ffffff;
-  --foreground: #111111;
+  --foreground: #0e1525;
   --surface: #ffffff;
-  --surface-foreground: #111111;
+  --surface-foreground: #0e1525;
   --overlay: #ffffff;
-  --overlay-foreground: #111111;
-  --accent: #111111;
+  --overlay-foreground: #0e1525;
+  --accent: #0e1525;
   --accent-foreground: #ffffff;
-  --focus: #111111;
-  --border: #e5e5e5;
-  --separator: #e5e5e5;
+  --focus: #0e1525;
+  --border: #e5e2dc;
+  --separator: #e5e2dc;
   --surface-shadow: none;
   --field-shadow: none;
   --overlay-shadow: var(--shadow-overlay);
@@ -58,11 +60,13 @@
 
 @theme inline {
   --color-canvas: var(--color-bg);
+  --color-ivory: var(--color-ivory);
   --color-surface-step: var(--color-surface);
   --color-ink: var(--color-text);
   --color-ink-muted: var(--color-text-muted);
   --color-hairline: var(--color-border);
   --color-retail-accent: var(--color-accent);
+  --color-retail-accent-ink: var(--color-accent-ink);
   --color-facebook: var(--color-fb);
   --font-sans: var(--font-sans);
   --font-display: var(--font-en);
@@ -115,7 +119,6 @@ select {
   box-shadow: none;
 }
 
-/* Scrollbar styling for horizontal category bar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
