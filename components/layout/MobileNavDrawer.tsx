@@ -22,11 +22,8 @@ export function MobileNavDrawer() {
   return (
     <Drawer isOpen={isMobileMenuOpen} onOpenChange={setMobileMenuOpen}>
       <Drawer.Backdrop isDismissable>
-        <Drawer.Content
-          placement="left"
-          className="rounded-none max-w-[320px] w-full bg-[var(--color-bg)] border-r border-[var(--color-border)]"
-        >
-          <Drawer.Dialog className="p-0 flex flex-col h-full">
+        <Drawer.Content placement="left">
+          <Drawer.Dialog className="p-0 flex flex-col h-full w-full max-w-[320px] rounded-none bg-[var(--color-bg)] border-r border-[var(--color-border)]">
             <Drawer.Header className="flex items-center justify-between px-4 py-3 bg-[var(--color-bg)] text-[var(--color-text)] border-b border-[var(--color-border)]">
               <Drawer.Heading className="text-[var(--color-text)]">
                 <BrandLogo />
