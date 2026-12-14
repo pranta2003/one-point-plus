@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
@@ -10,13 +11,31 @@ import { getFacebookPageUrl } from "@/lib/facebook";
 import { RealPhotoSlot } from "@/components/catalog/RealPhotoSlot";
 
 interface LookbookHeroProps {
-  hoodieProduct?: Product;
-  poloProduct?: Product;
+  slides: Product[];
 }
 
-export function LookbookHero({ hoodieProduct, poloProduct }: LookbookHeroProps) {
+export function LookbookHero({ slides }: LookbookHeroProps) {
   const { locale, settings } = useStore();
+  const prefersReducedMotion = useReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
+  const featuredList = slides.slice(0, 4);
+
+  useEffect(() => {
+    if (featuredList.length <= 1 || isPaused || prefersReducedMotion) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % featuredList.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [featuredList.length, isPaused, prefersReducedMotion]);
+
+  const currentProduct = featuredList[activeIndex] ?? featuredList[0];
+  const secondaryProduct =
+    featuredList[(activeIndex + 1) % Math.max(1, featuredList.length)];
 
   return (
     <section
@@ -48,7 +67,7 @@ export function LookbookHero({ hoodieProduct, poloProduct }: LookbookHeroProps) 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/shop/winter-collection"
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-primary)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"
+                className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"
               >
                 <span>
                   {locale === "bn"
@@ -82,66 +101,84 @@ export function LookbookHero({ hoodieProduct, poloProduct }: LookbookHeroProps) 
             </div>
           </div>
 
-          {/* Right 5 columns: Curated 2-Card Editorial 3:4 Showcase */}
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
-            {hoodieProduct && (
-              <Link
-                href={`/products/${hoodieProduct.slug}`}
-                className="group block"
+          {/* Right 5 columns: Auto-swapping 2-card editorial 3:4 lookbook */}
+          <div
+            className="lg:col-span-5"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeIndex}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="grid grid-cols-2 gap-3 sm:gap-4"
               >
-                <RealPhotoSlot
-                  url={hoodieProduct.images.find((i) => i.url)?.url ?? ""}
-                  alt={
-                    locale === "bn"
-                      ? hoodieProduct.name_bn
-                      : hoodieProduct.name_en
-                  }
-                  productName={
-                    locale === "bn"
-                      ? hoodieProduct.name_bn
-                      : hoodieProduct.name_en
-                  }
-                  fabric={hoodieProduct.fabric}
-                  priority
-                />
-                <div className="mt-2 flex items-baseline justify-between gap-2">
-                  <span className="text-[13px] font-medium text-[var(--color-text)] truncate group-hover:underline">
-                    {locale === "bn"
-                      ? hoodieProduct.name_bn
-                      : hoodieProduct.name_en}
-                  </span>
-                  <span className="text-[13px] font-bold text-[var(--color-accent-ink)] shrink-0 tabular-nums">
-                    {formatPriceTk(hoodieProduct.price_tk, locale)}
-                  </span>
-                </div>
-              </Link>
-            )}
+                {[currentProduct, secondaryProduct].map(
+                  (item, idx) =>
+                    item && (
+                      <Link
+                        key={`${item.id}-${idx}`}
+                        href={`/products/${item.slug}`}
+                        className="group block"
+                      >
+                        <RealPhotoSlot
+                          url={item.images.find((i) => i.url)?.url ?? ""}
+                          alt={locale === "bn" ? item.name_bn : item.name_en}
+                          productName={
+                            locale === "bn" ? item.name_bn : item.name_en
+                          }
+                          fabric={item.fabric}
+                          priority
+                        />
+                        <div className="mt-2 flex items-baseline justify-between gap-2">
+                          <span className="text-[13px] font-medium text-[var(--color-text)] truncate group-hover:underline">
+                            {locale === "bn" ? item.name_bn : item.name_en}
+                          </span>
+                          <span className="text-[13px] font-bold text-[var(--color-pine)] shrink-0 tabular-nums">
+                            {formatPriceTk(item.price_tk, locale)}
+                          </span>
+                        </div>
+                      </Link>
+                    )
+                )}
+              </motion.div>
+            </AnimatePresence>
 
-            {poloProduct && (
-              <Link
-                href={`/products/${poloProduct.slug}`}
-                className="group block"
+            {/* Minimal clickable slide indicators */}
+            {featuredList.length > 1 && (
+              <div
+                className="mt-4 flex items-center justify-end gap-2"
+                role="tablist"
+                aria-label={
+                  locale === "bn" ? "লুকবুক স্লাইড" : "Lookbook slides"
+                }
               >
-                <RealPhotoSlot
-                  url={poloProduct.images.find((i) => i.url)?.url ?? ""}
-                  alt={
-                    locale === "bn" ? poloProduct.name_bn : poloProduct.name_en
-                  }
-                  productName={
-                    locale === "bn" ? poloProduct.name_bn : poloProduct.name_en
-                  }
-                  fabric={poloProduct.fabric}
-                  priority
-                />
-                <div className="mt-2 flex items-baseline justify-between gap-2">
-                  <span className="text-[13px] font-medium text-[var(--color-text)] truncate group-hover:underline">
-                    {locale === "bn" ? poloProduct.name_bn : poloProduct.name_en}
-                  </span>
-                  <span className="text-[13px] font-bold text-[var(--color-accent-ink)] shrink-0 tabular-nums">
-                    {formatPriceTk(poloProduct.price_tk, locale)}
-                  </span>
-                </div>
-              </Link>
+                {featuredList.map((slide, idx) => {
+                  const active = idx === activeIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-label={
+                        locale === "bn"
+                          ? `স্লাইড ${idx + 1}: ${slide.name_bn}`
+                          : `Slide ${idx + 1}: ${slide.name_en}`
+                      }
+                      onClick={() => setActiveIndex(idx)}
+                      className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out ${
+                        active
+                          ? "w-7 bg-[var(--color-pine)]"
+                          : "w-3 bg-[var(--color-border)] hover:bg-[var(--color-text-muted)]"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>

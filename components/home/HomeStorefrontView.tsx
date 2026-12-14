@@ -30,18 +30,18 @@ export function HomeStorefrontView() {
       .catch(() => undefined);
   }, []);
 
-  const hoodieProduct = useMemo(
-    () =>
-      products.find((p) => p.slug === "mens-winter-hoodie-fleece") ??
-      products[0],
-    [products]
-  );
-
-  const poloProduct = useMemo(
-    () =>
-      products.find((p) => p.slug === "mens-pique-polo-t-shirt") ?? products[1],
-    [products]
-  );
+  const lookbookSlides = useMemo(() => {
+    const slugs = [
+      "mens-winter-hoodie-fleece",
+      "mens-pique-polo-t-shirt",
+      "mens-winter-jacket",
+      "mens-casual-premium-t-shirt",
+    ];
+    const picked = slugs
+      .map((s) => products.find((p) => p.slug === s))
+      .filter((p): p is Product => Boolean(p));
+    return picked.length >= 2 ? picked : products.slice(0, 4);
+  }, [products]);
 
   const orderedProducts = useMemo(() => {
     // Seasonal rule (December): Winter items lead, then remaining active catalog
@@ -69,7 +69,7 @@ export function HomeStorefrontView() {
   return (
     <div>
       {/* 1. Editorial Lookbook Hero */}
-      <LookbookHero hoodieProduct={hoodieProduct} poloProduct={poloProduct} />
+      <LookbookHero slides={lookbookSlides} />
 
       {/* 2. Quick Category Strip */}
       <section
