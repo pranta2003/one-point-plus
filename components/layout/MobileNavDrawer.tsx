@@ -27,15 +27,15 @@ export function MobileNavDrawer() {
           className="rounded-none max-w-[320px] w-full bg-[var(--color-bg)] border-r border-[var(--color-border)]"
         >
           <Drawer.Dialog className="p-0 flex flex-col h-full">
-            <Drawer.Header className="flex items-center justify-between px-4 py-3 bg-[var(--color-header)] text-[var(--color-header-text)] border-b border-[var(--color-border)]">
-              <Drawer.Heading className="text-[var(--color-header-text)]">
+            <Drawer.Header className="flex items-center justify-between px-4 py-3 bg-[var(--color-bg)] text-[var(--color-text)] border-b border-[var(--color-border)]">
+              <Drawer.Heading className="text-[var(--color-text)]">
                 <BrandLogo />
               </Drawer.Heading>
               <button
                 type="button"
                 onClick={close}
                 aria-label={locale === "bn" ? "মেনু বন্ধ করুন" : "Close menu"}
-                className="inline-flex items-center justify-center h-11 w-11 text-[var(--color-header-text)] hover:text-[var(--color-accent)]"
+                className="inline-flex items-center justify-center h-11 w-11 text-[var(--color-text)] hover:text-[var(--color-pine)]"
               >
                 <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               </button>

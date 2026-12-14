@@ -64,10 +64,19 @@ export function StoreHeader() {
 
   return (
     <header
-      className="sticky top-0 z-[var(--z-header)] bg-[var(--color-header)] text-[var(--color-header-text)]"
+      className="sticky top-0 z-[var(--z-header)] bg-[var(--color-header)] text-[var(--color-header-text)] border-b border-[var(--color-border)]"
       onMouseLeave={() => setHoveredCategory(null)}
     >
-      {/* Top Bar: Deep Midnight Navy (#0E1525) */}
+      {/* Top Announcement Strip (32px thin Deep Forest Pine bar) */}
+      <div className="h-8 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] flex items-center justify-center px-3">
+        <p className="text-[12px] font-medium truncate text-center">
+          {locale === "bn"
+            ? "সারা দেশে ক্যাশ অন ডেলিভারি · ঢাকার ভিতরে ৮০ টাকা · বাইরে ১২০ টাকা"
+            : `Cash on Delivery Nationwide · ${settings.delivery_inside_dhaka_tk} Tk Inside Dhaka · ${settings.delivery_outside_dhaka_tk} Tk Outside`}
+        </p>
+      </div>
+
+      {/* Main Header: Pure White (#FFFFFF) */}
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
         <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 py-2.5 lg:h-16">
           {/* Left: Mobile Menu Button + BrandLogo */}
@@ -76,25 +85,21 @@ export function StoreHeader() {
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label={locale === "bn" ? "মেনু খুলুন" : "Open menu"}
-              className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-[var(--color-text)] hover:text-[var(--color-pine)] transition-[color] duration-150 ease-out"
             >
               <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
 
-            <Link
-              href="/"
-              onClick={() => setHoveredCategory(null)}
-              className="text-[var(--color-header-text)]"
-            >
+            <Link href="/" onClick={() => setHoveredCategory(null)}>
               <BrandLogo />
             </Link>
           </div>
 
-          {/* Center: Clean Rectangular Search Input */}
+          {/* Center: Soft Warm Stone (#F4F2EE) Search Bar + Deep Forest Pine Button */}
           <form
             onSubmit={handleSearchSubmit}
             role="search"
-            className="order-3 lg:order-2 w-full lg:max-w-[480px] flex items-stretch"
+            className="order-3 lg:order-2 w-full lg:max-w-[480px] flex items-stretch border border-[var(--color-border)] rounded-[var(--radius-sm)] overflow-hidden"
           >
             <label htmlFor="header-search-input" className="sr-only">
               {locale === "bn"
@@ -111,12 +116,12 @@ export function StoreHeader() {
                   ? "পোলো, হুডি, ফর্মাল শার্ট বা ফ্যাব্রিক খুঁজুন..."
                   : "Search polo, hoodie, formal shirt or fabric..."
               }
-              className="h-10 w-full rounded-none bg-[var(--color-bg)] px-3.5 text-[16px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] border border-[var(--color-bg)] focus:outline-none"
+              className="h-10 w-full rounded-none bg-[var(--color-surface)] px-3.5 text-[16px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none"
             />
             <button
               type="submit"
               aria-label={locale === "bn" ? "খুঁজুন" : "Search"}
-              className="h-10 w-12 shrink-0 rounded-none bg-[var(--color-accent)] text-[var(--color-header)] inline-flex items-center justify-center hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"
+              className="h-10 w-12 shrink-0 rounded-none bg-[var(--color-pine)] text-[var(--color-primary-contrast)] inline-flex items-center justify-center hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"
             >
               <Search className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -127,16 +132,16 @@ export function StoreHeader() {
             <div
               role="group"
               aria-label="ভাষা পরিবর্তন"
-              className="inline-flex items-center border border-[var(--color-header-text)]/25 rounded-[var(--radius-sm)] overflow-hidden mr-1"
+              className="inline-flex items-center border border-[var(--color-border)] rounded-[var(--radius-sm)] overflow-hidden mr-1 bg-[var(--color-surface)]"
             >
               <button
                 type="button"
                 onClick={() => setLocale("bn")}
                 aria-pressed={locale === "bn"}
-                className={`h-8 px-2 text-[12px] font-semibold transition-[background-color,color] duration-150 ease-out ${
+                className={`h-8 px-2.5 text-[12px] font-semibold transition-[background-color,color] duration-150 ease-out ${
                   locale === "bn"
-                    ? "bg-[var(--color-accent)] text-[var(--color-header)]"
-                    : "text-[var(--color-header-text)] hover:bg-[var(--color-header-text)]/10"
+                    ? "bg-[var(--color-pine)] text-[var(--color-primary-contrast)]"
+                    : "bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-border)]/50"
                 }`}
               >
                 বাং
@@ -145,10 +150,10 @@ export function StoreHeader() {
                 type="button"
                 onClick={() => setLocale("en")}
                 aria-pressed={locale === "en"}
-                className={`h-8 px-2 text-[12px] font-semibold font-brand transition-[background-color,color] duration-150 ease-out ${
+                className={`h-8 px-2.5 text-[12px] font-semibold font-brand transition-[background-color,color] duration-150 ease-out ${
                   locale === "en"
-                    ? "bg-[var(--color-accent)] text-[var(--color-header)]"
-                    : "text-[var(--color-header-text)] hover:bg-[var(--color-header-text)]/10"
+                    ? "bg-[var(--color-pine)] text-[var(--color-primary-contrast)]"
+                    : "bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-border)]/50"
                 }`}
               >
                 EN
@@ -161,7 +166,7 @@ export function StoreHeader() {
                 locale === "bn" ? "অর্ডার হেল্প" : "Account & Order Help"
               }
               title={locale === "bn" ? "অর্ডার হেল্প" : "Order Help"}
-              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-text)] hover:text-[var(--color-pine)] transition-[color] duration-150 ease-out"
             >
               <User className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -174,7 +179,7 @@ export function StoreHeader() {
                   ? `ব্যাগ দেখুন (${cartCount}টি পণ্য)`
                   : `View cart (${cartCount} items)`
               }
-              className="relative inline-flex items-center justify-center h-11 px-2 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="relative inline-flex items-center justify-center h-11 px-2 text-[var(--color-text)] hover:text-[var(--color-pine)] transition-[color] duration-150 ease-out"
             >
               <ShoppingCart
                 className="h-5 w-5"
@@ -193,7 +198,7 @@ export function StoreHeader() {
                   ? `উইশলিস্ট (${wishlist.length}টি পণ্য)`
                   : `Wishlist (${wishlist.length} items)`
               }
-              className="inline-flex items-center justify-center h-11 px-2 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 px-2 text-[var(--color-text)] hover:text-[var(--color-pine)] transition-[color] duration-150 ease-out"
             >
               <Heart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               <span className="ml-1 text-[12px] font-semibold tabular-nums">
@@ -207,7 +212,7 @@ export function StoreHeader() {
               rel="noopener noreferrer"
               aria-label="One Point Plus ফেসবুক ইনবক্সে অর্ডার করুন"
               title="Facebook Inbox"
-              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-fb)] hover:opacity-80 transition-[opacity] duration-150 ease-out"
             >
               <MessageCircle
                 className="h-5 w-5"
@@ -219,10 +224,10 @@ export function StoreHeader() {
         </div>
       </div>
 
-      {/* Category Strip directly below top bar */}
+      {/* Category Strip: Pure White (#FFFFFF) with hairline divider */}
       <nav
         aria-label={locale === "bn" ? "প্রধান ক্যাটাগরি" : "Main Categories"}
-        className="border-t border-[var(--color-header-text)]/15 bg-[var(--color-header)]"
+        className="border-t border-[var(--color-border)] bg-[var(--color-bg)]"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
           <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -244,8 +249,8 @@ export function StoreHeader() {
                     onClick={() => setHoveredCategory(null)}
                     className={`inline-flex items-center gap-1 px-3 py-2.5 text-[13px] font-medium whitespace-nowrap transition-[background-color,color] duration-150 ease-out ${
                       isHovered
-                        ? "bg-[var(--color-surface-raised)] text-[var(--color-text)]"
-                        : "text-[var(--color-header-text)] hover:text-[var(--color-accent)]"
+                        ? "bg-[var(--color-ivory)] text-[var(--color-pine)]"
+                        : "text-[var(--color-text)] hover:text-[var(--color-pine)]"
                     }`}
                   >
                     <span>{locale === "bn" ? item.label_bn : item.label_en}</span>
@@ -266,7 +271,7 @@ export function StoreHeader() {
                           ? { duration: 0 }
                           : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                       }
-                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--color-accent)] pointer-events-none"
+                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--color-pine)] pointer-events-none"
                       aria-hidden="true"
                     />
                   )}
