@@ -7,6 +7,7 @@ import { StoreHeader } from "@/components/layout/StoreHeader";
 import { StoreFooter } from "@/components/layout/StoreFooter";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
+import { QuickViewModal } from "@/components/catalog/QuickViewModal";
 
 const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind",
@@ -84,6 +85,7 @@ export default function RootLayout({
           <StoreFooter />
           <CartDrawer />
           <MobileNavDrawer />
+          <QuickViewModal />
         </StoreProvider>
       </body>
     </html>
