@@ -180,13 +180,13 @@ export function HomeStorefrontView() {
         aria-label={
           locale === "bn" ? "ক্যাশ অন ডেলিভারি নিশ্চয়তা" : "COD Promise"
         }
-        className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8"
+        className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
       >
-        <div className="border border-[var(--color-border)] bg-[var(--color-bg)] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="border border-[var(--color-border)] bg-[var(--color-ivory)] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 text-[14px]">
             <div className="flex items-center gap-2.5">
               <Truck
-                className="h-5 w-5 text-[var(--color-accent-ink)] shrink-0"
+                className="h-5 w-5 text-[var(--color-pine)] shrink-0"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
@@ -199,7 +199,7 @@ export function HomeStorefrontView() {
 
             <div className="flex items-center gap-2.5">
               <CheckCircle2
-                className="h-5 w-5 text-[var(--color-accent-ink)] shrink-0"
+                className="h-5 w-5 text-[var(--color-pine)] shrink-0"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
@@ -211,10 +211,10 @@ export function HomeStorefrontView() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/delivery-cod"
-              className="inline-flex items-center justify-center h-10 px-4 border border-[var(--color-border-strong)] text-[13px] font-semibold text-[var(--color-text)] rounded-[var(--radius-sm)] hover:bg-[var(--color-ivory)]"
+              className="inline-flex items-center justify-center h-11 px-5 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90 transition-[opacity] duration-150 ease-out"
             >
               {locale === "bn" ? "ডেলিভারি নীতি জানুন" : "Delivery & COD Policy"}
             </Link>
@@ -222,7 +222,7 @@ export function HomeStorefrontView() {
               href={fbUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-10 px-4 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95 transition-[opacity] duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"
