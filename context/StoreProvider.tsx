@@ -33,8 +33,11 @@ interface StoreContextValue {
   hasInboxItems: boolean;
   isCartOpen: boolean;
   isMobileMenuOpen: boolean;
+  quickViewProduct: Product | null;
   setCartOpen: (open: boolean) => void;
   setMobileMenuOpen: (open: boolean) => void;
+  openQuickView: (product: Product) => void;
+  closeQuickView: () => void;
   addToCart: (input: AddToCartInput) => void;
   updateCartQty: (key: string, qty: number) => void;
   removeFromCart: (key: string) => void;
@@ -57,6 +60,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [isCartOpen, setCartOpen] = useState(false);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
   useEffect(() => {
     try {
@@ -117,6 +121,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const toggleLocale = useCallback(() => {
     setLocaleState((prev) => (prev === "bn" ? "en" : "bn"));
+  }, []);
+
+  const openQuickView = useCallback((product: Product) => {
+    setQuickViewProduct(product);
+  }, []);
+
+  const closeQuickView = useCallback(() => {
+    setQuickViewProduct(null);
   }, []);
 
   const addToCart = useCallback(
@@ -220,8 +232,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       hasInboxItems,
       isCartOpen,
       isMobileMenuOpen,
+      quickViewProduct,
       setCartOpen,
       setMobileMenuOpen,
+      openQuickView,
+      closeQuickView,
       addToCart,
       updateCartQty,
       removeFromCart,
@@ -241,6 +256,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       hasInboxItems,
       isCartOpen,
       isMobileMenuOpen,
+      quickViewProduct,
+      openQuickView,
+      closeQuickView,
       addToCart,
       updateCartQty,
       removeFromCart,
