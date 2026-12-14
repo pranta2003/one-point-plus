@@ -38,7 +38,7 @@ export function RealPhotoSlot({
           height={800}
           loading={priority ? "eager" : "lazy"}
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+          className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.04]"
         />
       </div>
     );
@@ -48,7 +48,7 @@ export function RealPhotoSlot({
     <div
       className={`relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-col items-center justify-center p-4 text-center ${className}`}
     >
-      <div className="transition-transform duration-200 ease-out group-hover:scale-[1.03] flex flex-col items-center">
+      <div className="transition-transform duration-200 ease-out group-hover:scale-[1.04] flex flex-col items-center">
         <Shirt
           className="h-6 w-6 text-[var(--color-text-muted)] mb-2"
           strokeWidth={1.5}

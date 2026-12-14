@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { Heart, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
@@ -10,11 +11,17 @@ import { RealPhotoSlot } from "./RealPhotoSlot";
 
 interface ProductCardProps {
   product: Product;
+  index?: number;
   priority?: boolean;
 }
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
-  const { locale, addToCart, toggleWishlist, isWishlisted } = useStore();
+export function ProductCard({
+  product,
+  index = 0,
+  priority = false,
+}: ProductCardProps) {
+  const { locale, openQuickView, toggleWishlist, isWishlisted } = useStore();
+  const prefersReducedMotion = useReducedMotion();
 
   const colorOptions = useMemo(() => {
     const seen = new Map<string, string | null>();
@@ -36,13 +43,19 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const primaryImage = product.images.find((img) => img.url)?.url ?? "";
   const title = locale === "bn" ? product.name_bn : product.name_en;
   const wishlisted = isWishlisted(product.id);
-  const defaultSize =
-    product.variants.find((v) => v.colour === selectedColour)?.size ??
-    product.variants[0]?.size ??
-    "L";
 
   return (
-    <article className="group flex flex-col min-w-0">
+    <motion.article
+      initial={prefersReducedMotion ? false : { opacity: 0.92, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{
+        duration: 0.22,
+        delay: prefersReducedMotion ? 0 : Math.min(index, 9) * 0.03,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="group flex flex-col min-w-0"
+    >
       {/* Strict 3:4 Portrait Container with Wishlist Button anchored strictly inside */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)]">
         <Link
@@ -59,8 +72,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           />
         </Link>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
           onClick={() => toggleWishlist(product.id)}
           aria-label={
             locale === "bn"
@@ -79,7 +93,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             strokeWidth={1.5}
             aria-hidden="true"
           />
-        </button>
+        </motion.button>
       </div>
 
       {/* Product Metadata Row Below Image (Zero Overlap) */}
@@ -93,9 +107,10 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             {colorOptions.map((opt) => {
               const isSelected = selectedColour === opt.colour;
               return (
-                <button
+                <motion.button
                   key={opt.colour}
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                   onClick={() => setSelectedColour(opt.colour)}
                   title={opt.colour}
                   aria-label={
@@ -130,7 +145,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           {title}
         </Link>
 
-        {/* Price + Inline Quick-Add Pill Button Row */}
+        {/* Price + Quick-View / Buy Pill Button Row */}
         <div className="mt-1 flex items-center justify-between gap-2">
           <span
             className={`tabular-nums truncate ${
@@ -142,31 +157,25 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             {formatPriceTk(product.price_tk, locale)}
           </span>
 
-          <button
+          <motion.button
             type="button"
-            onClick={() =>
-              addToCart({
-                product,
-                colour: selectedColour,
-                size: defaultSize,
-                qty: 1,
-              })
-            }
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+            onClick={() => openQuickView(product)}
             aria-label={
               locale === "bn"
-                ? `${title} ব্যাগে যোগ করুন`
-                : `Quick add ${title} to bag`
+                ? `${title} কুইক ভিউ ও অর্ডার`
+                : `Quick view and buy ${title}`
             }
-            className="h-7 px-2.5 shrink-0 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] inline-flex items-center justify-center hover:border-[var(--color-pine)] hover:bg-[var(--color-ivory)] active:scale-[0.96] transition-[border-color,background-color,transform] duration-150 ease-out"
+            className="h-7 px-2.5 shrink-0 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] inline-flex items-center justify-center hover:border-[var(--color-pine)] hover:bg-[var(--color-ivory)] transition-[border-color,background-color] duration-150 ease-out"
           >
             <ShoppingCart
               className="h-4 w-4"
               strokeWidth={1.5}
               aria-hidden="true"
             />
-          </button>
+          </motion.button>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

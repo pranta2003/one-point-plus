@@ -56,6 +56,7 @@ export function ProductGrid({
         <ProductCard
           key={product.id}
           product={product}
+          index={index}
           priority={index < priorityCount}
         />
       ))}
