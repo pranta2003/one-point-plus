@@ -33,10 +33,17 @@ export function StoreHeader() {
     setMobileMenuOpen,
   } = useStore();
 
+  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
     null
   );
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const canAnimate = mounted && !prefersReducedMotion;
 
   const navItems = getEnabledNavigation();
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
@@ -257,10 +264,11 @@ export function StoreHeader() {
                   {showActiveBar && (
                     <motion.span
                       layoutId="nav-active-bar"
+                      initial={false}
                       transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
+                        canAnimate
+                          ? { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
+                          : { duration: 0 }
                       }
                       className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--color-pine)] pointer-events-none"
                       aria-hidden="true"
