@@ -40,31 +40,64 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   return (
     <section
       aria-label={locale === "bn" ? "মৌসুমি লুকবুক" : "Seasonal Lookbook"}
-      className="bg-[var(--color-ivory)] border-b border-[var(--color-border)]"
+      className="bg-[var(--color-ivory)] border-b border-[var(--color-border)] overflow-hidden"
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 lg:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left 7 columns: Bangla-first seasonal headline + promise + single primary CTA */}
+          {/* Left 7 columns: Staggered mask reveal for headline & CTAs */}
           <div className="lg:col-span-7 space-y-4">
-            <h1 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.18] tracking-[-0.02em] text-[var(--color-text)] text-balance">
-              {locale === "bn"
-                ? "শীতের আরামদায়ক স্টাইল ও প্রতিদিনের নির্ভরযোগ্য পোশাক"
-                : "Winter Warmth & Everyday Menswear Built for Bangladesh"}
-            </h1>
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <h1 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.18] tracking-[-0.02em] text-[var(--color-text)] text-balance">
+                {locale === "bn"
+                  ? "শীতের আরামদায়ক স্টাইল ও প্রতিদিনের নির্ভরযোগ্য পোশাক"
+                  : "Winter Warmth & Everyday Menswear Built for Bangladesh"}
+              </h1>
+            </motion.div>
 
-            <p className="text-[16px] leading-relaxed text-[var(--color-text-muted)] max-w-[54ch]">
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.45,
+                delay: prefersReducedMotion ? 0 : 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="text-[16px] leading-relaxed text-[var(--color-text-muted)] max-w-[54ch]"
+            >
               {locale === "bn"
                 ? "নতুন পেজ, নতুন শুরু, কিন্তু আমাদের প্রতিশ্রুতি একটাই: ভালো মানের পোশাক, সঠিক দামে, নিশ্চিন্তে কেনাকাটা।"
                 : "Good-quality clothing, at the right price, worry-free Cash on Delivery shopping nationwide."}
-            </p>
+            </motion.p>
 
-            <p className="text-[13px] font-medium text-[var(--color-text)] tabular-nums">
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.45,
+                delay: prefersReducedMotion ? 0 : 0.14,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="text-[13px] font-medium text-[var(--color-text)] tabular-nums"
+            >
               {locale === "bn"
                 ? `সারা দেশে ক্যাশ অন ডেলিভারি · ঢাকার ভিতরে ${settings.delivery_inside_dhaka_tk} টাকা · ঢাকার বাইরে ${settings.delivery_outside_dhaka_tk} টাকা`
                 : `Cash on Delivery Nationwide · ${settings.delivery_inside_dhaka_tk} Tk Inside Dhaka · ${settings.delivery_outside_dhaka_tk} Tk Outside Dhaka`}
-            </p>
+            </motion.p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.45,
+                delay: prefersReducedMotion ? 0 : 0.2,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="flex flex-wrap items-center gap-3 pt-2"
+            >
               <Link
                 href="/shop/winter-collection"
                 className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"
@@ -98,10 +131,10 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                     : "Order via Facebook Inbox"}
                 </span>
               </a>
-            </div>
+            </motion.div>
           </div>
 
-          {/* Right 5 columns: Auto-swapping 2-card editorial 3:4 lookbook */}
+          {/* Right 5 columns: Editorial slide + scale crossfade lookbook */}
           <div
             className="lg:col-span-5"
             onMouseEnter={() => setIsPaused(true)}
@@ -110,10 +143,18 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeIndex}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, x: 24, scale: 1.03 }
+                }
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={
+                  prefersReducedMotion
+                    ? undefined
+                    : { opacity: 0, x: -24 }
+                }
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className="grid grid-cols-2 gap-3 sm:gap-4"
               >
                 {[currentProduct, secondaryProduct].map(
@@ -147,7 +188,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
               </motion.div>
             </AnimatePresence>
 
-            {/* Minimal clickable slide indicators */}
+            {/* Animated progress bar indicators */}
             {featuredList.length > 1 && (
               <div
                 className="mt-4 flex items-center justify-end gap-2"
@@ -170,12 +211,29 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                           : `Slide ${idx + 1}: ${slide.name_en}`
                       }
                       onClick={() => setActiveIndex(idx)}
-                      className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out ${
+                      className={`relative h-1.5 rounded-full overflow-hidden transition-[width] duration-200 ease-out ${
                         active
-                          ? "w-7 bg-[var(--color-pine)]"
+                          ? "w-12 bg-[var(--color-border)]"
                           : "w-3 bg-[var(--color-border)] hover:bg-[var(--color-text-muted)]"
                       }`}
-                    />
+                    >
+                      {active && (
+                        <motion.span
+                          key={`progress-${activeIndex}-${isPaused ? "paused" : "run"}`}
+                          initial={
+                            prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }
+                          }
+                          animate={{ scaleX: 1 }}
+                          transition={
+                            prefersReducedMotion || isPaused
+                              ? { duration: 0 }
+                              : { duration: 3, ease: "linear" }
+                          }
+                          style={{ transformOrigin: "left" }}
+                          className="block h-full w-full bg-[var(--color-pine)]"
+                        />
+                      )}
+                    </button>
                   );
                 })}
               </div>
