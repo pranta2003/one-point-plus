@@ -15,17 +15,19 @@ export const SEED_SETTINGS: SiteSettings = {
 };
 
 const PHOTO_POOL = {
-  hoodie: "https://images.unsplash.com/photo-1569664605474-34544575faea?auto=format&fit=crop&w=800&q=80",
-  hoodieAlt: "https://images.unsplash.com/photo-1611817757591-c3f345024273?auto=format&fit=crop&w=800&q=80",
-  hoodieModel: "https://images.unsplash.com/photo-1675262204917-e954accf380b?auto=format&fit=crop&w=800&q=80",
-  sweatshirt: "https://images.unsplash.com/photo-1577394745831-5f5351823199?auto=format&fit=crop&w=800&q=80",
+  hoodie: "https://images.unsplash.com/photo-1620799140188-3b2a02fd9a77?auto=format&fit=crop&w=800&q=80",
+  hoodieAlt: "https://images.unsplash.com/photo-1611702817472-92bdc6582fba?auto=format&fit=crop&w=800&q=80",
+  hoodieModel: "https://images.unsplash.com/photo-1611817757591-c3f345024273?auto=format&fit=crop&w=800&q=80",
+  sweatshirt: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80",
   jacket: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80",
   winterCoat: "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=800&q=80",
-  sweater: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80",
+  sweater: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
   knitwear: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80",
-  poloDark: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80",
-  poloLight: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
-  tshirt: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80",
+  poloDark: "https://images.pexels.com/photos/6454664/pexels-photo-6454664.jpeg?auto=compress&cs=tinysrgb&w=800",
+  poloSky: "https://images.pexels.com/photos/17987935/pexels-photo-17987935/free-photo-of-man-with-twisted-up-mustache.jpeg?auto=compress&cs=tinysrgb&w=800",
+  poloLight: "https://images.pexels.com/photos/33651005/pexels-photo-33651005/free-photo-of-young-man-leaning-on-car-in-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=800",
+  tshirt: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
+  tshirtBlack: "https://images.unsplash.com/photo-1654272850511-00056975b2f8?auto=format&fit=crop&w=800&q=80",
   streetwear: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=800&q=80",
   foldedApparel: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
   formalShirt: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80",
@@ -143,10 +145,9 @@ export const SEED_PRODUCTS: Product[] = [
     created_at: "2026-12-13T13:30:00Z",
     images: buildGallery("prod-pique-polo", "Men's Pique Polo T-Shirt", [
       PHOTO_POOL.poloDark,
+      PHOTO_POOL.poloSky,
       PHOTO_POOL.poloLight,
-      PHOTO_POOL.tshirt,
       PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.streetwear,
       PHOTO_POOL.formalShirt,
     ]),
     variants: [
@@ -201,11 +202,10 @@ export const SEED_PRODUCTS: Product[] = [
     created_at: "2026-12-13T15:00:00Z",
     images: buildGallery("prod-casual-tshirt", "Men's Casual T-Shirt", [
       PHOTO_POOL.tshirt,
-      PHOTO_POOL.poloLight,
-      PHOTO_POOL.poloDark,
-      PHOTO_POOL.streetwear,
+      PHOTO_POOL.tshirtBlack,
       PHOTO_POOL.foldedApparel,
       PHOTO_POOL.hoodieAlt,
+      PHOTO_POOL.sweatshirt,
     ]),
     variants: [
       { id: "v-ct-1", product_id: "prod-casual-tshirt", colour: "Black", colour_hex: "#141414", size: "M", stock: null },
