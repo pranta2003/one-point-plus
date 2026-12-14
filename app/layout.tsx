@@ -73,7 +73,7 @@ export default function RootLayout({
         <StoreProvider>
           <Suspense
             fallback={
-              <div className="h-[136px] bg-[var(--color-bg)] border-b border-[var(--color-border)]" />
+              <div className="h-[104px] bg-[var(--color-bg)] border-b border-[var(--color-border)]" />
             }
           >
             <StoreHeader />

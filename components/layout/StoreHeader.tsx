@@ -67,15 +67,6 @@ export function StoreHeader() {
       className="sticky top-0 z-[var(--z-header)] bg-[var(--color-header)] text-[var(--color-header-text)] border-b border-[var(--color-border)]"
       onMouseLeave={() => setHoveredCategory(null)}
     >
-      {/* Top Announcement Strip (32px thin Deep Forest Pine bar) */}
-      <div className="h-8 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] flex items-center justify-center px-3">
-        <p className="text-[12px] font-medium truncate text-center">
-          {locale === "bn"
-            ? "সারা দেশে ক্যাশ অন ডেলিভারি · ঢাকার ভিতরে ৮০ টাকা · বাইরে ১২০ টাকা"
-            : `Cash on Delivery Nationwide · ${settings.delivery_inside_dhaka_tk} Tk Inside Dhaka · ${settings.delivery_outside_dhaka_tk} Tk Outside`}
-        </p>
-      </div>
-
       {/* Main Header: Pure White (#FFFFFF) */}
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
         <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 py-2.5 lg:h-16">
