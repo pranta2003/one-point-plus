@@ -77,6 +77,12 @@ export interface Product {
 ### `Order` & `OrderItem`
 ```ts
 export type DeliveryZone = "inside_dhaka" | "outside_dhaka";
+export type PaymentMethod = "cod" | "sslcommerz" | "bkash" | "nagad" | "rocket";
+export type PaymentStatus =
+  | "pending"
+  | "paid"
+  | "verification_pending"
+  | "failed";
 export type OrderStatus =
   | "new"
   | "confirmed"
@@ -105,6 +111,10 @@ export interface CreateOrderPayload {
   address: string;
   district: string;
   delivery_zone: DeliveryZone;
+  payment_method: PaymentMethod;
+  mfs_sender_number?: string | null;
+  mfs_trx_id?: string | null;
+  tran_id?: string | null;
   items: OrderItemInput[];
   note?: string;
 }
@@ -121,7 +131,11 @@ export interface Order {
   subtotal_tk: number;
   total_tk: number;
   has_inbox_priced_items: boolean;
-  payment_method: "cod";
+  payment_method: PaymentMethod;
+  payment_status: PaymentStatus;
+  tran_id?: string | null;
+  mfs_sender_number?: string | null;
+  mfs_trx_id?: string | null;
   status: OrderStatus;
   created_at: string;
   items: OrderItem[];
@@ -177,6 +191,7 @@ export interface SiteSettings {
 | `GET` | `/posts` | `?type=selling\|review\|marketing&fabric=<type>` | `Post[]` |
 | `GET` | `/posts/[slug]` | — | `Post` |
 | `POST` | `/orders` | `CreateOrderPayload` | `201 Created` -> `Order` |
+| `POST` | `/api/payments/sslcommerz/init` | `SslcommerzInitPayload` | `{ mode: "remote" \| "sandbox", gateway_url?, tran_id, store_name, amount_tk }` |
 | `GET` | `/orders/[order_code]` | `?mobile=<phone>` | `Order` (public lookup for confirmation/tracking) |
 
 ### Owner Admin Endpoints

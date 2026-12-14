@@ -24,6 +24,8 @@ export interface ProductImage {
   url: string;
   alt_text: string;
   sort_order: number;
+  cropPosition?: "object-top" | "object-center" | "object-bottom";
+  zoomScale?: number;
 }
 
 export interface Variant {
