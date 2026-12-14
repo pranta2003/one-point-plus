@@ -34,14 +34,45 @@ export function HomeStorefrontView() {
     const slugs = [
       "mens-winter-hoodie-fleece",
       "mens-pique-polo-t-shirt",
-      "mens-winter-jacket",
       "mens-casual-premium-t-shirt",
+      "baby-winter-fleece-set",
     ];
     const picked = slugs
       .map((s) => products.find((p) => p.slug === s))
       .filter((p): p is Product => Boolean(p));
     return picked.length >= 2 ? picked : products.slice(0, 4);
   }, [products]);
+
+  const circularCategories = useMemo(
+    () => [
+      ...SEED_CATEGORIES.map((c) => ({
+        id: c.id,
+        label_bn: c.name_bn,
+        label_en: c.name_en,
+        href: `/shop/${c.slug}`,
+        img: c.thumbnail_url ?? "",
+      })),
+      {
+        id: "cat-wool",
+        label_bn: "উল সোয়েটার",
+        label_en: "Wool Knitwear",
+        href: "/shop/winter-collection?fabric=Wool",
+        img:
+          products.find((p) => p.slug === "mens-wool-sweater")?.images[0]
+            ?.url ?? "",
+      },
+      {
+        id: "cat-fabric",
+        label_bn: "ফ্যাব্রিক গাইড",
+        label_en: "Fabric Guide",
+        href: "/fabric-guide",
+        img:
+          products.find((p) => p.slug === "mens-premium-formal-shirt")
+            ?.images[0]?.url ?? "",
+      },
+    ],
+    [products]
+  );
 
   const orderedProducts = useMemo(() => {
     // Seasonal rule (December): Winter items lead, then remaining active catalog
@@ -71,28 +102,36 @@ export function HomeStorefrontView() {
       {/* 1. Editorial Lookbook Hero */}
       <LookbookHero slides={lookbookSlides} />
 
-      {/* 2. Quick Category Strip */}
+      {/* 2. Horizontal Circular Category Strip (SHEIN Reference Style in Bangla) */}
       <section
         aria-label={locale === "bn" ? "ক্যাটাগরি শর্টকাট" : "Quick Categories"}
         className="border-b border-[var(--color-border)] bg-[var(--color-bg)]"
       >
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-4">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            {SEED_CATEGORIES.map((cat) => (
+        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-6">
+          <div className="flex items-start justify-start lg:justify-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar pb-1">
+            {circularCategories.map((item) => (
               <Link
-                key={cat.id}
-                href={`/shop/${cat.slug}`}
-                className="shrink-0 h-10 px-4 border border-[var(--color-border)] bg-[var(--color-bg)] hover:border-[var(--color-accent)] hover:bg-[var(--color-ivory)] text-[13px] font-semibold text-[var(--color-text)] inline-flex items-center rounded-[var(--radius-sm)] transition-[border-color,background-color] duration-150 ease-out"
+                key={item.id}
+                href={item.href}
+                className="group shrink-0 flex flex-col items-center text-center w-20 sm:w-24 gap-2"
               >
-                {locale === "bn" ? cat.name_bn : cat.name_en}
+                <span className="h-20 w-20 rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory)] flex items-center justify-center group-hover:border-[var(--color-pine)] transition-[border-color] duration-150 ease-out">
+                  {item.img && (
+                    <img
+                      src={item.img}
+                      alt={locale === "bn" ? item.label_bn : item.label_en}
+                      width={80}
+                      height={80}
+                      loading="eager"
+                      className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.06]"
+                    />
+                  )}
+                </span>
+                <span className="text-[12px] sm:text-[13px] font-medium text-[var(--color-text)] leading-snug group-hover:text-[var(--color-pine)]">
+                  {locale === "bn" ? item.label_bn : item.label_en}
+                </span>
               </Link>
             ))}
-            <Link
-              href="/fabric-guide"
-              className="shrink-0 h-10 px-4 border border-[var(--color-border)] bg-[var(--color-ivory)] hover:border-[var(--color-accent)] text-[13px] font-semibold text-[var(--color-accent-ink)] inline-flex items-center rounded-[var(--radius-sm)] transition-[border-color] duration-150 ease-out"
-            >
-              {locale === "bn" ? "ফ্যাব্রিক গাইড" : "Fabric Guide"}
-            </Link>
           </div>
         </div>
       </section>
