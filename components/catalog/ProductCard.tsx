@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Eye, Heart, ShoppingCart } from "lucide-react";
@@ -22,7 +22,14 @@ export function ProductCard({
 }: ProductCardProps) {
   const { locale, openQuickView, toggleWishlist, isWishlisted } = useStore();
   const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
   const [isCardHovered, setIsCardHovered] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const canAnimate = mounted && !prefersReducedMotion;
 
   const colorOptions = useMemo(() => {
     const seen = new Map<string, string | null>();
@@ -42,26 +49,26 @@ export function ProductCard({
   );
 
   const validImages = product.images.filter((img) => Boolean(img.url));
-  const primaryImage = validImages[0]?.url ?? "";
-  const secondaryImage = validImages[1]?.url ?? "";
-  const showSecondary = isCardHovered && Boolean(secondaryImage);
+  const primaryImage = validImages[0];
+  const secondaryImage = validImages[1];
+  const showSecondary = isCardHovered && Boolean(secondaryImage?.url);
 
   const title = locale === "bn" ? product.name_bn : product.name_en;
   const wishlisted = isWishlisted(product.id);
 
   return (
     <motion.article
-      initial={prefersReducedMotion ? false : { opacity: 0.92, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={false}
+      whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
       viewport={{ once: true, amount: 0.08 }}
       transition={{
         duration: 0.22,
-        delay: prefersReducedMotion ? 0 : Math.min(index, 9) * 0.03,
+        delay: canAnimate ? Math.min(index, 9) * 0.025 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
       className="group flex flex-col min-w-0"
     >
-      {/* Strict 3:4 Portrait Container: Dual-image hover crossfade + slide-up Quick View bar + top-right Wishlist */}
+      {/* Strict 3:4 Portrait Container: Same-garment detail crossfade + slide-up Quick View + top-right Wishlist */}
       <div
         className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)]"
         onMouseEnter={() => setIsCardHovered(true)}
@@ -73,33 +80,44 @@ export function ProductCard({
           aria-label={title}
         >
           <RealPhotoSlot
-            url={primaryImage}
+            url={primaryImage?.url ?? ""}
             alt={title}
             productName={title}
             fabric={product.fabric}
+            cropPosition={primaryImage?.cropPosition}
+            zoomScale={primaryImage?.zoomScale}
             priority={priority}
           />
 
-          {secondaryImage && (
-            <img
-              src={secondaryImage}
-              alt={`${title} - ${locale === "bn" ? "দ্বিতীয় ভিউ" : "Alternate view"}`}
-              width={600}
-              height={800}
-              loading={priority ? "eager" : "lazy"}
-              className={`absolute inset-0 h-full w-full object-cover object-top transition-[opacity,transform] duration-300 ease-out ${
-                showSecondary
-                  ? "opacity-100 scale-[1.04]"
-                  : "opacity-0 scale-100 pointer-events-none"
+          {secondaryImage?.url && (
+            <div
+              className={`absolute inset-0 h-full w-full overflow-hidden transition-opacity duration-300 ease-out pointer-events-none ${
+                showSecondary ? "opacity-100" : "opacity-0"
               }`}
-            />
+            >
+              <div
+                className="h-full w-full"
+                style={{
+                  transform: `scale(${secondaryImage.zoomScale ?? 1.25})`,
+                }}
+              >
+                <img
+                  src={secondaryImage.url}
+                  alt={`${title} - ${locale === "bn" ? "কাপড়ের ডিটেইল" : "Fabric Detail"}`}
+                  width={600}
+                  height={800}
+                  loading={priority ? "eager" : "lazy"}
+                  className={`h-full w-full object-cover ${secondaryImage.cropPosition ?? "object-center"}`}
+                />
+              </div>
+            </div>
           )}
         </Link>
 
         {/* Wishlist Heart Button strictly inside top-right of 3:4 image */}
         <motion.button
           type="button"
-          whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+          whileTap={canAnimate ? { scale: 0.94 } : undefined}
           onClick={() => toggleWishlist(product.id)}
           aria-label={
             locale === "bn"
@@ -126,12 +144,12 @@ export function ProductCard({
           onClick={() => openQuickView(product)}
           initial={false}
           animate={
-            prefersReducedMotion
-              ? { opacity: isCardHovered ? 1 : 0, y: 0 }
-              : {
+            canAnimate
+              ? {
                   y: isCardHovered ? "0%" : "100%",
                   opacity: isCardHovered ? 1 : 0,
                 }
+              : { opacity: isCardHovered ? 1 : 0, y: 0 }
           }
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           aria-label={
@@ -158,7 +176,7 @@ export function ProductCard({
                 <motion.button
                   key={opt.colour}
                   type="button"
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                  whileTap={canAnimate ? { scale: 0.96 } : undefined}
                   onClick={() => setSelectedColour(opt.colour)}
                   title={opt.colour}
                   aria-label={
@@ -207,7 +225,7 @@ export function ProductCard({
 
           <motion.button
             type="button"
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+            whileTap={canAnimate ? { scale: 0.96 } : undefined}
             onClick={() => openQuickView(product)}
             aria-label={
               locale === "bn"

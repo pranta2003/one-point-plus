@@ -52,7 +52,9 @@ export function QuickViewModal() {
 
   const sizeOptions = useMemo(() => {
     if (!quickViewProduct) return [];
-    const isBaby = quickViewProduct.category?.slug === "babys-clothing" || quickViewProduct.category_id === "cat-baby";
+    const isBaby =
+      quickViewProduct.category?.slug === "babys-clothing" ||
+      quickViewProduct.category_id === "cat-baby";
     const variantSizes = Array.from(
       new Set(quickViewProduct.variants.map((v) => v.size))
     );
@@ -107,9 +109,8 @@ export function QuickViewModal() {
           <Modal.Dialog className="w-full max-w-[860px] p-0 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] overflow-hidden">
             <Modal.Body className="p-0">
               <div className="grid grid-cols-1 md:grid-cols-12">
-                {/* Left Column (55% / 7 cols): Vertical thumbnails + large 3:4 viewer */}
+                {/* Left Column (55% / 7 cols): Vertical same-garment angle thumbnails + large 3:4 viewer */}
                 <div className="md:col-span-7 bg-[var(--color-ivory)] p-4 sm:p-5 flex gap-3 border-b md:border-b-0 md:border-r border-[var(--color-border)]">
-                  {/* Vertical Thumbnail Strip */}
                   <div className="flex flex-col gap-2 w-14 sm:w-16 max-h-[420px] overflow-y-auto no-scrollbar shrink-0">
                     {images.map((img, idx) => {
                       const isActive = idx === activeImageIdx;
@@ -118,7 +119,7 @@ export function QuickViewModal() {
                           key={img.id}
                           type="button"
                           onClick={() => setActiveImageIdx(idx)}
-                          aria-label={`${title} ছবি ${idx + 1}`}
+                          aria-label={img.alt_text}
                           aria-pressed={isActive}
                           className={`aspect-[3/4] w-full overflow-hidden border transition-[border-color] duration-150 ease-out ${
                             isActive
@@ -126,13 +127,22 @@ export function QuickViewModal() {
                               : "border-[var(--color-border)] opacity-75 hover:opacity-100"
                           }`}
                         >
-                          <img
-                            src={img.url}
-                            alt={img.alt_text}
-                            width={80}
-                            height={107}
-                            className="h-full w-full object-cover object-top"
-                          />
+                          <div
+                            className="h-full w-full"
+                            style={
+                              img.zoomScale && img.zoomScale > 1
+                                ? { transform: `scale(${img.zoomScale})` }
+                                : undefined
+                            }
+                          >
+                            <img
+                              src={img.url}
+                              alt={img.alt_text}
+                              width={80}
+                              height={107}
+                              className={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
+                            />
+                          </div>
                         </button>
                       );
                     })}
@@ -143,9 +153,7 @@ export function QuickViewModal() {
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={activeImage?.id ?? "active-img"}
-                        initial={
-                          prefersReducedMotion ? false : { opacity: 0.7 }
-                        }
+                        initial={false}
                         animate={{ opacity: 1 }}
                         exit={
                           prefersReducedMotion ? undefined : { opacity: 0.7 }
@@ -157,10 +165,17 @@ export function QuickViewModal() {
                           alt={activeImage?.alt_text ?? title}
                           productName={title}
                           fabric={quickViewProduct.fabric}
+                          cropPosition={activeImage?.cropPosition}
+                          zoomScale={activeImage?.zoomScale}
                           priority
                         />
                       </motion.div>
                     </AnimatePresence>
+                    {activeImage?.alt_text && (
+                      <p className="mt-2 text-[12px] text-[var(--color-text-muted)] truncate">
+                        {activeImage.alt_text}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -194,7 +209,6 @@ export function QuickViewModal() {
                       {formatPriceTk(quickViewProduct.price_tk, locale)}
                     </p>
 
-                    {/* Color Swatches */}
                     {colorOptions.length > 0 && (
                       <div className="space-y-2">
                         <p className="text-[12px] font-semibold text-[var(--color-text-muted)]">
@@ -206,7 +220,9 @@ export function QuickViewModal() {
                         <div
                           className="flex flex-wrap items-center gap-2"
                           role="group"
-                          aria-label={locale === "bn" ? "রঙ বাছাই" : "Select colour"}
+                          aria-label={
+                            locale === "bn" ? "রঙ বাছাই" : "Select colour"
+                          }
                         >
                           {colorOptions.map((opt) => {
                             const active = selectedColour === opt.colour;
@@ -234,7 +250,6 @@ export function QuickViewModal() {
                       </div>
                     )}
 
-                    {/* Size Selector Pills */}
                     <div className="space-y-2">
                       <p className="text-[12px] font-semibold text-[var(--color-text-muted)]">
                         {locale === "bn" ? "সাইজ:" : "Size:"}{" "}
@@ -245,7 +260,9 @@ export function QuickViewModal() {
                       <div
                         className="flex flex-wrap gap-2"
                         role="group"
-                        aria-label={locale === "bn" ? "সাইজ বাছাই" : "Select size"}
+                        aria-label={
+                          locale === "bn" ? "সাইজ বাছাই" : "Select size"
+                        }
                       >
                         {sizeOptions.map((size) => {
                           const active = selectedSize === size;
@@ -268,7 +285,6 @@ export function QuickViewModal() {
                       </div>
                     </div>
 
-                    {/* Quantity Stepper */}
                     <div className="space-y-2">
                       <p className="text-[12px] font-semibold text-[var(--color-text-muted)]">
                         {locale === "bn" ? "পরিমাণ" : "Quantity"}
@@ -295,7 +311,9 @@ export function QuickViewModal() {
                           type="button"
                           onClick={() => setQty((q) => q + 1)}
                           aria-label={
-                            locale === "bn" ? "পরিমাণ বাড়ান" : "Increase quantity"
+                            locale === "bn"
+                              ? "পরিমাণ বাড়ান"
+                              : "Increase quantity"
                           }
                           className="h-9 w-9 inline-flex items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-ivory)]"
                         >
@@ -309,7 +327,6 @@ export function QuickViewModal() {
                     </div>
                   </div>
 
-                  {/* Primary & Secondary CTAs */}
                   <div className="space-y-2.5 pt-2 border-t border-[var(--color-border)]">
                     <div className="flex items-stretch gap-2">
                       <button

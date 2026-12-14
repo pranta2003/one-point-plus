@@ -9,6 +9,8 @@ interface RealPhotoSlotProps {
   alt: string;
   productName?: string;
   fabric?: string;
+  cropPosition?: "object-top" | "object-center" | "object-bottom";
+  zoomScale?: number;
   priority?: boolean;
   className?: string;
 }
@@ -18,6 +20,8 @@ export function RealPhotoSlot({
   alt,
   productName,
   fabric,
+  cropPosition = "object-top",
+  zoomScale = 1,
   priority = false,
   className = "",
 }: RealPhotoSlotProps) {
@@ -31,15 +35,24 @@ export function RealPhotoSlot({
       <div
         className={`relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)] ${className}`}
       >
-        <img
-          src={url}
-          alt={alt}
-          width={600}
-          height={800}
-          loading={priority ? "eager" : "lazy"}
-          onError={() => setFailed(true)}
-          className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.04]"
-        />
+        <div
+          className="h-full w-full"
+          style={
+            zoomScale !== 1
+              ? { transform: `scale(${zoomScale})` }
+              : undefined
+          }
+        >
+          <img
+            src={url}
+            alt={alt}
+            width={600}
+            height={800}
+            loading={priority ? "eager" : "lazy"}
+            onError={() => setFailed(true)}
+            className={`h-full w-full object-cover ${cropPosition} transition-transform duration-200 ease-out group-hover:scale-[1.04]`}
+          />
+        </div>
       </div>
     );
   }
