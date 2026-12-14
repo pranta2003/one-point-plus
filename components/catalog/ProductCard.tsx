@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { Heart, ShoppingCart } from "lucide-react";
+import { Eye, Heart, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk } from "@/lib/format";
@@ -22,6 +22,7 @@ export function ProductCard({
 }: ProductCardProps) {
   const { locale, openQuickView, toggleWishlist, isWishlisted } = useStore();
   const prefersReducedMotion = useReducedMotion();
+  const [isCardHovered, setIsCardHovered] = useState(false);
 
   const colorOptions = useMemo(() => {
     const seen = new Map<string, string | null>();
@@ -40,7 +41,11 @@ export function ProductCard({
     colorOptions[0]?.colour ?? "Default"
   );
 
-  const primaryImage = product.images.find((img) => img.url)?.url ?? "";
+  const validImages = product.images.filter((img) => Boolean(img.url));
+  const primaryImage = validImages[0]?.url ?? "";
+  const secondaryImage = validImages[1]?.url ?? "";
+  const showSecondary = isCardHovered && Boolean(secondaryImage);
+
   const title = locale === "bn" ? product.name_bn : product.name_en;
   const wishlisted = isWishlisted(product.id);
 
@@ -56,11 +61,15 @@ export function ProductCard({
       }}
       className="group flex flex-col min-w-0"
     >
-      {/* Strict 3:4 Portrait Container with Wishlist Button anchored strictly inside */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)]">
+      {/* Strict 3:4 Portrait Container: Dual-image hover crossfade + slide-up Quick View bar + top-right Wishlist */}
+      <div
+        className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)]"
+        onMouseEnter={() => setIsCardHovered(true)}
+        onMouseLeave={() => setIsCardHovered(false)}
+      >
         <Link
           href={`/products/${product.slug}`}
-          className="block h-full w-full"
+          className="block h-full w-full relative"
           aria-label={title}
         >
           <RealPhotoSlot
@@ -70,8 +79,24 @@ export function ProductCard({
             fabric={product.fabric}
             priority={priority}
           />
+
+          {secondaryImage && (
+            <img
+              src={secondaryImage}
+              alt={`${title} - ${locale === "bn" ? "দ্বিতীয় ভিউ" : "Alternate view"}`}
+              width={600}
+              height={800}
+              loading={priority ? "eager" : "lazy"}
+              className={`absolute inset-0 h-full w-full object-cover object-top transition-[opacity,transform] duration-300 ease-out ${
+                showSecondary
+                  ? "opacity-100 scale-[1.04]"
+                  : "opacity-0 scale-100 pointer-events-none"
+              }`}
+            />
+          )}
         </Link>
 
+        {/* Wishlist Heart Button strictly inside top-right of 3:4 image */}
         <motion.button
           type="button"
           whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
@@ -82,7 +107,7 @@ export function ProductCard({
               : `${wishlisted ? "Remove from" : "Add to"} wishlist: ${title}`
           }
           aria-pressed={wishlisted}
-          className="absolute top-2.5 right-2.5 z-10 h-8 w-8 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] inline-flex items-center justify-center text-[var(--color-text)] hover:border-[var(--color-border-strong)] transition-[border-color,color] duration-150 ease-out"
+          className="absolute top-2.5 right-2.5 z-20 h-8 w-8 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] inline-flex items-center justify-center text-[var(--color-text)] hover:border-[var(--color-border-strong)] transition-[border-color,color] duration-150 ease-out"
         >
           <Heart
             className={`h-4 w-4 ${
@@ -93,6 +118,29 @@ export function ProductCard({
             strokeWidth={1.5}
             aria-hidden="true"
           />
+        </motion.button>
+
+        {/* Slide-up Floating Quick View Bar from bottom edge on hover */}
+        <motion.button
+          type="button"
+          onClick={() => openQuickView(product)}
+          initial={false}
+          animate={
+            prefersReducedMotion
+              ? { opacity: isCardHovered ? 1 : 0, y: 0 }
+              : {
+                  y: isCardHovered ? "0%" : "100%",
+                  opacity: isCardHovered ? 1 : 0,
+                }
+          }
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          aria-label={
+            locale === "bn" ? `${title} কুইক ভিউ` : `Quick view ${title}`
+          }
+          className="hidden sm:flex absolute bottom-0 left-0 right-0 z-10 h-10 bg-[var(--color-bg)]/95 border-t border-[var(--color-border)] items-center justify-center gap-1.5 text-[12px] font-semibold text-[var(--color-pine)] hover:bg-[var(--color-ivory)]"
+        >
+          <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          <span>{locale === "bn" ? "কুইক ভিউ" : "Quick View"}</span>
         </motion.button>
       </div>
 
