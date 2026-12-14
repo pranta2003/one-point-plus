@@ -5,7 +5,7 @@ import "./globals.css";
 import { StoreProvider } from "@/context/StoreProvider";
 import { StoreHeader } from "@/components/layout/StoreHeader";
 import { StoreFooter } from "@/components/layout/StoreFooter";
-import { CartDrawer } from "@/components/layout/CartDrawer";
+import { CartModal } from "@/components/layout/CartModal";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { QuickViewModal } from "@/components/catalog/QuickViewModal";
 
@@ -83,7 +83,7 @@ export default function RootLayout({
             {children}
           </main>
           <StoreFooter />
-          <CartDrawer />
+          <CartModal />
           <MobileNavDrawer />
           <QuickViewModal />
         </StoreProvider>
