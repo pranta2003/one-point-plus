@@ -11,6 +11,8 @@ import type {
   Product,
   ProductListResponse,
   SiteSettings,
+  SslcommerzInitPayload,
+  SslcommerzInitResponse,
 } from "@/types";
 import { getDeliveryChargeTk, normalizeBangladeshiMobile } from "./format";
 import {
@@ -395,6 +397,28 @@ export const api = {
     }
   },
 
+  async initSslcommerzPayment(
+    payload: SslcommerzInitPayload
+  ): Promise<SslcommerzInitResponse> {
+    try {
+      return await requestJson<SslcommerzInitResponse>(
+        "/api/payments/sslcommerz/init",
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }
+      );
+    } catch {
+      const tranId = `OPP-SSL-${Date.now().toString().slice(-8)}`;
+      return {
+        mode: "sandbox",
+        tran_id: tranId,
+        store_name: "One Point Plus",
+        amount_tk: payload.amount_tk,
+      };
+    }
+  },
+
   async createOrder(payload: CreateOrderPayload): Promise<Order> {
     try {
       return await requestJson<Order>("/orders", {
@@ -436,6 +460,13 @@ export const api = {
         };
       });
 
+      const paymentStatus =
+        payload.payment_method === "sslcommerz"
+          ? "paid"
+          : payload.payment_method === "cod"
+            ? "pending"
+            : "verification_pending";
+
       const order: Order = {
         id: orderId,
         order_code: orderCode,
@@ -448,7 +479,11 @@ export const api = {
         subtotal_tk: subtotal,
         total_tk: subtotal + deliveryCharge,
         has_inbox_priced_items: hasInboxPricedItems,
-        payment_method: "cod",
+        payment_method: payload.payment_method,
+        payment_status: paymentStatus,
+        tran_id: payload.tran_id ?? null,
+        mfs_sender_number: payload.mfs_sender_number ?? null,
+        mfs_trx_id: payload.mfs_trx_id ?? null,
         status: "new",
         created_at: new Date().toISOString(),
         items,

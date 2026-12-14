@@ -1,4 +1,4 @@
-import type { Category, Order, Post, Product, SiteSettings } from "@/types";
+import type { Category, Order, Post, Product, ProductImage, SiteSettings } from "@/types";
 
 export const SEED_SETTINGS: SiteSettings = {
   brand_name: "One Point Plus",
@@ -16,20 +16,12 @@ export const SEED_SETTINGS: SiteSettings = {
 
 const PHOTO_POOL = {
   hoodie: "https://images.unsplash.com/photo-1620799140188-3b2a02fd9a77?auto=format&fit=crop&w=800&q=80",
-  hoodieAlt: "https://images.unsplash.com/photo-1611702817472-92bdc6582fba?auto=format&fit=crop&w=800&q=80",
-  hoodieModel: "https://images.unsplash.com/photo-1611817757591-c3f345024273?auto=format&fit=crop&w=800&q=80",
   sweatshirt: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80",
   jacket: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80",
-  winterCoat: "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=800&q=80",
   sweater: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
-  knitwear: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80",
-  poloDark: "https://images.pexels.com/photos/6454664/pexels-photo-6454664.jpeg?auto=compress&cs=tinysrgb&w=800",
-  poloSky: "https://images.pexels.com/photos/17987935/pexels-photo-17987935/free-photo-of-man-with-twisted-up-mustache.jpeg?auto=compress&cs=tinysrgb&w=800",
-  poloLight: "https://images.pexels.com/photos/33651005/pexels-photo-33651005/free-photo-of-young-man-leaning-on-car-in-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=800",
+  poloWhite: "https://images.pexels.com/photos/6454664/pexels-photo-6454664.jpeg?auto=compress&cs=tinysrgb&w=800",
+  poloGrey: "https://images.pexels.com/photos/33651005/pexels-photo-33651005/free-photo-of-young-man-leaning-on-car-in-urban-setting.jpeg?auto=compress&cs=tinysrgb&w=800",
   tshirt: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
-  tshirtBlack: "https://images.unsplash.com/photo-1654272850511-00056975b2f8?auto=format&fit=crop&w=800&q=80",
-  streetwear: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=800&q=80",
-  foldedApparel: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80",
   formalShirt: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=800&q=80",
   silkShirt: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80",
   babyCotton: "https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=800&q=80",
@@ -55,7 +47,7 @@ export const SEED_CATEGORIES: Category[] = [
     name_en: "Polo T-Shirts",
     sort_order: 2,
     is_active: true,
-    thumbnail_url: PHOTO_POOL.poloDark,
+    thumbnail_url: PHOTO_POOL.poloWhite,
   },
   {
     id: "cat-tshirt",
@@ -64,7 +56,7 @@ export const SEED_CATEGORIES: Category[] = [
     name_en: "T-Shirts",
     sort_order: 3,
     is_active: true,
-    thumbnail_url: PHOTO_POOL.poloLight,
+    thumbnail_url: PHOTO_POOL.tshirt,
   },
   {
     id: "cat-formal",
@@ -86,14 +78,63 @@ export const SEED_CATEGORIES: Category[] = [
   },
 ];
 
-function buildGallery(productId: string, label: string, urls: string[]) {
-  return urls.map((url, idx) => ({
-    id: `${productId}-img-${idx + 1}`,
-    product_id: productId,
-    url,
-    alt_text: `${label} - View ${idx + 1}`,
-    sort_order: idx + 1,
-  }));
+/**
+ * Generates 5 same-garment angle/detail views from a single verified garment photo
+ * (Front View, Fabric Texture Close-Up, Collar/Neckline Detail, Lower Fit & Hem, Studio Look)
+ * so galleries never mix unrelated clothes.
+ */
+function buildSameGarmentAngles(
+  productId: string,
+  label: string,
+  primaryUrl: string
+): ProductImage[] {
+  return [
+    {
+      id: `${productId}-img-1`,
+      product_id: productId,
+      url: primaryUrl,
+      alt_text: `${label} - Front View`,
+      sort_order: 1,
+      cropPosition: "object-top",
+      zoomScale: 1,
+    },
+    {
+      id: `${productId}-img-2`,
+      product_id: productId,
+      url: primaryUrl,
+      alt_text: `${label} - Fabric Texture Detail`,
+      sort_order: 2,
+      cropPosition: "object-center",
+      zoomScale: 1.35,
+    },
+    {
+      id: `${productId}-img-3`,
+      product_id: productId,
+      url: primaryUrl,
+      alt_text: `${label} - Collar & Neckline Detail`,
+      sort_order: 3,
+      cropPosition: "object-top",
+      zoomScale: 1.25,
+    },
+    {
+      id: `${productId}-img-4`,
+      product_id: productId,
+      url: primaryUrl,
+      alt_text: `${label} - Hem & Fit Detail`,
+      sort_order: 4,
+      cropPosition: "object-bottom",
+      zoomScale: 1.2,
+    },
+    {
+      id: `${productId}-img-5`,
+      product_id: productId,
+      url: primaryUrl,
+      alt_text: `${label} - Full Garment Look`,
+      sort_order: 5,
+      cropPosition: "object-center",
+      zoomScale: 1.08,
+    },
+  ];
 }
 
 export const SEED_PRODUCTS: Product[] = [
@@ -112,20 +153,16 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T14:00:00Z",
-    images: buildGallery("prod-winter-hoodie", "Men's Winter Hoodie", [
-      PHOTO_POOL.hoodie,
-      PHOTO_POOL.hoodieAlt,
-      PHOTO_POOL.hoodieModel,
-      PHOTO_POOL.sweatshirt,
-      PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.winterCoat,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-winter-hoodie",
+      "Men's Winter Hoodie (Fleece)",
+      PHOTO_POOL.hoodie
+    ),
     variants: [
-      { id: "v-wh-1", product_id: "prod-winter-hoodie", colour: "Black", colour_hex: "#141414", size: "M", stock: null },
-      { id: "v-wh-2", product_id: "prod-winter-hoodie", colour: "Black", colour_hex: "#141414", size: "L", stock: null },
+      { id: "v-wh-1", product_id: "prod-winter-hoodie", colour: "White", colour_hex: "#F8FAFC", size: "M", stock: null },
+      { id: "v-wh-2", product_id: "prod-winter-hoodie", colour: "White", colour_hex: "#F8FAFC", size: "L", stock: null },
       { id: "v-wh-3", product_id: "prod-winter-hoodie", colour: "Black", colour_hex: "#141414", size: "XL", stock: null },
       { id: "v-wh-4", product_id: "prod-winter-hoodie", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
-      { id: "v-wh-5", product_id: "prod-winter-hoodie", colour: "Charcoal", colour_hex: "#4B5563", size: "XL", stock: null },
     ],
   },
   {
@@ -143,18 +180,16 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T13:30:00Z",
-    images: buildGallery("prod-pique-polo", "Men's Pique Polo T-Shirt", [
-      PHOTO_POOL.poloDark,
-      PHOTO_POOL.poloSky,
-      PHOTO_POOL.poloLight,
-      PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.formalShirt,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-pique-polo",
+      "Men's Pique Polo T-Shirt",
+      PHOTO_POOL.poloWhite
+    ),
     variants: [
-      { id: "v-pp-1", product_id: "prod-pique-polo", colour: "Black", colour_hex: "#141414", size: "M", stock: null },
+      { id: "v-pp-1", product_id: "prod-pique-polo", colour: "White", colour_hex: "#F8FAFC", size: "M", stock: null },
       { id: "v-pp-2", product_id: "prod-pique-polo", colour: "Maroon", colour_hex: "#7F1D1D", size: "L", stock: null },
       { id: "v-pp-3", product_id: "prod-pique-polo", colour: "Royal Blue", colour_hex: "#1D4ED8", size: "L", stock: null },
-      { id: "v-pp-4", product_id: "prod-pique-polo", colour: "Sky Blue", colour_hex: "#60A5FA", size: "XL", stock: null },
+      { id: "v-pp-4", product_id: "prod-pique-polo", colour: "Black", colour_hex: "#141414", size: "XL", stock: null },
     ],
   },
   {
@@ -172,15 +207,13 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T13:15:00Z",
-    images: buildGallery("prod-linen-polo", "Men's Linen Polo T-Shirt", [
-      PHOTO_POOL.poloLight,
-      PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.poloDark,
-      PHOTO_POOL.tshirt,
-      PHOTO_POOL.formalShirt,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-linen-polo",
+      "Men's Linen Polo T-Shirt",
+      PHOTO_POOL.poloGrey
+    ),
     variants: [
-      { id: "v-lp-1", product_id: "prod-linen-polo", colour: "Off White", colour_hex: "#F5F5F4", size: "M", stock: null },
+      { id: "v-lp-1", product_id: "prod-linen-polo", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
       { id: "v-lp-2", product_id: "prod-linen-polo", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
       { id: "v-lp-3", product_id: "prod-linen-polo", colour: "Forest Pine", colour_hex: "#122B24", size: "XL", stock: null },
     ],
@@ -200,16 +233,14 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T15:00:00Z",
-    images: buildGallery("prod-casual-tshirt", "Men's Casual T-Shirt", [
-      PHOTO_POOL.tshirt,
-      PHOTO_POOL.tshirtBlack,
-      PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.hoodieAlt,
-      PHOTO_POOL.sweatshirt,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-casual-tshirt",
+      "Men's Casual / Premium T-Shirt",
+      PHOTO_POOL.tshirt
+    ),
     variants: [
-      { id: "v-ct-1", product_id: "prod-casual-tshirt", colour: "Black", colour_hex: "#141414", size: "M", stock: null },
-      { id: "v-ct-2", product_id: "prod-casual-tshirt", colour: "White", colour_hex: "#F8FAFC", size: "L", stock: null },
+      { id: "v-ct-1", product_id: "prod-casual-tshirt", colour: "White", colour_hex: "#F8FAFC", size: "M", stock: null },
+      { id: "v-ct-2", product_id: "prod-casual-tshirt", colour: "Black", colour_hex: "#141414", size: "L", stock: null },
       { id: "v-ct-3", product_id: "prod-casual-tshirt", colour: "Navy", colour_hex: "#1E293B", size: "XL", stock: null },
       { id: "v-ct-4", product_id: "prod-casual-tshirt", colour: "Charcoal", colour_hex: "#4B5563", size: "XXL", stock: null },
     ],
@@ -229,14 +260,11 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T15:40:00Z",
-    images: buildGallery("prod-winter-jacket", "Men's Winter Jacket", [
-      PHOTO_POOL.jacket,
-      PHOTO_POOL.winterCoat,
-      PHOTO_POOL.hoodie,
-      PHOTO_POOL.streetwear,
-      PHOTO_POOL.sweater,
-      PHOTO_POOL.foldedApparel,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-winter-jacket",
+      "Men's Winter Jacket",
+      PHOTO_POOL.jacket
+    ),
     variants: [
       { id: "v-wj-1", product_id: "prod-winter-jacket", colour: "Black", colour_hex: "#141414", size: "M", stock: null },
       { id: "v-wj-2", product_id: "prod-winter-jacket", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
@@ -258,16 +286,13 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T15:42:00Z",
-    images: buildGallery("prod-winter-sweatshirt", "Men's Winter Sweatshirt", [
-      PHOTO_POOL.sweatshirt,
-      PHOTO_POOL.hoodie,
-      PHOTO_POOL.hoodieAlt,
-      PHOTO_POOL.knitwear,
-      PHOTO_POOL.sweater,
-      PHOTO_POOL.foldedApparel,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-winter-sweatshirt",
+      "Men's Winter Sweatshirt",
+      PHOTO_POOL.sweatshirt
+    ),
     variants: [
-      { id: "v-ws-1", product_id: "prod-winter-sweatshirt", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
+      { id: "v-ws-1", product_id: "prod-winter-sweatshirt", colour: "Off White", colour_hex: "#F5F5F4", size: "M", stock: null },
       { id: "v-ws-2", product_id: "prod-winter-sweatshirt", colour: "Black", colour_hex: "#141414", size: "L", stock: null },
       { id: "v-ws-3", product_id: "prod-winter-sweatshirt", colour: "Navy", colour_hex: "#1E293B", size: "XL", stock: null },
     ],
@@ -287,16 +312,13 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T15:10:00Z",
-    images: buildGallery("prod-wool-sweater", "Men's Wool Sweater", [
-      PHOTO_POOL.sweater,
-      PHOTO_POOL.knitwear,
-      PHOTO_POOL.winterCoat,
-      PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.hoodie,
-      PHOTO_POOL.jacket,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-wool-sweater",
+      "Men's Wool Sweater",
+      PHOTO_POOL.sweater
+    ),
     variants: [
-      { id: "v-wl-1", product_id: "prod-wool-sweater", colour: "Charcoal", colour_hex: "#4B5563", size: "M", stock: null },
+      { id: "v-wl-1", product_id: "prod-wool-sweater", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
       { id: "v-wl-2", product_id: "prod-wool-sweater", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
       { id: "v-wl-3", product_id: "prod-wool-sweater", colour: "Sand", colour_hex: "#C2B280", size: "XL", stock: null },
     ],
@@ -316,18 +338,15 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T15:20:00Z",
-    images: buildGallery("prod-formal-shirt", "Men's Premium Formal Shirt", [
-      PHOTO_POOL.formalShirt,
-      PHOTO_POOL.silkShirt,
-      PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.poloLight,
-      PHOTO_POOL.streetwear,
-      PHOTO_POOL.winterCoat,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-formal-shirt",
+      "Premium Formal Shirt",
+      PHOTO_POOL.formalShirt
+    ),
     variants: [
       { id: "v-fs-1", product_id: "prod-formal-shirt", colour: "Crisp White", colour_hex: "#FFFFFF", size: "M", stock: null },
-      { id: "v-fs-2", product_id: "prod-formal-shirt", colour: "Ice Blue", colour_hex: "#DBEAFE", size: "L", stock: null },
-      { id: "v-fs-3", product_id: "prod-formal-shirt", colour: "Black", colour_hex: "#141414", size: "XL", stock: null },
+      { id: "v-fs-2", product_id: "prod-formal-shirt", colour: "Slate Blue", colour_hex: "#64748B", size: "L", stock: null },
+      { id: "v-fs-3", product_id: "prod-formal-shirt", colour: "Maroon", colour_hex: "#7F1D1D", size: "XL", stock: null },
     ],
   },
   {
@@ -345,18 +364,15 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T15:30:00Z",
-    images: buildGallery("prod-silk-shirt", "Men's Silk Party Shirt", [
-      PHOTO_POOL.silkShirt,
-      PHOTO_POOL.formalShirt,
-      PHOTO_POOL.streetwear,
-      PHOTO_POOL.foldedApparel,
-      PHOTO_POOL.poloDark,
-      PHOTO_POOL.jacket,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-silk-shirt",
+      "Silk Shirt (Party Look)",
+      PHOTO_POOL.silkShirt
+    ),
     variants: [
-      { id: "v-ss-1", product_id: "prod-silk-shirt", colour: "Midnight", colour_hex: "#141414", size: "M", stock: null },
+      { id: "v-ss-1", product_id: "prod-silk-shirt", colour: "Denim Blue", colour_hex: "#334155", size: "M", stock: null },
       { id: "v-ss-2", product_id: "prod-silk-shirt", colour: "Forest Pine", colour_hex: "#122B24", size: "L", stock: null },
-      { id: "v-ss-3", product_id: "prod-silk-shirt", colour: "Wine", colour_hex: "#7F1D1D", size: "XL", stock: null },
+      { id: "v-ss-3", product_id: "prod-silk-shirt", colour: "Midnight", colour_hex: "#141414", size: "XL", stock: null },
     ],
   },
   {
@@ -374,13 +390,11 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T16:00:00Z",
-    images: buildGallery("prod-baby-cotton-set", "Baby Cotton Set", [
-      PHOTO_POOL.babyCotton,
-      PHOTO_POOL.babyBasket,
-      PHOTO_POOL.babyDetail,
-      PHOTO_POOL.babySet,
-      PHOTO_POOL.foldedApparel,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-baby-cotton-set",
+      "Baby's Soft Cotton Everyday Set",
+      PHOTO_POOL.babyCotton
+    ),
     variants: [
       { id: "v-bc-1", product_id: "prod-baby-cotton-set", colour: "Cream", colour_hex: "#FEF3C7", size: "0-6M", stock: null },
       { id: "v-bc-2", product_id: "prod-baby-cotton-set", colour: "Sky", colour_hex: "#BAE6FD", size: "6-12M", stock: null },
@@ -402,13 +416,11 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T16:10:00Z",
-    images: buildGallery("prod-baby-winter-fleece", "Baby Winter Fleece Set", [
-      PHOTO_POOL.babySet,
-      PHOTO_POOL.babyDetail,
-      PHOTO_POOL.babyCotton,
-      PHOTO_POOL.babyBasket,
-      PHOTO_POOL.knitwear,
-    ]),
+    images: buildSameGarmentAngles(
+      "prod-baby-winter-fleece",
+      "Baby's Winter Fleece Set",
+      PHOTO_POOL.babySet
+    ),
     variants: [
       { id: "v-bw-1", product_id: "prod-baby-winter-fleece", colour: "Navy", colour_hex: "#1E293B", size: "6-12M", stock: null },
       { id: "v-bw-2", product_id: "prod-baby-winter-fleece", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "1-2Y", stock: null },
@@ -453,7 +465,7 @@ export const SEED_POSTS: Post[] = [
     type: "review",
     fabric_tag: "Pique",
     season_tag: "All Year",
-    cover_image_url: PHOTO_POOL.poloDark,
+    cover_image_url: PHOTO_POOL.poloWhite,
     published_at: "2026-12-13T15:50:00Z",
   },
   {
@@ -466,7 +478,7 @@ export const SEED_POSTS: Post[] = [
     type: "review",
     fabric_tag: "Cotton",
     season_tag: "All Year",
-    cover_image_url: PHOTO_POOL.poloLight,
+    cover_image_url: PHOTO_POOL.tshirt,
     published_at: "2026-12-13T16:05:00Z",
   },
   {
@@ -479,7 +491,7 @@ export const SEED_POSTS: Post[] = [
     type: "marketing",
     fabric_tag: null,
     season_tag: "All Year",
-    cover_image_url: PHOTO_POOL.foldedApparel,
+    cover_image_url: PHOTO_POOL.formalShirt,
     published_at: "2026-12-13T16:15:00Z",
   },
 ];
@@ -498,6 +510,10 @@ export const SEED_ORDERS: Order[] = [
     total_tk: 1030,
     has_inbox_priced_items: false,
     payment_method: "cod",
+    payment_status: "pending",
+    tran_id: null,
+    mfs_sender_number: null,
+    mfs_trx_id: null,
     status: "new",
     created_at: "2026-12-13T16:30:00Z",
     items: [
@@ -507,7 +523,7 @@ export const SEED_ORDERS: Order[] = [
         product_id: "prod-winter-hoodie",
         product_name_bn: "মেনস উইন্টার ফ্লিস হুডি",
         product_name_en: "Men's Winter Hoodie (Fleece)",
-        colour: "Black",
+        colour: "White",
         size: "L",
         qty: 1,
         unit_price_tk: 950,
