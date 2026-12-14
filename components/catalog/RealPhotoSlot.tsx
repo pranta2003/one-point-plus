@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Shirt } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
 
@@ -22,7 +22,9 @@ export function RealPhotoSlot({
   className = "",
 }: RealPhotoSlotProps) {
   const { locale } = useStore();
-  const hasRealPhoto = Boolean(url && url.trim().length > 0);
+  const [failed, setFailed] = useState(false);
+
+  const hasRealPhoto = Boolean(url && url.trim().length > 0 && !failed);
 
   if (hasRealPhoto && url) {
     return (
@@ -35,7 +37,8 @@ export function RealPhotoSlot({
           width={600}
           height={800}
           loading={priority ? "eager" : "lazy"}
-          className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.03]"
         />
       </div>
     );
