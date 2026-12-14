@@ -3,244 +3,292 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk } from "@/lib/format";
 import { getFacebookPageUrl } from "@/lib/facebook";
-import { RealPhotoSlot } from "@/components/catalog/RealPhotoSlot";
 
 interface LookbookHeroProps {
   slides: Product[];
 }
 
+interface HeroCampaignSlide {
+  id: string;
+  product: Product;
+  headline_bn: string;
+  headline_en: string;
+  sub_bn: string;
+  sub_en: string;
+  cta_bn: string;
+  cta_en: string;
+  href: string;
+}
+
 export function LookbookHero({ slides }: LookbookHeroProps) {
   const { locale, settings } = useStore();
   const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const canAnimate = mounted && !prefersReducedMotion;
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
-  const featuredList = slides.slice(0, 4);
+
+  const campaigns: HeroCampaignSlide[] = slides.slice(0, 4).map((product, idx) => {
+    const copy = [
+      {
+        headline_bn: "শীতের নতুন অনুভূতি",
+        headline_en: "A New Feel For Winter",
+        sub_bn: "ফ্লিস লাইনিং উইন্টার হুডি ৯৫০ টাকা · সারা দেশে ক্যাশ অন ডেলিভারি",
+        sub_en: "Fleece-lined Winter Hoodies at 950 Tk · Cash on Delivery nationwide",
+        cta_bn: "উইন্টার কালেকশন দেখুন",
+        cta_en: "Shop Winter Collection",
+        href: "/shop/winter-collection",
+      },
+      {
+        headline_bn: "ক্লাসিক পিকে পোলো রেঞ্জ",
+        headline_en: "Everyday Pique & Linen Polos",
+        sub_bn: "One Point Plus লঞ্চ কালেকশন ৬৫০ টাকা · অফিস ও প্রতিদিনের আরাম",
+        sub_en: "One Point Plus launch polos at 650 Tk · Crisp breathable collar fit",
+        cta_bn: "পোলো কালেকশন দেখুন",
+        cta_en: "Shop Polo Shirts",
+        href: "/shop/polo-t-shirts",
+      },
+      {
+        headline_bn: "প্রিমিয়াম কটন টি-শার্ট",
+        headline_en: "Soft Cotton Everyday Tees",
+        sub_bn: "রোজকার লুকটা হোক একটু বেশি ফ্রেশ · দাম মাত্র ৬০০ টাকা",
+        sub_en: "Clean cotton comfort for office, travel, and daily wear at 600 Tk",
+        cta_bn: "টি-শার্ট দেখুন",
+        cta_en: "Shop T-Shirts",
+        href: "/shop/t-shirts",
+      },
+      {
+        headline_bn: "বেবি উইন্টার ও কটন সেট",
+        headline_en: "Gentle Baby Winter & Cotton",
+        sub_bn: "শিশুদের কোমল ত্বকের জন্য আরামদায়ক কটন ও ফ্লিস কালেকশন",
+        sub_en: "Soft fleece and breathable cotton sets for little ones · Order by Inbox",
+        cta_bn: "বেবি কালেকশন দেখুন",
+        cta_en: "Shop Baby's Clothing",
+        href: "/shop/babys-clothing",
+      },
+    ][idx % 4];
+
+    return {
+      id: product.id,
+      product,
+      ...copy,
+    };
+  });
 
   useEffect(() => {
-    if (featuredList.length <= 1 || isPaused || prefersReducedMotion) {
+    if (campaigns.length <= 1 || isPaused || !canAnimate) {
       return;
     }
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % featuredList.length);
-    }, 3000);
+      setDirection(1);
+      setActiveIndex((prev) => (prev + 1) % campaigns.length);
+    }, 3500);
     return () => window.clearInterval(timer);
-  }, [featuredList.length, isPaused, prefersReducedMotion]);
+  }, [campaigns.length, isPaused, canAnimate]);
 
-  const currentProduct = featuredList[activeIndex] ?? featuredList[0];
-  const secondaryProduct =
-    featuredList[(activeIndex + 1) % Math.max(1, featuredList.length)];
+  const currentSlide = campaigns[activeIndex] ?? campaigns[0];
+  if (!currentSlide) return null;
+
+  const goPrev = () => {
+    setDirection(-1);
+    setActiveIndex((prev) => (prev - 1 + campaigns.length) % campaigns.length);
+  };
+
+  const goNext = () => {
+    setDirection(1);
+    setActiveIndex((prev) => (prev + 1) % campaigns.length);
+  };
+
+  const imageUrl = currentSlide.product.images.find((i) => i.url)?.url ?? "";
 
   return (
     <section
-      aria-label={locale === "bn" ? "মৌসুমি লুকবুক" : "Seasonal Lookbook"}
-      className="bg-[var(--color-ivory)] border-b border-[var(--color-border)] overflow-hidden"
+      aria-label={locale === "bn" ? "মৌসুমি ক্যাম্পেইন ব্যানার" : "Seasonal Campaign Banner"}
+      className="relative w-full min-h-[460px] lg:min-h-[540px] bg-[var(--color-pine)] overflow-hidden"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 lg:py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left 7 columns: Staggered mask reveal for headline & CTAs */}
-          <div className="lg:col-span-7 space-y-4">
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <h1 className="text-[28px] sm:text-[36px] lg:text-[42px] font-bold leading-[1.18] tracking-[-0.02em] text-[var(--color-text)] text-balance">
-                {locale === "bn"
-                  ? "শীতের আরামদায়ক স্টাইল ও প্রতিদিনের নির্ভরযোগ্য পোশাক"
-                  : "Winter Warmth & Everyday Menswear Built for Bangladesh"}
-              </h1>
-            </motion.div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={currentSlide.id}
+          initial={
+            canAnimate
+              ? { opacity: 0.4, x: direction > 0 ? 32 : -32 }
+              : false
+          }
+          animate={{ opacity: 1, x: 0 }}
+          exit={
+            canAnimate
+              ? { opacity: 0.4, x: direction > 0 ? -32 : 32 }
+              : undefined
+          }
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full min-h-[460px] lg:min-h-[540px] flex items-center"
+        >
+          {/* Full-bleed background editorial photography */}
+          {imageUrl && (
+            <img
+              src={imageUrl}
+              alt={
+                locale === "bn"
+                  ? currentSlide.headline_bn
+                  : currentSlide.headline_en
+              }
+              width={1600}
+              height={900}
+              loading="eager"
+              className="absolute inset-0 h-full w-full object-cover object-top"
+            />
+          )}
 
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                delay: prefersReducedMotion ? 0 : 0.08,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="text-[16px] leading-relaxed text-[var(--color-text-muted)] max-w-[54ch]"
-            >
-              {locale === "bn"
-                ? "নতুন পেজ, নতুন শুরু, কিন্তু আমাদের প্রতিশ্রুতি একটাই: ভালো মানের পোশাক, সঠিক দামে, নিশ্চিন্তে কেনাকাটা।"
-                : "Good-quality clothing, at the right price, worry-free Cash on Delivery shopping nationwide."}
-            </motion.p>
-
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                delay: prefersReducedMotion ? 0 : 0.14,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="text-[13px] font-medium text-[var(--color-text)] tabular-nums"
-            >
-              {locale === "bn"
-                ? `সারা দেশে ক্যাশ অন ডেলিভারি · ঢাকার ভিতরে ${settings.delivery_inside_dhaka_tk} টাকা · ঢাকার বাইরে ${settings.delivery_outside_dhaka_tk} টাকা`
-                : `Cash on Delivery Nationwide · ${settings.delivery_inside_dhaka_tk} Tk Inside Dhaka · ${settings.delivery_outside_dhaka_tk} Tk Outside Dhaka`}
-            </motion.p>
-
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                delay: prefersReducedMotion ? 0 : 0.2,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="flex flex-wrap items-center gap-3 pt-2"
-            >
-              <Link
-                href="/shop/winter-collection"
-                className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"
-              >
-                <span>
-                  {locale === "bn"
-                    ? "উইন্টার কালেকশন দেখুন"
-                    : "Shop Winter Collection"}
-                </span>
-                <ArrowRight
-                  className="h-4 w-4"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </Link>
-
-              <a
-                href={fbUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 border border-[var(--color-border-strong)] bg-[var(--color-bg)] text-[var(--color-text)] text-[14px] font-semibold rounded-[var(--radius-sm)] hover:bg-[var(--color-surface)] transition-[background-color] duration-150 ease-out"
-              >
-                <MessageCircle
-                  className="h-4 w-4 text-[var(--color-fb)]"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <span>
-                  {locale === "bn"
-                    ? "ফেসবুক ইনবক্সে অর্ডার"
-                    : "Order via Facebook Inbox"}
-                </span>
-              </a>
-            </motion.div>
-          </div>
-
-          {/* Right 5 columns: Editorial slide + scale crossfade lookbook */}
+          {/* Left dark scrim band for guaranteed WCAG contrast on white editorial type */}
           <div
-            className="lg:col-span-5"
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeIndex}
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : { opacity: 0, x: 24, scale: 1.03 }
-                }
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={
-                  prefersReducedMotion
-                    ? undefined
-                    : { opacity: 0, x: -24 }
-                }
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="grid grid-cols-2 gap-3 sm:gap-4"
-              >
-                {[currentProduct, secondaryProduct].map(
-                  (item, idx) =>
-                    item && (
-                      <Link
-                        key={`${item.id}-${idx}`}
-                        href={`/products/${item.slug}`}
-                        className="group block"
-                      >
-                        <RealPhotoSlot
-                          url={item.images.find((i) => i.url)?.url ?? ""}
-                          alt={locale === "bn" ? item.name_bn : item.name_en}
-                          productName={
-                            locale === "bn" ? item.name_bn : item.name_en
-                          }
-                          fabric={item.fabric}
-                          priority
-                        />
-                        <div className="mt-2 flex items-baseline justify-between gap-2">
-                          <span className="text-[13px] font-medium text-[var(--color-text)] truncate group-hover:underline">
-                            {locale === "bn" ? item.name_bn : item.name_en}
-                          </span>
-                          <span className="text-[13px] font-bold text-[var(--color-pine)] shrink-0 tabular-nums">
-                            {formatPriceTk(item.price_tk, locale)}
-                          </span>
-                        </div>
-                      </Link>
-                    )
-                )}
-              </motion.div>
-            </AnimatePresence>
+            aria-hidden="true"
+            className="absolute inset-0 bg-[var(--color-hero-scrim)] md:w-[62%] md:bg-[var(--color-hero-scrim)]"
+          />
 
-            {/* Animated progress bar indicators */}
-            {featuredList.length > 1 && (
-              <div
-                className="mt-4 flex items-center justify-end gap-2"
-                role="tablist"
-                aria-label={
-                  locale === "bn" ? "লুকবুক স্লাইড" : "Lookbook slides"
-                }
-              >
-                {featuredList.map((slide, idx) => {
-                  const active = idx === activeIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      aria-label={
-                        locale === "bn"
-                          ? `স্লাইড ${idx + 1}: ${slide.name_bn}`
-                          : `Slide ${idx + 1}: ${slide.name_en}`
-                      }
-                      onClick={() => setActiveIndex(idx)}
-                      className={`relative h-1.5 rounded-full overflow-hidden transition-[width] duration-200 ease-out ${
-                        active
-                          ? "w-12 bg-[var(--color-border)]"
-                          : "w-3 bg-[var(--color-border)] hover:bg-[var(--color-text-muted)]"
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          key={`progress-${activeIndex}-${isPaused ? "paused" : "run"}`}
-                          initial={
-                            prefersReducedMotion ? { scaleX: 1 } : { scaleX: 0 }
-                          }
-                          animate={{ scaleX: 1 }}
-                          transition={
-                            prefersReducedMotion || isPaused
-                              ? { duration: 0 }
-                              : { duration: 3, ease: "linear" }
-                          }
-                          style={{ transformOrigin: "left" }}
-                          className="block h-full w-full bg-[var(--color-pine)]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
+          {/* Editorial Overlay Content */}
+          <div className="relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 py-14 lg:py-20">
+            <div className="max-w-[540px] space-y-4 text-[var(--color-primary-contrast)]">
+              <p className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums">
+                {locale === "bn" ? currentSlide.product.name_bn : currentSlide.product.name_en}
+                {" · "}
+                {formatPriceTk(currentSlide.product.price_tk, locale)}
+              </p>
+
+              <h1 className="text-[32px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.12] tracking-[-0.02em] text-balance">
+                {locale === "bn"
+                  ? currentSlide.headline_bn
+                  : currentSlide.headline_en}
+              </h1>
+
+              <p className="text-[16px] leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[46ch]">
+                {locale === "bn" ? currentSlide.sub_bn : currentSlide.sub_en}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <Link
+                  href={currentSlide.href}
+                  className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-bg)] text-[var(--color-pine)] text-[14px] font-bold rounded-[2px] hover:bg-[var(--color-ivory)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
+                >
+                  <span>
+                    {locale === "bn"
+                      ? currentSlide.cta_bn
+                      : currentSlide.cta_en}
+                  </span>
+                  <ArrowRight
+                    className="h-4 w-4"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                </Link>
+
+                <a
+                  href={fbUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 h-11 px-5 border border-[var(--color-primary-contrast)]/60 bg-[var(--color-pine)]/70 text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:bg-[var(--color-pine)] transition-[background-color] duration-150 ease-out"
+                >
+                  <MessageCircle
+                    className="h-4 w-4"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {locale === "bn"
+                      ? "ফেসবুক ইনবক্সে অর্ডার"
+                      : "Order via Facebook Inbox"}
+                  </span>
+                </a>
               </div>
-            )}
+            </div>
           </div>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Left & Right Arrow Controls */}
+      {campaigns.length > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label={locale === "bn" ? "আগের স্লাইড" : "Previous slide"}
+            className="hidden sm:inline-flex absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-bg)] transition-[background-color] duration-150 ease-out"
+          >
+            <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label={locale === "bn" ? "পরের স্লাইড" : "Next slide"}
+            className="hidden sm:inline-flex absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-bg)] transition-[background-color] duration-150 ease-out"
+          >
+            <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        </>
+      )}
+
+      {/* Animated Progress Dots at Bottom */}
+      {campaigns.length > 1 && (
+        <div
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"
+          role="tablist"
+          aria-label={locale === "bn" ? "লুকবুক স্লাইড" : "Lookbook slides"}
+        >
+          {campaigns.map((slide, idx) => {
+            const active = idx === activeIndex;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={
+                  locale === "bn"
+                    ? `স্লাইড ${idx + 1}: ${slide.headline_bn}`
+                    : `Slide ${idx + 1}: ${slide.headline_en}`
+                }
+                onClick={() => {
+                  setDirection(idx > activeIndex ? 1 : -1);
+                  setActiveIndex(idx);
+                }}
+                className={`relative h-1.5 rounded-full overflow-hidden transition-[width] duration-200 ease-out ${
+                  active
+                    ? "w-12 bg-[var(--color-primary-contrast)]/35"
+                    : "w-3 bg-[var(--color-primary-contrast)]/45 hover:bg-[var(--color-primary-contrast)]/75"
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    key={`hero-bar-${activeIndex}-${isPaused ? "paused" : "run"}`}
+                    initial={false}
+                    animate={{ scaleX: 1 }}
+                    transition={
+                      !canAnimate || isPaused
+                        ? { duration: 0 }
+                        : { duration: 3.5, ease: "linear" }
+                    }
+                    style={{ transformOrigin: "left" }}
+                    className="block h-full w-full bg-[var(--color-primary-contrast)]"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      )}
     </section>
   );
 }
