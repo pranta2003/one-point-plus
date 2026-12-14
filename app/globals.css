@@ -1,22 +1,23 @@
 @import "@heroui/styles";
 
 :root {
-  /* Brand & Retail Tokens (DESIGN.md — Midnight Navy, Warm Amber, Warm Ivory, Crisp White) */
+  /* Brand & Retail Tokens (DESIGN.md — Editorial Light Fashion: White, Warm Sand, Deep Forest Pine) */
   --color-bg: #ffffff;
-  --color-ivory: #faf8f5;
-  --color-surface: #f4f1eb;
+  --color-ivory: #f7f5f0;
+  --color-surface: #f4f2ee;
   --color-surface-raised: #ffffff;
-  --color-header: #0e1525;
-  --color-header-text: #ffffff;
-  --color-text: #0e1525;
-  --color-text-muted: #4a5264;
-  --color-border: #e5e2dc;
-  --color-border-strong: #0e1525;
-  --color-primary: #0e1525;
+  --color-pine: #122b24;
+  --color-header: #ffffff;
+  --color-header-text: #141414;
+  --color-text: #141414;
+  --color-text-muted: #525252;
+  --color-border: #e6e4df;
+  --color-border-strong: #122b24;
+  --color-primary: #122b24;
   --color-primary-contrast: #ffffff;
-  --color-accent: #c87d20;
-  --color-accent-ink: #9a5d12;
-  --color-fb: #0866ff;
+  --color-accent: #122b24;
+  --color-accent-ink: #122b24;
+  --color-fb: #1877f2;
   --color-danger: #b91c1c;
   --color-success: #15803d;
 
@@ -26,7 +27,7 @@
   --radius-pill: 9999px;
 
   /* Shadows reserved strictly for floating layers */
-  --shadow-overlay: 0 4px 16px rgba(14, 21, 37, 0.1);
+  --shadow-overlay: 0 4px 16px rgba(18, 43, 36, 0.08);
   --z-header: 30;
   --z-overlay: 50;
   --z-toast: 60;
@@ -39,20 +40,20 @@
   --radius: 0.125rem;
   --field-radius: 0.125rem;
   --field-border-width: 1px;
-  --field-border: #e5e2dc;
+  --field-border: #e6e4df;
   --field-background: #ffffff;
-  --field-foreground: #0e1525;
+  --field-foreground: #141414;
   --background: #ffffff;
-  --foreground: #0e1525;
+  --foreground: #141414;
   --surface: #ffffff;
-  --surface-foreground: #0e1525;
+  --surface-foreground: #141414;
   --overlay: #ffffff;
-  --overlay-foreground: #0e1525;
-  --accent: #0e1525;
+  --overlay-foreground: #141414;
+  --accent: #122b24;
   --accent-foreground: #ffffff;
-  --focus: #0e1525;
-  --border: #e5e2dc;
-  --separator: #e5e2dc;
+  --focus: #122b24;
+  --border: #e6e4df;
+  --separator: #e6e4df;
   --surface-shadow: none;
   --field-shadow: none;
   --overlay-shadow: var(--shadow-overlay);
@@ -62,6 +63,7 @@
   --color-canvas: var(--color-bg);
   --color-ivory: var(--color-ivory);
   --color-surface-step: var(--color-surface);
+  --color-pine: var(--color-pine);
   --color-ink: var(--color-text);
   --color-ink-muted: var(--color-text-muted);
   --color-hairline: var(--color-border);
