@@ -26,13 +26,13 @@ export interface NavCategoryItem {
 }
 
 const THUMBS = {
-  hoodie: "https://images.unsplash.com/photo-1635430782931-49d4d6982812?auto=format&fit=crop&w=300&q=80",
-  sweatshirt: "https://images.unsplash.com/photo-1557851114-3f672a50722a?auto=format&fit=crop&w=300&q=80",
+  hoodie: "https://images.unsplash.com/photo-1569664605474-34544575faea?auto=format&fit=crop&w=300&q=80",
+  sweatshirt: "https://images.unsplash.com/photo-1577394745831-5f5351823199?auto=format&fit=crop&w=300&q=80",
   jacket: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=300&q=80",
   sweater: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=300&q=80",
   poloDark: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=300&q=80",
   poloLight: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=80",
-  tshirt: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=300&q=80",
+  tshirt: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=300&q=80",
   formal: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=300&q=80",
   silk: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=300&q=80",
   folded: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=300&q=80",
