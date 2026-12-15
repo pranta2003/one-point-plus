@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
@@ -37,7 +37,6 @@ const HERO_SLIDE_IMAGES = [
 
 export function LookbookHero({ slides }: LookbookHeroProps) {
   const { locale, settings } = useStore();
-  const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -47,7 +46,6 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
     setMounted(true);
   }, []);
 
-  const canAnimate = mounted && !prefersReducedMotion;
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
 
   const campaigns: HeroCampaignSlide[] = slides.slice(0, 4).map((product, idx) => {
@@ -132,14 +130,13 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
       {/* Continuous glide track: every slide stays mounted so the outgoing
           slide glides out while the incoming slide glides seamlessly in —
           no unmount/remount flash, no gap. */}
-      <motion.div
-        className="flex h-full w-full"
-        animate={{ x: `-${activeIndex * 100}%` }}
-        transition={
-          canAnimate
-            ? { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
-            : { duration: 0 }
-        }
+      <div
+        data-hero-track="true"
+        className="flex h-full w-full will-change-transform"
+        style={{
+          transform: `translate3d(-${activeIndex * 100}%, 0, 0)`,
+          transition: "transform 850ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
       >
         {campaigns.map((slide, idx) => {
           const isActive = idx === activeIndex;
@@ -147,7 +144,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
             <div
               key={slide.id}
               aria-hidden={!isActive}
-              className="relative w-full shrink-0 min-h-[460px] lg:min-h-[540px] flex items-center"
+              className="relative w-full min-w-full shrink-0 min-h-[460px] lg:min-h-[540px] flex items-center"
             >
               {/* Full-bleed background editorial photography (all preloaded eager) */}
               <img
@@ -158,7 +155,8 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                 width={1920}
                 height={1080}
                 loading="eager"
-                className="absolute inset-0 h-full w-full object-cover object-top"
+                style={{ transform: isActive ? "scale(1.06)" : "scale(1)" }}
+                className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1200ms] ease-out"
               />
 
               {/* Left dark scrim band for guaranteed WCAG contrast on white editorial type */}
@@ -177,13 +175,13 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                   <motion.p
                     initial={false}
                     animate={
-                      canAnimate && !isActive
+                      !isActive
                         ? { y: 18, opacity: 0 }
                         : { y: 0, opacity: 1 }
                     }
                     transition={{
                       duration: 0.45,
-                      delay: canAnimate && isActive ? 0.15 : 0,
+                      delay: isActive ? 0.15 : 0,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums"
@@ -197,11 +195,11 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
 
                   {isActive ? (
                     <motion.h1
-                      initial={canAnimate ? { y: 18, opacity: 0 } : false}
+                      initial={{ y: 18, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       transition={{
                         duration: 0.45,
-                        delay: canAnimate ? 0.23 : 0,
+                        delay: 0.23,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       className={headlineClassName}
@@ -226,13 +224,13 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                   <motion.p
                     initial={false}
                     animate={
-                      canAnimate && !isActive
+                      !isActive
                         ? { y: 18, opacity: 0 }
                         : { y: 0, opacity: 1 }
                     }
                     transition={{
                       duration: 0.45,
-                      delay: canAnimate && isActive ? 0.31 : 0,
+                      delay: isActive ? 0.31 : 0,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className="text-[16px] leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[46ch]"
@@ -243,13 +241,13 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                   <motion.div
                     initial={false}
                     animate={
-                      canAnimate && !isActive
+                      !isActive
                         ? { y: 18, opacity: 0 }
                         : { y: 0, opacity: 1 }
                     }
                     transition={{
                       duration: 0.45,
-                      delay: canAnimate && isActive ? 0.39 : 0,
+                      delay: isActive ? 0.39 : 0,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     onMouseEnter={() => setCtaHovered(true)}
@@ -297,7 +295,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
             </div>
           );
         })}
-      </motion.div>
+      </div>
 
       {/* Bottom controls: progress indicators bottom-left, prev/next arrows bottom-right */}
       {campaigns.length > 1 && (
@@ -332,10 +330,10 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                   {active && (
                     <motion.span
                       key={`hero-bar-${activeIndex}-${isPaused || ctaHovered ? "paused" : "run"}`}
-                      initial={canAnimate ? { scaleX: 0 } : false}
+                      initial={{ scaleX: 0 }}
                       animate={{ scaleX: 1 }}
                       transition={
-                        !canAnimate || isPaused || ctaHovered
+                        isPaused || ctaHovered
                           ? { duration: 0 }
                           : { duration: 3.5, ease: "linear" }
                       }

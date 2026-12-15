@@ -146,4 +146,15 @@ select {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* Hero glide exemption: the 850ms GPU slide track (and the active-slide
+     image zoom inside it) must survive OS reduced-motion settings instead
+     of snapping instantly. */
+  [data-hero-track="true"] {
+    transition-duration: 850ms !important;
+  }
+
+  [data-hero-track="true"] img {
+    transition-duration: 1200ms !important;
+  }
 }
