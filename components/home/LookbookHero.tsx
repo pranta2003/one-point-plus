@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
@@ -40,7 +40,6 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const [ctaHovered, setCtaHovered] = useState(false);
 
@@ -106,9 +105,8 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
       return;
     }
     const timer = window.setInterval(() => {
-      setDirection(1);
       setActiveIndex((prev) => (prev + 1) % campaigns.length);
-    }, 3000);
+    }, 3500);
     return () => window.clearInterval(timer);
   }, [mounted, campaigns.length, isPaused, ctaHovered]);
 
@@ -116,152 +114,190 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   if (!currentSlide) return null;
 
   const goPrev = () => {
-    setDirection(-1);
     setActiveIndex((prev) => (prev - 1 + campaigns.length) % campaigns.length);
   };
 
   const goNext = () => {
-    setDirection(1);
     setActiveIndex((prev) => (prev + 1) % campaigns.length);
   };
 
-  const imageUrl = currentSlide.imageUrl;
+  const headlineClassName =
+    "text-[32px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.12] tracking-[-0.02em] text-balance";
 
   return (
     <section
       aria-label={locale === "bn" ? "মৌসুমি ক্যাম্পেইন ব্যানার" : "Seasonal Campaign Banner"}
       className="relative w-full min-h-[460px] lg:min-h-[540px] bg-[var(--color-pine)] overflow-hidden"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={currentSlide.id}
-          initial={
-            canAnimate
-              ? { opacity: 0.4, x: direction > 0 ? 32 : -32 }
-              : false
-          }
-          animate={{ opacity: 1, x: 0 }}
-          exit={
-            canAnimate
-              ? { opacity: 0.4, x: direction > 0 ? -32 : 32 }
-              : undefined
-          }
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full min-h-[460px] lg:min-h-[540px] flex items-center"
-        >
-          {/* Full-bleed background editorial photography */}
-          {imageUrl && (
-            <motion.img
-              src={imageUrl}
-              alt={
-                locale === "bn"
-                  ? currentSlide.headline_bn
-                  : currentSlide.headline_en
-              }
-              width={1920}
-              height={1080}
-              loading="eager"
-              initial={canAnimate ? { scale: 1.08, opacity: 0 } : false}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={
-                canAnimate
-                  ? { duration: 3, ease: "easeOut" }
-                  : { duration: 0 }
-              }
-              className="absolute inset-0 h-full w-full object-cover object-top"
-            />
-          )}
+      {/* Continuous glide track: every slide stays mounted so the outgoing
+          slide glides out while the incoming slide glides seamlessly in —
+          no unmount/remount flash, no gap. */}
+      <motion.div
+        className="flex h-full w-full"
+        animate={{ x: `-${activeIndex * 100}%` }}
+        transition={
+          canAnimate
+            ? { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+            : { duration: 0 }
+        }
+      >
+        {campaigns.map((slide, idx) => {
+          const isActive = idx === activeIndex;
+          return (
+            <div
+              key={slide.id}
+              aria-hidden={!isActive}
+              className="relative w-full shrink-0 min-h-[460px] lg:min-h-[540px] flex items-center"
+            >
+              {/* Full-bleed background editorial photography (all preloaded eager) */}
+              <img
+                src={slide.imageUrl}
+                alt={
+                  locale === "bn" ? slide.headline_bn : slide.headline_en
+                }
+                width={1920}
+                height={1080}
+                loading="eager"
+                className="absolute inset-0 h-full w-full object-cover object-top"
+              />
 
-          {/* Left dark scrim band for guaranteed WCAG contrast on white editorial type */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#16221F]/90 via-[#16221F]/45 to-transparent"
-          />
+              {/* Left dark scrim band for guaranteed WCAG contrast on white editorial type */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-[#16221F]/90 via-[#16221F]/45 to-transparent"
+              />
 
-          {/* Editorial Overlay Content */}
-          <div className="relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 pt-14 pb-24 lg:pt-20 lg:pb-24">
-            <div className="max-w-[540px] space-y-4 text-[var(--color-primary-contrast)]">
-              <motion.p
-                initial={canAnimate ? { y: 18, opacity: 0 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.45, delay: 0, ease: [0.22, 1, 0.36, 1] }}
-                className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums"
+              {/* Editorial Overlay Content — staggered reveal on the active slide */}
+              <div
+                className={`relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 pt-14 pb-24 lg:pt-20 lg:pb-24 ${
+                  isActive ? "" : "pointer-events-none"
+                }`}
               >
-                {currentSlide.eyebrow_bn || currentSlide.eyebrow_en
-                  ? locale === "bn"
-                    ? currentSlide.eyebrow_bn
-                    : currentSlide.eyebrow_en
-                  : `${locale === "bn" ? currentSlide.product.name_bn : currentSlide.product.name_en} · ${formatPriceTk(currentSlide.product.price_tk, locale)}`}
-              </motion.p>
+                <div className="max-w-[540px] space-y-4 text-[var(--color-primary-contrast)]">
+                  <motion.p
+                    initial={false}
+                    animate={
+                      canAnimate && !isActive
+                        ? { y: 18, opacity: 0 }
+                        : { y: 0, opacity: 1 }
+                    }
+                    transition={{
+                      duration: 0.45,
+                      delay: canAnimate && isActive ? 0.15 : 0,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums"
+                  >
+                    {slide.eyebrow_bn || slide.eyebrow_en
+                      ? locale === "bn"
+                        ? slide.eyebrow_bn
+                        : slide.eyebrow_en
+                      : `${locale === "bn" ? slide.product.name_bn : slide.product.name_en} · ${formatPriceTk(slide.product.price_tk, locale)}`}
+                  </motion.p>
 
-              <motion.h1
-                initial={canAnimate ? { y: 18, opacity: 0 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="text-[32px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.12] tracking-[-0.02em] text-balance"
-              >
-                {locale === "bn"
-                  ? currentSlide.headline_bn
-                  : currentSlide.headline_en}
-              </motion.h1>
+                  {isActive ? (
+                    <motion.h1
+                      initial={canAnimate ? { y: 18, opacity: 0 } : false}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{
+                        duration: 0.45,
+                        delay: canAnimate ? 0.23 : 0,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={headlineClassName}
+                    >
+                      {locale === "bn" ? slide.headline_bn : slide.headline_en}
+                    </motion.h1>
+                  ) : (
+                    <motion.p
+                      initial={false}
+                      animate={{ y: 18, opacity: 0 }}
+                      transition={{
+                        duration: 0.45,
+                        delay: 0,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={headlineClassName}
+                    >
+                      {locale === "bn" ? slide.headline_bn : slide.headline_en}
+                    </motion.p>
+                  )}
 
-              <motion.p
-                initial={canAnimate ? { y: 18, opacity: 0 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="text-[16px] leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[46ch]"
-              >
-                {locale === "bn" ? currentSlide.sub_bn : currentSlide.sub_en}
-              </motion.p>
+                  <motion.p
+                    initial={false}
+                    animate={
+                      canAnimate && !isActive
+                        ? { y: 18, opacity: 0 }
+                        : { y: 0, opacity: 1 }
+                    }
+                    transition={{
+                      duration: 0.45,
+                      delay: canAnimate && isActive ? 0.31 : 0,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="text-[16px] leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[46ch]"
+                  >
+                    {locale === "bn" ? slide.sub_bn : slide.sub_en}
+                  </motion.p>
 
-              <motion.div
-                initial={canAnimate ? { y: 18, opacity: 0 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                onMouseEnter={() => setCtaHovered(true)}
-                onMouseLeave={() => setCtaHovered(false)}
-                onFocus={() => setCtaHovered(true)}
-                onBlur={() => setCtaHovered(false)}
-                className="flex flex-wrap items-center gap-3 pt-2"
-              >
-                <Link
-                  href={currentSlide.href}
-                  className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-bg)] text-[var(--color-pine)] text-[14px] font-bold rounded-[2px] hover:bg-[var(--color-ivory)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
-                >
-                  <span>
-                    {locale === "bn"
-                      ? currentSlide.cta_bn
-                      : currentSlide.cta_en}
-                  </span>
-                  <ArrowRight
-                    className="h-4 w-4"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                </Link>
+                  <motion.div
+                    initial={false}
+                    animate={
+                      canAnimate && !isActive
+                        ? { y: 18, opacity: 0 }
+                        : { y: 0, opacity: 1 }
+                    }
+                    transition={{
+                      duration: 0.45,
+                      delay: canAnimate && isActive ? 0.39 : 0,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    onMouseEnter={() => setCtaHovered(true)}
+                    onMouseLeave={() => setCtaHovered(false)}
+                    onFocus={() => setCtaHovered(true)}
+                    onBlur={() => setCtaHovered(false)}
+                    className="flex flex-wrap items-center gap-3 pt-2"
+                  >
+                    <Link
+                      href={slide.href}
+                      tabIndex={isActive ? 0 : -1}
+                      className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-bg)] text-[var(--color-pine)] text-[14px] font-bold rounded-[2px] hover:bg-[var(--color-ivory)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
+                    >
+                      <span>
+                        {locale === "bn" ? slide.cta_bn : slide.cta_en}
+                      </span>
+                      <ArrowRight
+                        className="h-4 w-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </Link>
 
-                <a
-                  href={fbUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 h-11 px-5 border border-[var(--color-primary-contrast)]/60 bg-[var(--color-pine)]/70 text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:bg-[var(--color-pine)] transition-[background-color] duration-150 ease-out"
-                >
-                  <MessageCircle
-                    className="h-4 w-4"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {locale === "bn"
-                      ? "ফেসবুক ইনবক্সে অর্ডার"
-                      : "Order via Facebook Inbox"}
-                  </span>
-                </a>
-              </motion.div>
+                    <a
+                      href={fbUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      tabIndex={isActive ? 0 : -1}
+                      className="inline-flex items-center justify-center gap-2 h-11 px-5 border border-[var(--color-primary-contrast)]/60 bg-[var(--color-pine)]/70 text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:bg-[var(--color-pine)] transition-[background-color] duration-150 ease-out"
+                    >
+                      <MessageCircle
+                        className="h-4 w-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {locale === "bn"
+                          ? "ফেসবুক ইনবক্সে অর্ডার"
+                          : "Order via Facebook Inbox"}
+                      </span>
+                    </a>
+                  </motion.div>
+                </div>
+              </div>
             </div>
-          </div>
-        </motion.div>
-      </AnimatePresence>
+          );
+        })}
+      </motion.div>
 
       {/* Bottom controls: progress indicators bottom-left, prev/next arrows bottom-right */}
       {campaigns.length > 1 && (
@@ -285,7 +321,6 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                       : `Slide ${idx + 1}: ${slide.headline_en}`
                   }
                   onClick={() => {
-                    setDirection(idx > activeIndex ? 1 : -1);
                     setActiveIndex(idx);
                   }}
                   className={`relative h-1.5 rounded-full overflow-hidden transition-[width] duration-200 ease-out ${
@@ -302,7 +337,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                       transition={
                         !canAnimate || isPaused || ctaHovered
                           ? { duration: 0 }
-                          : { duration: 3, ease: "linear" }
+                          : { duration: 3.5, ease: "linear" }
                       }
                       style={{ transformOrigin: "left" }}
                       className="block h-full w-full bg-[var(--color-primary-contrast)]"
