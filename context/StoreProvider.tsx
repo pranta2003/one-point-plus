@@ -28,7 +28,9 @@ interface StoreContextValue {
   settings: SiteSettings;
   cart: CartItem[];
   wishlist: string[];
+  mounted: boolean;
   cartCount: number;
+  wishlistCount: number;
   cartSubtotalTk: number;
   hasInboxItems: boolean;
   isCartOpen: boolean;
@@ -201,8 +203,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const cartCount = useMemo(
-    () => cart.reduce((sum, item) => sum + item.qty, 0),
-    [cart]
+    () => (hydrated ? cart.reduce((sum, item) => sum + item.qty, 0) : 0),
+    [cart, hydrated]
+  );
+
+  const wishlistCount = useMemo(
+    () => (hydrated ? wishlist.length : 0),
+    [wishlist, hydrated]
   );
 
   const cartSubtotalTk = useMemo(
@@ -227,7 +234,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       settings,
       cart,
       wishlist,
+      mounted: hydrated,
       cartCount,
+      wishlistCount,
       cartSubtotalTk,
       hasInboxItems,
       isCartOpen,
@@ -251,7 +260,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       settings,
       cart,
       wishlist,
+      hydrated,
       cartCount,
+      wishlistCount,
       cartSubtotalTk,
       hasInboxItems,
       isCartOpen,

@@ -28,7 +28,7 @@ export function StoreHeader() {
     setLocale,
     settings,
     cartCount,
-    wishlist,
+    wishlistCount,
     setCartOpen,
     setMobileMenuOpen,
   } = useStore();
@@ -44,6 +44,8 @@ export function StoreHeader() {
   }, []);
 
   const canAnimate = mounted && !prefersReducedMotion;
+  const displayCartCount = mounted ? cartCount : 0;
+  const displayWishlistCount = mounted ? wishlistCount : 0;
 
   const navItems = getEnabledNavigation();
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
@@ -174,8 +176,8 @@ export function StoreHeader() {
               onClick={() => setCartOpen(true)}
               aria-label={
                 locale === "bn"
-                  ? `ব্যাগ দেখুন (${cartCount}টি পণ্য)`
-                  : `View cart (${cartCount} items)`
+                  ? `ব্যাগ দেখুন (${displayCartCount}টি পণ্য)`
+                  : `View cart (${displayCartCount} items)`
               }
               className="relative inline-flex items-center justify-center h-11 px-2 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
             >
@@ -185,7 +187,7 @@ export function StoreHeader() {
                 aria-hidden="true"
               />
               <span className="ml-1 text-[12px] font-semibold tabular-nums">
-                {cartCount}
+                {displayCartCount}
               </span>
             </button>
 
@@ -193,14 +195,14 @@ export function StoreHeader() {
               href="/shop?wishlist=1"
               aria-label={
                 locale === "bn"
-                  ? `উইশলিস্ট (${wishlist.length}টি পণ্য)`
-                  : `Wishlist (${wishlist.length} items)`
+                  ? `উইশলিস্ট (${displayWishlistCount}টি পণ্য)`
+                  : `Wishlist (${displayWishlistCount} items)`
               }
               className="inline-flex items-center justify-center h-11 px-2 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
             >
               <Heart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               <span className="ml-1 text-[12px] font-semibold tabular-nums">
-                {wishlist.length}
+                {displayWishlistCount}
               </span>
             </Link>
 
