@@ -73,7 +73,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 <h2 className="text-[14px] font-bold text-[var(--color-accent-ink)] mb-4">
                   {locale === "bn" ? "আপনার জন্য বাছাই" : "Picks For You"}
                 </h2>
-                <div className="grid grid-cols-3 gap-x-4 gap-y-5">
+                <div className="grid grid-cols-3 gap-4">
                   {activeCategory.picks_for_you.map((item, idx) => (
                     <motion.div
                       key={item.id}
@@ -135,7 +135,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 <h2 className="text-[14px] font-bold text-[var(--color-text)] mb-4">
                   {locale === "bn" ? "স্টাইল অনুযায়ী শপ করুন" : "Shop By Style"}
                 </h2>
-                <div className="grid grid-cols-3 gap-x-4 gap-y-5">
+                <div className="grid grid-cols-3 gap-4">
                   {activeCategory.shop_by_style.map((item, idx) => (
                     <motion.div
                       key={item.id}
