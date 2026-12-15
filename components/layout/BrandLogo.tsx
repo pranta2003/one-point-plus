@@ -18,36 +18,25 @@ export function BrandLogo({ className = "" }: BrandLogoProps) {
   const canAnimate = mounted && !prefersReducedMotion;
 
   return (
-    <motion.span
-      initial={false}
-      whileHover={canAnimate ? { scale: 1.03 } : undefined}
-      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className={`group inline-flex items-center gap-2.5 ${className}`}
-    >
-      {/* Tailor-tag 1·+ geometric emblem drawn on 24x24 grid, 1.5px stroke, currentColor */}
-      <motion.svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
+    <span className={`group inline-flex items-center gap-2.5 ${className}`}>
+      <motion.span
         initial={false}
-        whileHover={canAnimate ? { scale: 1.08 } : undefined}
+        whileHover={canAnimate ? { scale: 1.04 } : undefined}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        className="h-6 w-6 shrink-0 text-[var(--color-primary-contrast)]"
+        className="inline-flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-[#FAF8F5] border border-[var(--color-border)]"
       >
-        <path d="M5 4h11l4 4v12H5V4z" />
-        <path d="M9 10v6" />
-        <path d="M12.5 13h4" />
-        <path d="M14.5 11v4" />
-      </motion.svg>
+        <img
+          src="/logo.png"
+          alt=""
+          aria-hidden="true"
+          width={40}
+          height={40}
+          className="h-full w-full object-contain"
+        />
+      </motion.span>
       <span className="font-brand text-[17px] sm:text-[20px] font-bold tracking-[0.04em] text-[var(--color-primary-contrast)] whitespace-nowrap">
         ONE POINT PLUS
       </span>
-    </motion.span>
+    </span>
   );
 }

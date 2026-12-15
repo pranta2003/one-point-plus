@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   },
   description:
     "One Point Plus বাংলাদেশের অনলাইন ক্লথিং ব্র্যান্ড। পোলো টি-শার্ট (৬৫০ টাকা), ক্যাজুয়াল টি-শার্ট (৬০০ টাকা), উইন্টার হুডি (৯৫০ টাকা), ফরমাল শার্ট ও বেবি ক্লথিং। সারা দেশে ক্যাশ অন ডেলিভারি।",
+  icons: { icon: "/logo.png" },
   openGraph: {
     type: "website",
     locale: "bn_BD",
