@@ -1,11 +1,11 @@
 # Design System: One Point Plus
 
 ## 1. Visual Thesis & Anti-References
-- **THESIS:** An Editorial Light Fashion retail storefront (`One Point Plus`) built around Pure White (`#FFFFFF`) catalog clarity, Warm Sand (`#F7F5F0`) editorial contrast bands, and Deep Forest Pine (`#122B24`) tailoring authority—letting real garment photography and `Tk` pricing lead with zero visual heaviness.
-- **OWN-WORLD:** Dhaka daylight apparel studio: crisp white retail walls, warm sand linen display tables, forest-pine woven garment tags (`1·+`), soft warm stone search surfaces (`#F4F2EE`), and clean COD / Facebook Inbox order slips.
-- **Color Strategy:** **Editorial Light Fashion (White + Warm Sand + Forest Pine)** — Pure `#FFFFFF` main header and 5-column product canvas, `#122B24` Deep Forest Pine 32px top announcement strip and primary CTAs, `#F7F5F0` Warm Sand lookbook/fabric/footer bands, `#F4F2EE` Warm Stone search inputs and neutral frames, and `#E6E4DF` `1px` hairlines.
+- **THESIS:** An Editorial Light Fashion retail storefront (`One Point Plus`) built around Warm Linen (`#EFECE6`) page canvas, Warm Ivory (`#FAF8F5`) catalog card surfaces with `#DDD7CC` hairline borders, and Deep Pine-Charcoal (`#16221F`) tailoring authority with Muted Terracotta (`#B85D3B`) accents.
+- **OWN-WORLD:** Dhaka daylight apparel studio: Warm Linen display canvas, Warm Ivory cards, Deep Pine-Charcoal woven hangtags (`1·+`) and headers, Muted Terracotta action accents, and clean COD / Facebook Inbox order slips.
+- **Color Strategy:** **Warm Linen & Deep Pine-Charcoal** — `#EFECE6` Warm Linen main canvas, `#FAF8F5` Warm Ivory card surfaces with `1px solid #DDD7CC` hairlines, `#16221F` Deep Pine-Charcoal header & footer, `#B85D3B` Muted Terracotta active nav underlines, prices, and CTA accents.
 - **Anti-References (Refused Patterns):**
-  - Zero stark black/orange or generic SaaS dark-mode palettes.
+  - Zero pure `#FFFFFF` canvas or stark black/orange/generic SaaS dark-mode palettes.
   - Zero purple/indigo/cyan gradients, neon glows, or blurred ambient orbs.
   - Zero glassmorphism (`backdrop-blur` frosted cards).
   - Zero resting box shadows, eyebrow pill spam, or emoji icons.
@@ -16,24 +16,24 @@
 ## 2. Color Tokens
 | Token | Value | Role & Contrast Note |
 |---|---|---|
-| `--color-bg` | `#FFFFFF` | Main header, category strip, and 5-column catalog canvas |
-| `--color-ivory` | `#F7F5F0` | Warm Sand editorial contrast bands (Hero, Fabric Guide, Footer) |
-| `--color-surface` | `#F4F2EE` | Soft Warm Stone search input, photo placeholder backdrop, mega-menu rail |
-| `--color-surface-raised` | `#FFFFFF` | Floating drawers, modals, mega-menu panel (`1px` border + `--shadow-overlay`) |
-| `--color-pine` | `#122B24` | Deep Forest Pine 32px announcement strip, primary CTAs, active nav bar |
-| `--color-header` | `#FFFFFF` | Main storefront header & category strip background |
-| `--color-header-text` | `#141414` | Header wordmark, links, and utility icons (`18.4:1` on `#FFFFFF`) |
-| `--color-text` | `#141414` | Primary product titles, prices, headings (`18.4:1` on `#FFFFFF`) |
-| `--color-text-muted` | `#525252` | Secondary metadata, fabric tags, captions (`7.7:1` on `#FFFFFF`) |
-| `--color-border` | `#E6E4DF` | `1px` structural hairlines, dividers, input borders |
-| `--color-border-strong` | `#122B24` | Active variant chip border, focus ring, primary button border |
-| `--color-primary` | `#122B24` | Primary action CTA (`Add to Cart`, `Confirm COD Order`, Search submit) |
-| `--color-primary-contrast` | `#FFFFFF` | Text on `--color-primary` (`15.2:1` on `#122B24`) |
-| `--color-accent` | `#122B24` | Active nav underline, active language toggle, badges |
-| `--color-accent-ink` | `#122B24` | High-contrast Forest Pine text on `#FFFFFF` / `#F7F5F0` (`14.0:1`) |
-| `--color-fb` | `#1877F2` | Official "Order via Facebook Inbox" action paired with `#FFFFFF` text |
-| `--color-danger` | `#B91C1C` | Form validation error & cancelled order state (`6.47:1` on `#FFFFFF`) |
-| `--color-success` | `#15803D` | COD confirmed / delivered state (`5.13:1` on `#FFFFFF`) |
+| `--color-bg` | `#EFECE6` | Main Warm Linen page canvas (never pure white) |
+| `--color-ivory` | `#FAF8F5` | Warm Ivory card surfaces & contrast bands |
+| `--color-surface` | `#FAF8F5` | Warm Ivory search input, photo placeholder backdrop, cards |
+| `--color-surface-raised` | `#FAF8F5` | Floating drawers, modals, mega-menu panel (`1px` border + `--shadow-overlay`) |
+| `--color-pine` | `#16221F` | Deep Pine-Charcoal announcement strip, primary CTAs, header & footer |
+| `--color-header` | `#16221F` | Main storefront header & category strip background |
+| `--color-header-text` | `#FAF8F5` | Header wordmark, links, and utility icons |
+| `--color-text` | `#141414` | Primary product titles, prices, headings |
+| `--color-text-muted` | `#525252` | Secondary metadata, fabric tags, captions |
+| `--color-border` | `#DDD7CC` | `1px` structural hairlines, dividers, input borders |
+| `--color-border-strong` | `#16221F` | Active variant chip border, focus ring, primary button border |
+| `--color-primary` | `#16221F` | Primary action CTA (`Add to Cart`, `Confirm COD Order`) |
+| `--color-primary-contrast` | `#FAF8F5` | Text on `--color-primary` |
+| `--color-accent` | `#B85D3B` | Muted Terracotta active nav underline, price/badge accents, hover states |
+| `--color-accent-ink` | `#B85D3B` | High-contrast Muted Terracotta text |
+| `--color-fb` | `#1877F2` | Official "Order via Facebook Inbox" action paired with `#FAF8F5` text |
+| `--color-danger` | `#B91C1C` | Form validation error & cancelled order state |
+| `--color-success` | `#15803D` | COD confirmed / delivered state |
 
 ---
 

@@ -1,27 +1,27 @@
 @import "@heroui/styles";
 
 :root {
-  /* Brand & Retail Tokens (DESIGN.md — Editorial Light Fashion: White, Warm Sand, Deep Forest Pine) */
-  --color-bg: #ffffff;
-  --color-ivory: #f7f5f0;
-  --color-surface: #f4f2ee;
-  --color-surface-raised: #ffffff;
-  --color-pine: #122b24;
-  --color-header: #ffffff;
-  --color-header-text: #141414;
+  /* Brand & Retail Tokens (Warm Linen #EFECE6, Warm Ivory #FAF8F5, Deep Pine-Charcoal #16221F, Muted Terracotta #B85D3B) */
+  --color-bg: #efece6;
+  --color-ivory: #faf8f5;
+  --color-surface: #faf8f5;
+  --color-surface-raised: #faf8f5;
+  --color-pine: #16221f;
+  --color-header: #16221f;
+  --color-header-text: #faf8f5;
   --color-text: #141414;
   --color-text-muted: #525252;
-  --color-border: #e6e4df;
-  --color-border-strong: #122b24;
-  --color-primary: #122b24;
-  --color-primary-contrast: #ffffff;
-  --color-accent: #122b24;
-  --color-accent-ink: #122b24;
+  --color-border: #ddd7cc;
+  --color-border-strong: #16221f;
+  --color-primary: #16221f;
+  --color-primary-contrast: #faf8f5;
+  --color-accent: #b85d3b;
+  --color-accent-ink: #b85d3b;
   --color-fb: #1877f2;
   --color-bkash: #e2136e;
   --color-nagad: #f15a24;
   --color-rocket: #8c3494;
-  --color-hero-scrim: rgba(12, 26, 22, 0.72);
+  --color-hero-scrim: rgba(22, 34, 31, 0.78);
   --color-danger: #b91c1c;
   --color-success: #15803d;
 
@@ -31,7 +31,7 @@
   --radius-pill: 9999px;
 
   /* Shadows reserved strictly for floating layers */
-  --shadow-overlay: 0 4px 16px rgba(18, 43, 36, 0.08);
+  --shadow-overlay: 0 4px 16px rgba(22, 34, 31, 0.12);
   --z-header: 30;
   --z-overlay: 50;
   --z-toast: 60;
@@ -44,20 +44,20 @@
   --radius: 0.125rem;
   --field-radius: 0.125rem;
   --field-border-width: 1px;
-  --field-border: #e6e4df;
-  --field-background: #ffffff;
+  --field-border: #ddd7cc;
+  --field-background: #faf8f5;
   --field-foreground: #141414;
-  --background: #ffffff;
+  --background: #efece6;
   --foreground: #141414;
-  --surface: #ffffff;
+  --surface: #faf8f5;
   --surface-foreground: #141414;
-  --overlay: #ffffff;
+  --overlay: #faf8f5;
   --overlay-foreground: #141414;
-  --accent: #122b24;
-  --accent-foreground: #ffffff;
-  --focus: #122b24;
-  --border: #e6e4df;
-  --separator: #e6e4df;
+  --accent: #b85d3b;
+  --accent-foreground: #faf8f5;
+  --focus: #16221f;
+  --border: #ddd7cc;
+  --separator: #ddd7cc;
   --surface-shadow: none;
   --field-shadow: none;
   --overlay-shadow: var(--shadow-overlay);

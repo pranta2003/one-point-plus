@@ -66,7 +66,7 @@ export function ProductCard({
         delay: canAnimate ? Math.min(index, 9) * 0.025 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group flex flex-col min-w-0"
+      className="group flex flex-col min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] p-2.5 rounded-[var(--radius-sm)] hover:-translate-y-1 hover:border-[var(--color-pine)]/40 transition-all duration-200"
     >
       {/* Strict 3:4 Portrait Container: Same-garment detail crossfade + slide-up Quick View + top-right Wishlist */}
       <div
@@ -212,12 +212,12 @@ export function ProductCard({
         </Link>
 
         {/* Price + Quick-View / Buy Pill Button Row */}
-        <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="mt-1.5 flex items-center justify-between gap-2">
           <span
             className={`tabular-nums truncate ${
               product.price_tk !== null
-                ? "text-[14px] font-bold text-[var(--color-text)]"
-                : "text-[12px] font-semibold text-[var(--color-pine)]"
+                ? "text-[14px] font-bold text-[var(--color-pine)]"
+                : "text-[12px] font-semibold text-[var(--color-accent)]"
             }`}
           >
             {formatPriceTk(product.price_tk, locale)}
@@ -232,7 +232,7 @@ export function ProductCard({
                 ? `${title} কুইক ভিউ ও অর্ডার`
                 : `Quick view and buy ${title}`
             }
-            className="h-7 px-2.5 shrink-0 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] inline-flex items-center justify-center hover:border-[var(--color-pine)] hover:bg-[var(--color-ivory)] transition-[border-color,background-color] duration-150 ease-out"
+            className="h-7 px-2.5 shrink-0 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-pine)] text-[var(--color-primary-contrast)] inline-flex items-center justify-center hover:bg-[var(--color-accent)] hover:border-[var(--color-accent)] transition-[border-color,background-color] duration-150 ease-out"
           >
             <ShoppingCart
               className="h-4 w-4"

@@ -38,14 +38,14 @@ export function BrandLogo({ className = "" }: BrandLogoProps) {
         initial={false}
         whileHover={canAnimate ? { scale: 1.08 } : undefined}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        className="h-6 w-6 shrink-0 text-[var(--color-pine)]"
+        className="h-6 w-6 shrink-0 text-[var(--color-primary-contrast)]"
       >
         <path d="M5 4h11l4 4v12H5V4z" />
         <path d="M9 10v6" />
         <path d="M12.5 13h4" />
         <path d="M14.5 11v4" />
       </motion.svg>
-      <span className="font-brand text-[17px] sm:text-[20px] font-bold tracking-[0.04em] text-[var(--color-text)] whitespace-nowrap">
+      <span className="font-brand text-[17px] sm:text-[20px] font-bold tracking-[0.04em] text-[var(--color-primary-contrast)] whitespace-nowrap">
         ONE POINT PLUS
       </span>
     </motion.span>
