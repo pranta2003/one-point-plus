@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk } from "@/lib/format";
@@ -16,6 +16,9 @@ interface LookbookHeroProps {
 interface HeroCampaignSlide {
   id: string;
   product: Product;
+  imageUrl: string;
+  eyebrow_bn?: string;
+  eyebrow_en?: string;
   headline_bn: string;
   headline_en: string;
   sub_bn: string;
@@ -25,13 +28,21 @@ interface HeroCampaignSlide {
   href: string;
 }
 
+const HERO_SLIDE_IMAGES = [
+  "https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=1920&h=1080&q=80",
+  "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1920&h=1080&q=80",
+  "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=1920&h=1080&q=80",
+  "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1920&h=1080&q=80",
+];
+
 export function LookbookHero({ slides }: LookbookHeroProps) {
   const { locale, settings } = useStore();
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [ctaHovered, setCtaHovered] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -70,33 +81,36 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
         href: "/shop/t-shirts",
       },
       {
-        headline_bn: "বেবি উইন্টার ও কটন সেট",
-        headline_en: "Gentle Baby Winter & Cotton",
-        sub_bn: "শিশুদের কোমল ত্বকের জন্য আরামদায়ক কটন ও ফ্লিস কালেকশন",
-        sub_en: "Soft fleece and breathable cotton sets for little ones · Order by Inbox",
-        cta_bn: "বেবি কালেকশন দেখুন",
-        cta_en: "Shop Baby's Clothing",
-        href: "/shop/babys-clothing",
+        eyebrow_bn: "শীতকালীন মেনস এডিট · ক্যাশ অন ডেলিভারি",
+        eyebrow_en: "Winter Menswear Edit · Cash on Delivery",
+        headline_bn: "পুরো উইন্টার কালেকশন",
+        headline_en: "The Full Winter Collection",
+        sub_bn: "হুডি, জ্যাকেট আর লেয়ারিংয়ের সব প্রিমিয়াম পিস একসাথে · সারা দেশে ক্যাশ অন ডেলিভারি",
+        sub_en: "Hoodies, jackets and premium layers in one edit · Cash on Delivery nationwide",
+        cta_bn: "উইন্টার কালেকশন দেখুন",
+        cta_en: "Shop Winter Collection",
+        href: "/shop/winter-collection",
       },
     ][idx % 4];
 
     return {
       id: product.id,
       product,
+      imageUrl: HERO_SLIDE_IMAGES[idx % HERO_SLIDE_IMAGES.length],
       ...copy,
     };
   });
 
   useEffect(() => {
-    if (campaigns.length <= 1 || isHovered) {
+    if (!mounted || campaigns.length <= 1 || isPaused || ctaHovered) {
       return;
     }
     const timer = window.setInterval(() => {
       setDirection(1);
       setActiveIndex((prev) => (prev + 1) % campaigns.length);
-    }, 3500);
+    }, 3000);
     return () => window.clearInterval(timer);
-  }, [campaigns.length, isHovered, activeIndex]);
+  }, [mounted, campaigns.length, isPaused, ctaHovered]);
 
   const currentSlide = campaigns[activeIndex] ?? campaigns[0];
   if (!currentSlide) return null;
@@ -111,14 +125,12 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
     setActiveIndex((prev) => (prev + 1) % campaigns.length);
   };
 
-  const imageUrl = currentSlide.product.images.find((i) => i.url)?.url ?? "";
+  const imageUrl = currentSlide.imageUrl;
 
   return (
     <section
       aria-label={locale === "bn" ? "মৌসুমি ক্যাম্পেইন ব্যানার" : "Seasonal Campaign Banner"}
       className="relative w-full min-h-[460px] lg:min-h-[540px] bg-[var(--color-pine)] overflow-hidden"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -146,14 +158,14 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                   ? currentSlide.headline_bn
                   : currentSlide.headline_en
               }
-              width={1600}
-              height={900}
+              width={1920}
+              height={1080}
               loading="eager"
               initial={canAnimate ? { scale: 1.08, opacity: 0 } : false}
               animate={{ scale: 1, opacity: 1 }}
               transition={
                 canAnimate
-                  ? { duration: 3.5, ease: "easeOut" }
+                  ? { duration: 3, ease: "easeOut" }
                   : { duration: 0 }
               }
               className="absolute inset-0 h-full w-full object-cover object-top"
@@ -175,9 +187,11 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                 transition={{ duration: 0.45, delay: 0, ease: [0.22, 1, 0.36, 1] }}
                 className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums"
               >
-                {locale === "bn" ? currentSlide.product.name_bn : currentSlide.product.name_en}
-                {" · "}
-                {formatPriceTk(currentSlide.product.price_tk, locale)}
+                {currentSlide.eyebrow_bn || currentSlide.eyebrow_en
+                  ? locale === "bn"
+                    ? currentSlide.eyebrow_bn
+                    : currentSlide.eyebrow_en
+                  : `${locale === "bn" ? currentSlide.product.name_bn : currentSlide.product.name_en} · ${formatPriceTk(currentSlide.product.price_tk, locale)}`}
               </motion.p>
 
               <motion.h1
@@ -204,6 +218,10 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                 initial={canAnimate ? { y: 18, opacity: 0 } : false}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ duration: 0.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                onMouseEnter={() => setCtaHovered(true)}
+                onMouseLeave={() => setCtaHovered(false)}
+                onFocus={() => setCtaHovered(true)}
+                onBlur={() => setCtaHovered(false)}
                 className="flex flex-wrap items-center gap-3 pt-2"
               >
                 <Link
@@ -278,13 +296,13 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                 >
                   {active && (
                     <motion.span
-                      key={`hero-bar-${activeIndex}-${isHovered ? "paused" : "run"}`}
+                      key={`hero-bar-${activeIndex}-${isPaused || ctaHovered ? "paused" : "run"}`}
                       initial={canAnimate ? { scaleX: 0 } : false}
                       animate={{ scaleX: 1 }}
                       transition={
-                        !canAnimate || isHovered
+                        !canAnimate || isPaused || ctaHovered
                           ? { duration: 0 }
-                          : { duration: 3.5, ease: "linear" }
+                          : { duration: 3, ease: "linear" }
                       }
                       style={{ transformOrigin: "left" }}
                       className="block h-full w-full bg-[var(--color-primary-contrast)]"
@@ -296,6 +314,27 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
           </div>
 
           <div className="absolute bottom-4 right-5 sm:right-10 z-20 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPaused((prev) => !prev)}
+              aria-pressed={isPaused}
+              aria-label={
+                isPaused
+                  ? locale === "bn"
+                    ? "স্লাইড শো চালু করুন"
+                    : "Play slideshow"
+                  : locale === "bn"
+                    ? "স্লাইড শো থামান"
+                    : "Pause slideshow"
+              }
+              className="inline-flex h-11 w-11 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-bg)] active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out"
+            >
+              {isPaused ? (
+                <Play className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Pause className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              )}
+            </button>
             <button
               type="button"
               onClick={goPrev}
