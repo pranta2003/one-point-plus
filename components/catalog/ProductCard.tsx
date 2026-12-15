@@ -58,15 +58,15 @@ export function ProductCard({
 
   return (
     <motion.article
-      initial={false}
+      initial={canAnimate ? { opacity: 0, y: 12 } : false}
       whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.15 }}
       transition={{
         duration: 0.22,
         delay: canAnimate ? Math.min(index, 9) * 0.025 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group flex flex-col min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] p-2.5 rounded-[var(--radius-sm)] hover:-translate-y-1 hover:border-[var(--color-pine)]/40 transition-[transform,border-color] duration-200"
+      className="group flex flex-col min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] p-2.5 rounded-[var(--radius-sm)] hover:-translate-y-1.5 hover:border-[var(--color-pine)]/40 transition-[transform,border-color] duration-200"
     >
       {/* Strict 3:4 Portrait Container: Same-garment detail crossfade + slide-up Quick View + top-right Wishlist */}
       <div
@@ -107,7 +107,7 @@ export function ProductCard({
                   width={600}
                   height={800}
                   loading={priority ? "eager" : "lazy"}
-                  className={`h-full w-full object-cover ${secondaryImage.cropPosition ?? "object-center"}`}
+                  className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${secondaryImage.cropPosition ?? "object-center"}`}
                 />
               </div>
             </div>
@@ -152,6 +152,7 @@ export function ProductCard({
               : { opacity: isCardHovered ? 1 : 0, y: 0 }
           }
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          whileTap={canAnimate ? { scale: 0.98 } : undefined}
           aria-label={
             locale === "bn" ? `${title} কুইক ভিউ` : `Quick view ${title}`
           }

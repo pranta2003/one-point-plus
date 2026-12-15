@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2, MessageCircle, Truck } from "lucide-react";
 import type { Product } from "@/types";
 import { api } from "@/lib/api";
@@ -16,10 +17,13 @@ type HomeQuickFilter = "all" | "winter" | "priced" | "inbox";
 
 export function HomeStorefrontView() {
   const { locale, settings } = useStore();
+  const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
   const [quickFilter, setQuickFilter] = useState<HomeQuickFilter>("all");
 
   useEffect(() => {
+    setMounted(true);
     api
       .getProducts()
       .then((res) => {
@@ -96,6 +100,7 @@ export function HomeStorefrontView() {
   }, [products, quickFilter]);
 
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
+  const canAnimate = mounted && !prefersReducedMotion;
 
   return (
     <div>
@@ -212,10 +217,21 @@ export function HomeStorefrontView() {
       </section>
 
       {/* 4. Interactive Fabric Guide Teaser */}
-      <FabricGuideTeaser />
+      <motion.div
+        initial={canAnimate ? { opacity: 0, y: 16 } : false}
+        whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <FabricGuideTeaser />
+      </motion.div>
 
       {/* 5. COD & Quality Check Summary Bar */}
-      <section
+      <motion.section
+        initial={canAnimate ? { opacity: 0, y: 16 } : false}
+        whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         aria-label={
           locale === "bn" ? "ক্যাশ অন ডেলিভারি নিশ্চয়তা" : "COD Promise"
         }
@@ -274,7 +290,7 @@ export function HomeStorefrontView() {
             </a>
           </div>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }
