@@ -46,6 +46,8 @@ export interface Product {
   category?: Category;
   fabric: FabricType;
   price_tk: number | null;
+  discount_percent?: number;
+  original_price_tk?: number;
   description_bn: string;
   is_featured: boolean;
   is_winter_focus: boolean;

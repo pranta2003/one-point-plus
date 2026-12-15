@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Eye, Heart, ShoppingCart } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
-import { formatPriceTk } from "@/lib/format";
+import { formatPriceTk, toBanglaDigits } from "@/lib/format";
 import { RealPhotoSlot } from "./RealPhotoSlot";
 
 interface ProductCardProps {
@@ -113,6 +113,16 @@ export function ProductCard({
             </div>
           )}
         </Link>
+
+        {/* Offer Percentage Badge — top-left, opposite the wishlist heart */}
+        {typeof product.discount_percent === "number" &&
+          product.discount_percent > 0 && (
+            <span className="absolute top-2.5 left-2.5 z-10 bg-[#B85D3B] text-white text-[11px] font-bold px-2 py-1 rounded-[2px] tabular-nums pointer-events-none">
+              {locale === "bn"
+                ? `${toBanglaDigits(product.discount_percent)}% ছাড়`
+                : `-${product.discount_percent}%`}
+            </span>
+          )}
 
         {/* Wishlist Heart Button strictly inside top-right of 3:4 image */}
         <motion.button
@@ -222,6 +232,14 @@ export function ProductCard({
             }`}
           >
             {formatPriceTk(product.price_tk, locale)}
+            {typeof product.original_price_tk === "number" &&
+              product.original_price_tk > 0 &&
+              product.price_tk !== null &&
+              product.original_price_tk > product.price_tk && (
+                <span className="ml-1.5 text-[12px] font-medium text-[var(--color-text-muted)] line-through">
+                  {formatPriceTk(product.original_price_tk, locale)}
+                </span>
+              )}
           </span>
 
           <motion.button

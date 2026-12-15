@@ -28,6 +28,12 @@ const PHOTO_POOL = {
   babySet: "https://images.unsplash.com/photo-1766918780916-228d10b071be?auto=format&fit=crop&w=800&q=80",
   babyBasket: "https://images.unsplash.com/photo-1768693602418-260d828b878d?auto=format&fit=crop&w=800&q=80",
   babyDetail: "https://images.unsplash.com/photo-1784628450590-2554566605b7?auto=format&fit=crop&w=800&q=80",
+  crewTee: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=800&q=80",
+  smartShirt: "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=800&q=80",
+  babyOnesie: "https://images.unsplash.com/photo-1491013516836-7db643ee125a?auto=format&fit=crop&w=800&q=80",
+  babyKnit: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80",
+  foldedTees: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80",
+  poloAlt: "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=800&q=80",
 } as const;
 
 export const SEED_CATEGORIES: Category[] = [
@@ -147,6 +153,8 @@ export const SEED_PRODUCTS: Product[] = [
     category: SEED_CATEGORIES[0],
     fabric: "Fleece",
     price_tk: 950,
+    discount_percent: 20,
+    original_price_tk: 1188,
     description_bn:
       "শীতের ঠান্ডা বাতাস আটকাতে ভেতরে নরম ফ্লিস লাইনিং দেওয়া মেনস উইন্টার হুডি। ডেলিভারির আগে প্রতিটি পিস কোয়ালিটি চেক করা হয়।",
     is_featured: true,
@@ -174,6 +182,8 @@ export const SEED_PRODUCTS: Product[] = [
     category: SEED_CATEGORIES[1],
     fabric: "Pique",
     price_tk: 650,
+    discount_percent: 15,
+    original_price_tk: 765,
     description_bn:
       "One Point Plus এর প্রথম লঞ্চ প্রোডাক্ট। ক্লাসিক পিকে উইভ কলার এবং আরামদায়ক ফিট, অফিস কিংবা প্রতিদিনের ব্যবহারের জন্য।",
     is_featured: true,
@@ -227,6 +237,8 @@ export const SEED_PRODUCTS: Product[] = [
     category: SEED_CATEGORIES[2],
     fabric: "Cotton",
     price_tk: 600,
+    discount_percent: 10,
+    original_price_tk: 667,
     description_bn:
       "রোজকার লুকটা হোক একটু বেশি ফ্রেশ। নরম কটন কাপড়, আরামদায়ক ফিট আর অনেকগুলো সুন্দর রঙ। অফিস, আড্ডা ও ভ্রমণের জন্য।",
     is_featured: true,
@@ -253,7 +265,9 @@ export const SEED_PRODUCTS: Product[] = [
     category_id: "cat-winter",
     category: SEED_CATEGORIES[0],
     fabric: "Fleece",
-    price_tk: null,
+    price_tk: 1450,
+    discount_percent: 20,
+    original_price_tk: 1813,
     description_bn:
       "শীতের জন্য মজবুত ও আরামদায়ক ফ্লিস লাইনিং উইন্টার জ্যাকেট। সঠিক দাম ও কালার জানতে অর্ডার করার আগে ইনবক্স করুন।",
     is_featured: true,
@@ -409,7 +423,9 @@ export const SEED_PRODUCTS: Product[] = [
     category_id: "cat-baby",
     category: SEED_CATEGORIES[4],
     fabric: "Fleece",
-    price_tk: null,
+    price_tk: 750,
+    discount_percent: 15,
+    original_price_tk: 882,
     description_bn:
       "শীতের দিনে বাচ্চাদের উষ্ণ ও আরামদায়ক রাখতে সফট ফ্লিস উইন্টার সেট। দাম জানতে ইনবক্স করুন।",
     is_featured: true,
@@ -424,6 +440,109 @@ export const SEED_PRODUCTS: Product[] = [
     variants: [
       { id: "v-bw-1", product_id: "prod-baby-winter-fleece", colour: "Navy", colour_hex: "#1E293B", size: "6-12M", stock: null },
       { id: "v-bw-2", product_id: "prod-baby-winter-fleece", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "1-2Y", stock: null },
+    ],
+  },
+  {
+    id: "prod-classic-crew-tee",
+    slug: "mens-classic-crew-neck-t-shirt",
+    name_bn: "মেনস ক্লাসিক ক্রু নেক টি-শার্ট",
+    name_en: "Men's Classic Crew Neck T-Shirt",
+    category_id: "cat-tshirt",
+    category: SEED_CATEGORIES[2],
+    fabric: "Cotton",
+    price_tk: 600,
+    description_bn:
+      "প্রতিদিনের জন্য সহজ ও আরামদায়ক ক্লাসিক ক্রু নেক টি-শার্ট। নরম কটন কাপড়, পরিষ্কার ফিট — অফিস, আড্ডা ও ভ্রমণের জন্য।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T16:20:00Z",
+    images: buildSameGarmentAngles(
+      "prod-classic-crew-tee",
+      "Men's Classic Crew Neck T-Shirt",
+      PHOTO_POOL.crewTee
+    ),
+    variants: [
+      { id: "v-cc-1", product_id: "prod-classic-crew-tee", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
+      { id: "v-cc-2", product_id: "prod-classic-crew-tee", colour: "White", colour_hex: "#F8FAFC", size: "L", stock: null },
+      { id: "v-cc-3", product_id: "prod-classic-crew-tee", colour: "Black", colour_hex: "#141414", size: "XL", stock: null },
+    ],
+  },
+  {
+    id: "prod-smart-casual-shirt",
+    slug: "mens-smart-casual-shirt",
+    name_bn: "মেনস স্মার্ট ক্যাজুয়াল শার্ট",
+    name_en: "Men's Smart Casual Shirt",
+    category_id: "cat-formal",
+    category: SEED_CATEGORIES[3],
+    fabric: "Cotton",
+    price_tk: 850,
+    description_bn:
+      "অফিস থেকে আড্ডা — সব লুকের জন্য মানানসই স্মার্ট ক্যাজুয়াল শার্ট। হালকা ও আরামদায়ক কটন ফ্যাব্রিক।",
+    is_featured: true,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T16:25:00Z",
+    images: buildSameGarmentAngles(
+      "prod-smart-casual-shirt",
+      "Men's Smart Casual Shirt",
+      PHOTO_POOL.smartShirt
+    ),
+    variants: [
+      { id: "v-sc-1", product_id: "prod-smart-casual-shirt", colour: "Sand", colour_hex: "#C2B280", size: "M", stock: null },
+      { id: "v-sc-2", product_id: "prod-smart-casual-shirt", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
+      { id: "v-sc-3", product_id: "prod-smart-casual-shirt", colour: "Forest Pine", colour_hex: "#122B24", size: "XL", stock: null },
+    ],
+  },
+  {
+    id: "prod-baby-onesie-set",
+    slug: "baby-everyday-onesie-set",
+    name_bn: "বেবি এভরিডে ওয়ানসি সেট",
+    name_en: "Baby's Everyday Onesie Set",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Cotton",
+    price_tk: 650,
+    description_bn:
+      "নবজাতক থেকে ছোট বাচ্চাদের জন্য নরম কটন ওয়ানসি সেট। ত্বকের জন্য নিরাপদ, সহজে পরানো ও খোলা যায়।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T16:30:00Z",
+    images: buildSameGarmentAngles(
+      "prod-baby-onesie-set",
+      "Baby's Everyday Onesie Set",
+      PHOTO_POOL.babyOnesie
+    ),
+    variants: [
+      { id: "v-bo-1", product_id: "prod-baby-onesie-set", colour: "Cream", colour_hex: "#FEF3C7", size: "0-6M", stock: null },
+      { id: "v-bo-2", product_id: "prod-baby-onesie-set", colour: "Sky", colour_hex: "#BAE6FD", size: "6-12M", stock: null },
+      { id: "v-bo-3", product_id: "prod-baby-onesie-set", colour: "Mint", colour_hex: "#A7F3D0", size: "1-2Y", stock: null },
+    ],
+  },
+  {
+    id: "prod-baby-knit-set",
+    slug: "baby-soft-knit-set",
+    name_bn: "বেবি সফট নিট সেট",
+    name_en: "Baby's Soft Knit Set",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Cotton",
+    price_tk: 700,
+    description_bn:
+      "হালকা শীতে বাচ্চাদের উষ্ণ রাখতে নরম নিট সেট। আরামদায়ক ফিট ও কোমল কাপড়, উপহারের জন্যও দারুণ।",
+    is_featured: true,
+    is_winter_focus: true,
+    is_active: true,
+    created_at: "2026-12-13T16:35:00Z",
+    images: buildSameGarmentAngles(
+      "prod-baby-knit-set",
+      "Baby's Soft Knit Set",
+      PHOTO_POOL.babyKnit
+    ),
+    variants: [
+      { id: "v-bk-1", product_id: "prod-baby-knit-set", colour: "Cream", colour_hex: "#FEF3C7", size: "6-12M", stock: null },
+      { id: "v-bk-2", product_id: "prod-baby-knit-set", colour: "Sand", colour_hex: "#C2B280", size: "1-2Y", stock: null },
     ],
   },
 ];
