@@ -40,14 +40,14 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
         >
           <div className="mx-auto max-w-[1440px] flex min-h-[340px]">
             {/* Left column: vertical subcategory list */}
-            <div className="w-64 shrink-0 bg-[var(--color-ivory)] border-r border-[var(--color-border)] py-3">
+            <div className="w-[200px] shrink-0 bg-[var(--color-ivory)] border-r border-[var(--color-border)] py-3">
               <ul className="divide-y divide-[var(--color-border)]/60">
                 {activeCategory.subcategories.map((sub) => (
                   <li key={sub.href + sub.label_en}>
                     <Link
                       href={sub.href}
                       onClick={onClose}
-                      className="flex items-center justify-between px-5 py-3 text-[13px] font-medium text-[var(--color-text)] hover:bg-[var(--color-bg)] hover:text-[var(--color-accent-ink)] transition-[background-color,color] duration-150 ease-out"
+                      className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-[var(--color-text)] hover:bg-[var(--color-bg)] hover:text-[var(--color-accent-ink)] transition-[background-color,color] duration-150 ease-out"
                     >
                       <span>
                         {locale === "bn" ? sub.label_bn : sub.label_en}
@@ -64,8 +64,9 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
             </div>
 
             {/* Right area: Picks For You + Shop By Style circular thumbnails */}
-            <div className="flex-1 grid grid-cols-2 gap-8 px-8 py-6">
+            <div className="flex-1 flex px-6 py-6">
               <section
+                className="w-[32%] shrink-0 border-r border-[var(--color-border)] pr-5"
                 aria-label={
                   locale === "bn" ? "আপনার জন্য বাছাই" : "Picks For You"
                 }
@@ -73,7 +74,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 <h2 className="text-[14px] font-bold text-[var(--color-accent-ink)] mb-4">
                   {locale === "bn" ? "আপনার জন্য বাছাই" : "Picks For You"}
                 </h2>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-3 gap-x-3 gap-y-4">
                   {activeCategory.picks_for_you.map((item, idx) => (
                     <motion.div
                       key={item.id}
@@ -94,15 +95,15 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                         onClick={onClose}
                         className="group flex flex-col items-center text-center gap-2"
                       >
-                        <span className="h-20 w-20 rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory)] flex items-center justify-center group-hover:border-[var(--color-accent)] transition-[border-color] duration-150 ease-out">
+                        <span className="h-16 w-16 rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory)] flex items-center justify-center group-hover:border-[var(--color-accent)] transition-[border-color] duration-150 ease-out">
                           {item.thumbnail_url ? (
                             <img
                               src={item.thumbnail_url}
                               alt={
                                 locale === "bn" ? item.label_bn : item.label_en
                               }
-                              width={80}
-                              height={80}
+                              width={64}
+                              height={64}
                               className="h-full w-full object-cover object-top"
                             />
                           ) : (
@@ -113,11 +114,11 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                             />
                           )}
                         </span>
-                        <span className="text-[12px] leading-snug font-medium text-[var(--color-text)] group-hover:underline">
+                        <span className="text-[11px] leading-tight font-medium text-[var(--color-text)] group-hover:underline">
                           {locale === "bn" ? item.label_bn : item.label_en}
                         </span>
                         {item.price_hint_tk !== undefined && (
-                          <span className="text-[12px] text-[var(--color-text-muted)] tabular-nums">
+                          <span className="text-[11px] leading-tight text-[var(--color-text-muted)] tabular-nums">
                             {formatPriceTk(item.price_hint_tk, locale)}
                           </span>
                         )}
@@ -128,6 +129,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
               </section>
 
               <section
+                className="flex-1 pl-5"
                 aria-label={
                   locale === "bn" ? "স্টাইল অনুযায়ী শপ করুন" : "Shop By Style"
                 }
@@ -135,7 +137,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 <h2 className="text-[14px] font-bold text-[var(--color-text)] mb-4">
                   {locale === "bn" ? "স্টাইল অনুযায়ী শপ করুন" : "Shop By Style"}
                 </h2>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-5 xl:grid-cols-6 gap-x-3 gap-y-4">
                   {activeCategory.shop_by_style.map((item, idx) => (
                     <motion.div
                       key={item.id}
@@ -156,15 +158,15 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                         onClick={onClose}
                         className="group flex flex-col items-center text-center gap-2"
                       >
-                        <span className="h-20 w-20 rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory)] flex items-center justify-center group-hover:border-[var(--color-accent)] transition-[border-color] duration-150 ease-out">
+                        <span className="h-16 w-16 rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory)] flex items-center justify-center group-hover:border-[var(--color-accent)] transition-[border-color] duration-150 ease-out">
                           {item.thumbnail_url ? (
                             <img
                               src={item.thumbnail_url}
                               alt={
                                 locale === "bn" ? item.label_bn : item.label_en
                               }
-                              width={80}
-                              height={80}
+                              width={64}
+                              height={64}
                               className="h-full w-full object-cover object-top"
                             />
                           ) : (
@@ -175,7 +177,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                             />
                           )}
                         </span>
-                        <span className="text-[12px] leading-snug font-medium text-[var(--color-text)] group-hover:underline">
+                        <span className="text-[11px] leading-tight font-medium text-[var(--color-text)] group-hover:underline">
                           {locale === "bn" ? item.label_bn : item.label_en}
                         </span>
                       </Link>
