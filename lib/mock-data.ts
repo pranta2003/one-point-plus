@@ -30,7 +30,7 @@ const PHOTO_POOL = {
   babyDetail: "https://images.unsplash.com/photo-1784628450590-2554566605b7?auto=format&fit=crop&w=800&q=80",
   crewTee: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=800&q=80",
   smartShirt: "https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=800&q=80",
-  babyOnesie: "https://images.unsplash.com/photo-1491013516836-7db643ee125a?auto=format&fit=crop&w=800&q=80",
+  babyOnesie: "https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=800&q=80",
   babyKnit: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80",
   foldedTees: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80",
   poloAlt: "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=800&q=80",
@@ -543,6 +543,32 @@ export const SEED_PRODUCTS: Product[] = [
     variants: [
       { id: "v-bk-1", product_id: "prod-baby-knit-set", colour: "Cream", colour_hex: "#FEF3C7", size: "6-12M", stock: null },
       { id: "v-bk-2", product_id: "prod-baby-knit-set", colour: "Sand", colour_hex: "#C2B280", size: "1-2Y", stock: null },
+    ],
+  },
+  {
+    id: "prod-baby-gift-set",
+    slug: "baby-gift-basket-set",
+    name_bn: "বেবি গিফট বাস্কেট সেট",
+    name_en: "Baby's Gift Basket Set",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Cotton",
+    price_tk: 850,
+    description_bn:
+      "নবজাতকের জন্য মসৃণ কটন পোশাকের উপহার সেট — ওয়ানসি, লেগিংস ও ক্যাপ একসাথে গিফট বাস্কেটে। উপহার দেওয়ার জন্যও দারুণ পছন্দ।",
+    is_featured: true,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T16:40:00Z",
+    images: buildSameGarmentAngles(
+      "prod-baby-gift-set",
+      "Baby's Gift Basket Set",
+      PHOTO_POOL.babyBasket
+    ),
+    variants: [
+      { id: "v-bg-1", product_id: "prod-baby-gift-set", colour: "Cream", colour_hex: "#FEF3C7", size: "0-6M", stock: null },
+      { id: "v-bg-2", product_id: "prod-baby-gift-set", colour: "Sky", colour_hex: "#BAE6FD", size: "6-12M", stock: null },
+      { id: "v-bg-3", product_id: "prod-baby-gift-set", colour: "Mint", colour_hex: "#A7F3D0", size: "0-6M", stock: null },
     ],
   },
 ];

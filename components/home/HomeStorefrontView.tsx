@@ -13,14 +13,14 @@ import { LookbookHero } from "./LookbookHero";
 import { FabricGuideTeaser } from "./FabricGuideTeaser";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 
-type HomeQuickFilter = "all" | "winter" | "priced" | "inbox";
+type MensHomeFilter = "all-men" | "polo" | "tshirt" | "formal" | "winter" | "discount";
 
 export function HomeStorefrontView() {
   const { locale, settings } = useStore();
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
-  const [quickFilter, setQuickFilter] = useState<HomeQuickFilter>("all");
+  const [mensFilter, setMensFilter] = useState<MensHomeFilter>("all-men");
 
   useEffect(() => {
     setMounted(true);
@@ -78,26 +78,32 @@ export function HomeStorefrontView() {
     [products]
   );
 
-  const orderedProducts = useMemo(() => {
-    // Seasonal rule (December): Winter items lead, then remaining active catalog
-    const sorted = [...products].sort((a, b) => {
-      if (a.is_winter_focus !== b.is_winter_focus) {
-        return a.is_winter_focus ? -1 : 1;
-      }
-      return 0;
-    });
+  const catSlugOf = (p: Product) =>
+    p.category?.slug ??
+    SEED_CATEGORIES.find((c) => c.id === p.category_id)?.slug ??
+    p.category_id;
+  const isBabyProduct = (p: Product) => catSlugOf(p) === "babys-clothing";
 
-    if (quickFilter === "winter") {
-      return sorted.filter((p) => p.is_winter_focus);
+  const mensProducts = useMemo(() => {
+    const mens = products.filter((p) => !isBabyProduct(p));
+    switch (mensFilter) {
+      case "polo":
+        return mens.filter((p) => catSlugOf(p) === "polo-t-shirts");
+      case "tshirt":
+        return mens.filter((p) => catSlugOf(p) === "t-shirts");
+      case "formal":
+        return mens.filter((p) => catSlugOf(p) === "formal-shirts");
+      case "winter":
+        return mens.filter((p) => catSlugOf(p) === "winter-collection");
+      case "discount":
+        return mens.filter(
+          (p) =>
+            typeof p.discount_percent === "number" && p.discount_percent > 0
+        );
+      default:
+        return mens;
     }
-    if (quickFilter === "priced") {
-      return sorted.filter((p) => p.price_tk !== null);
-    }
-    if (quickFilter === "inbox") {
-      return sorted.filter((p) => p.price_tk === null);
-    }
-    return sorted;
-  }, [products, quickFilter]);
+  }, [products, mensFilter]);
 
   const offeredProducts = useMemo(
     () =>
@@ -108,26 +114,10 @@ export function HomeStorefrontView() {
     [products]
   );
 
-  const forYouProducts = useMemo(() => {
-    const slugs = [
-      "baby-soft-cotton-everyday-set",
-      "mens-linen-polo-t-shirt",
-      "mens-wool-sweater",
-      "baby-winter-fleece-set",
-      "mens-silk-party-shirt",
-      "mens-winter-sweatshirt",
-      "baby-everyday-onesie-set",
-      "mens-premium-formal-shirt",
-      "mens-pique-polo-t-shirt",
-      "baby-soft-knit-set",
-    ];
-    const picked = slugs
-      .map((s) => products.find((p) => p.slug === s))
-      .filter((p): p is Product => Boolean(p));
-    if (picked.length >= 10) return picked.slice(0, 10);
-    const rest = products.filter((p) => !picked.includes(p));
-    return [...picked, ...rest].slice(0, 10);
-  }, [products]);
+  const babyProducts = useMemo(
+    () => products.filter((p) => isBabyProduct(p)),
+    [products]
+  );
 
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
   const canAnimate = mounted && !prefersReducedMotion;
@@ -211,104 +201,28 @@ export function HomeStorefrontView() {
         </section>
       )}
 
-      {/* 4. Dense 5-Column Winter & Launch Product Grid */}
+      {/* 4. Men's Collection — dedicated Men's-only section with filter pills */}
       <section
-        aria-label={
-          locale === "bn" ? "সব কালেকশন গ্রিড" : "Winter & Launch Products"
-        }
+        aria-label={locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
         className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
-              {locale === "bn"
-                ? "উইন্টার ও লঞ্চ কালেকশন"
-                : "Winter & Launch Collection"}
+              {locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
             </h2>
             <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
               {locale === "bn"
-                ? "পছন্দের রঙ বেছে নিন এবং সরাসরি ব্যাগে যোগ করুন অথবা বিস্তারিত দেখুন।"
-                : "Select a colour swatch to preview variants or quick-add directly to your COD bag."}
+                ? "ছেলেদের সব পোশাক এক জায়গায় — পোলো, টি-শার্ট, ফর্মাল ও উইন্টার কালেকশন।"
+                : "All men's clothing in one place — polos, tees, formal shirts and winter layers."}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={locale === "bn" ? "দ্রুত ফিল্টার" : "Quick Filter"}
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {(
-                [
-                  { id: "all", bn: "সব পণ্য", en: "All" },
-                  { id: "winter", bn: "উইন্টার", en: "Winter" },
-                  { id: "priced", bn: "নির্ধারিত দাম", en: "Fixed Price" },
-                  { id: "inbox", bn: "ইনবক্স দাম", en: "Inbox Price" },
-                ] as const
-              ).map((tab) => {
-                const active = quickFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setQuickFilter(tab.id)}
-                    aria-pressed={active}
-                    className={`h-9 px-3 text-[12px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
-                      active
-                        ? "bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]"
-                        : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
-                    }`}
-                  >
-                    {locale === "bn" ? tab.bn : tab.en}
-                  </button>
-                );
-              })}
-            </div>
-
-            <Link
-              href="/shop"
-              className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)]"
-            >
-              <span>{locale === "bn" ? "সব ফিল্টার সহ শপ" : "Full Shop"}</span>
-              <ArrowRight
-                className="h-4 w-4"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        </div>
-
-        <ProductGrid
-          products={orderedProducts}
-          onResetFilters={() => setQuickFilter("all")}
-          priorityCount={5}
-        />
-      </section>
-
-      {/* 5. Just For You — mixed Men's & Baby's discovery grid */}
-      <section
-        aria-label={
-          locale === "bn" ? "আপনার জন্য বাছাই" : "Just For You"
-        }
-        className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
-      >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
-              {locale === "bn" ? "আপনার জন্য বাছাই" : "Just For You"}
-            </h2>
-            <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
-              {locale === "bn"
-                ? "ছেলেদের ও বেবি পোশাকের মিশ্র হাইলাইট — নতুন কিছু আবিষ্কার করুন।"
-                : "A mixed Menswear & Baby's highlights edit — discover something new."}
-            </p>
-          </div>
           <Link
             href="/shop"
             className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
           >
-            <span>{locale === "bn" ? "সব পণ্য দেখুন" : "View All Products"}</span>
+            <span>{locale === "bn" ? "সব ছেলেদের পোশাক দেখুন" : "View All Men's Clothing"}</span>
             <ArrowRight
               className="h-4 w-4"
               strokeWidth={1.5}
@@ -317,7 +231,78 @@ export function HomeStorefrontView() {
           </Link>
         </div>
 
-        <ProductGrid products={forYouProducts} priorityCount={0} />
+        <div
+          role="group"
+          aria-label={locale === "bn" ? "ছেলেদের ফিল্টার" : "Men's Filters"}
+          className="flex flex-wrap items-center gap-1.5 mb-6"
+        >
+          {(
+            [
+              { id: "all-men", bn: "সব ছেলেদের পোশাক", en: "All Men's Clothing" },
+              { id: "polo", bn: "পোলো টি-শার্ট", en: "Polo T-Shirts" },
+              { id: "tshirt", bn: "টি-শার্ট", en: "T-Shirts" },
+              { id: "formal", bn: "ফর্মাল শার্ট", en: "Formal Shirts" },
+              { id: "winter", bn: "উইন্টার কালেকশন", en: "Winter Collection" },
+              { id: "discount", bn: "ডিসকাউন্ট অফার", en: "Discount Offers" },
+            ] as const
+          ).map((tab) => {
+            const active = mensFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setMensFilter(tab.id)}
+                aria-pressed={active}
+                className={`h-9 px-3 text-[12px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
+                  active
+                    ? "bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]"
+                    : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
+                }`}
+              >
+                {locale === "bn" ? tab.bn : tab.en}
+              </button>
+            );
+          })}
+        </div>
+
+        <ProductGrid
+          products={mensProducts}
+          onResetFilters={() => setMensFilter("all-men")}
+          priorityCount={5}
+        />
+      </section>
+
+      {/* 5. Baby's Collection — dedicated Baby's-only 5-column section */}
+      <section
+        aria-label={locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
+        className="border-t border-[var(--color-border)] bg-[var(--color-ivory)]"
+      >
+        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
+                {locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
+              </h2>
+              <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
+                {locale === "bn"
+                  ? "শিশুদের নরম ও আরামদায়ক কটন পোশাক — প্রতিদিনের সেট থেকে উইন্টার সেট পর্যন্ত।"
+                  : "Soft, gentle clothing for little ones — from everyday cotton sets to winter warmth."}
+              </p>
+            </div>
+            <Link
+              href="/shop/babys-clothing"
+              className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
+            >
+              <span>
+                {locale === "bn"
+                  ? "সব বেবি পোশাক দেখুন →"
+                  : "View All Baby's Clothing →"}
+              </span>
+            </Link>
+          </div>
+
+          <ProductGrid products={babyProducts} priorityCount={5} />
+        </div>
       </section>
 
       {/* 6. Interactive Fabric Guide Teaser */}
