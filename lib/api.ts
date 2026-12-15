@@ -397,6 +397,44 @@ export const api = {
     }
   },
 
+  async updatePost(
+    id: string,
+    patch: Partial<CreatePostPayload>,
+    adminKey?: string
+  ): Promise<Post> {
+    try {
+      return await requestJson<Post>(`/admin/posts/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+        adminKey,
+      });
+    } catch {
+      const list = getLocalPosts();
+      const idx = list.findIndex((p) => p.id === id);
+      if (idx === -1) throw new Error("Post not found");
+      const next: Post = {
+        ...list[idx],
+        ...patch,
+      };
+      const updated = [...list];
+      updated[idx] = next;
+      writeLocalStore(STORAGE_KEYS.posts, updated);
+      return next;
+    }
+  },
+
+  async deletePost(id: string, adminKey?: string): Promise<void> {
+    try {
+      await requestJson<{ deleted: boolean }>(
+        `/admin/posts/${encodeURIComponent(id)}`,
+        { method: "DELETE", adminKey }
+      );
+    } catch {
+      const updated = getLocalPosts().filter((p) => p.id !== id);
+      writeLocalStore(STORAGE_KEYS.posts, updated);
+    }
+  },
+
   async initSslcommerzPayment(
     payload: SslcommerzInitPayload
   ): Promise<SslcommerzInitResponse> {
