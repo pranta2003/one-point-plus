@@ -31,7 +31,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -88,7 +88,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   });
 
   useEffect(() => {
-    if (campaigns.length <= 1 || isPaused || !canAnimate) {
+    if (campaigns.length <= 1 || isHovered) {
       return;
     }
     const timer = window.setInterval(() => {
@@ -96,7 +96,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
       setActiveIndex((prev) => (prev + 1) % campaigns.length);
     }, 3500);
     return () => window.clearInterval(timer);
-  }, [campaigns.length, isPaused, canAnimate]);
+  }, [campaigns.length, isHovered, activeIndex]);
 
   const currentSlide = campaigns[activeIndex] ?? campaigns[0];
   if (!currentSlide) return null;
@@ -117,8 +117,8 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
     <section
       aria-label={locale === "bn" ? "মৌসুমি ক্যাম্পেইন ব্যানার" : "Seasonal Campaign Banner"}
       className="relative w-full min-h-[460px] lg:min-h-[540px] bg-[var(--color-pine)] overflow-hidden"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -139,7 +139,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
         >
           {/* Full-bleed background editorial photography */}
           {imageUrl && (
-            <img
+            <motion.img
               src={imageUrl}
               alt={
                 locale === "bn"
@@ -149,6 +149,13 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
               width={1600}
               height={900}
               loading="eager"
+              initial={canAnimate ? { scale: 1.08, opacity: 0 } : false}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={
+                canAnimate
+                  ? { duration: 3.5, ease: "easeOut" }
+                  : { duration: 0 }
+              }
               className="absolute inset-0 h-full w-full object-cover object-top"
             />
           )}
@@ -156,29 +163,49 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
           {/* Left dark scrim band for guaranteed WCAG contrast on white editorial type */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[var(--color-hero-scrim)] md:w-[62%] md:bg-[var(--color-hero-scrim)]"
+            className="absolute inset-0 bg-gradient-to-r from-[#16221F]/90 via-[#16221F]/45 to-transparent"
           />
 
           {/* Editorial Overlay Content */}
-          <div className="relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 py-14 lg:py-20">
+          <div className="relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 pt-14 pb-24 lg:pt-20 lg:pb-24">
             <div className="max-w-[540px] space-y-4 text-[var(--color-primary-contrast)]">
-              <p className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums">
+              <motion.p
+                initial={canAnimate ? { y: 18, opacity: 0 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.45, delay: 0, ease: [0.22, 1, 0.36, 1] }}
+                className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums"
+              >
                 {locale === "bn" ? currentSlide.product.name_bn : currentSlide.product.name_en}
                 {" · "}
                 {formatPriceTk(currentSlide.product.price_tk, locale)}
-              </p>
+              </motion.p>
 
-              <h1 className="text-[32px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.12] tracking-[-0.02em] text-balance">
+              <motion.h1
+                initial={canAnimate ? { y: 18, opacity: 0 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="text-[32px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.12] tracking-[-0.02em] text-balance"
+              >
                 {locale === "bn"
                   ? currentSlide.headline_bn
                   : currentSlide.headline_en}
-              </h1>
+              </motion.h1>
 
-              <p className="text-[16px] leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[46ch]">
+              <motion.p
+                initial={canAnimate ? { y: 18, opacity: 0 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="text-[16px] leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[46ch]"
+              >
                 {locale === "bn" ? currentSlide.sub_bn : currentSlide.sub_en}
-              </p>
+              </motion.p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <motion.div
+                initial={canAnimate ? { y: 18, opacity: 0 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.45, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-wrap items-center gap-3 pt-2"
+              >
                 <Link
                   href={currentSlide.href}
                   className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-bg)] text-[var(--color-pine)] text-[14px] font-bold rounded-[2px] hover:bg-[var(--color-ivory)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
@@ -212,82 +239,81 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                       : "Order via Facebook Inbox"}
                   </span>
                 </a>
-              </div>
+              </motion.div>
             </div>
           </div>
         </motion.div>
       </AnimatePresence>
 
-      {/* Left & Right Arrow Controls */}
+      {/* Bottom controls: progress indicators bottom-left, prev/next arrows bottom-right */}
       {campaigns.length > 1 && (
         <>
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label={locale === "bn" ? "আগের স্লাইড" : "Previous slide"}
-            className="hidden sm:inline-flex absolute left-3 lg:left-5 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-bg)] transition-[background-color] duration-150 ease-out"
+          <div
+            className="absolute bottom-4 left-5 sm:left-10 z-20 flex items-center gap-2"
+            role="tablist"
+            aria-label={locale === "bn" ? "লুকবুক স্লাইড" : "Lookbook slides"}
           >
-            <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label={locale === "bn" ? "পরের স্লাইড" : "Next slide"}
-            className="hidden sm:inline-flex absolute right-3 lg:right-5 top-1/2 -translate-y-1/2 z-20 h-11 w-11 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-bg)] transition-[background-color] duration-150 ease-out"
-          >
-            <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-          </button>
-        </>
-      )}
+            {campaigns.map((slide, idx) => {
+              const active = idx === activeIndex;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={
+                    locale === "bn"
+                      ? `স্লাইড ${idx + 1}: ${slide.headline_bn}`
+                      : `Slide ${idx + 1}: ${slide.headline_en}`
+                  }
+                  onClick={() => {
+                    setDirection(idx > activeIndex ? 1 : -1);
+                    setActiveIndex(idx);
+                  }}
+                  className={`relative h-1.5 rounded-full overflow-hidden transition-[width] duration-200 ease-out ${
+                    active
+                      ? "w-12 bg-[var(--color-primary-contrast)]/35"
+                      : "w-3 bg-[var(--color-primary-contrast)]/45 hover:bg-[var(--color-primary-contrast)]/75"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      key={`hero-bar-${activeIndex}-${isHovered ? "paused" : "run"}`}
+                      initial={canAnimate ? { scaleX: 0 } : false}
+                      animate={{ scaleX: 1 }}
+                      transition={
+                        !canAnimate || isHovered
+                          ? { duration: 0 }
+                          : { duration: 3.5, ease: "linear" }
+                      }
+                      style={{ transformOrigin: "left" }}
+                      className="block h-full w-full bg-[var(--color-primary-contrast)]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Animated Progress Dots at Bottom */}
-      {campaigns.length > 1 && (
-        <div
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"
-          role="tablist"
-          aria-label={locale === "bn" ? "লুকবুক স্লাইড" : "Lookbook slides"}
-        >
-          {campaigns.map((slide, idx) => {
-            const active = idx === activeIndex;
-            return (
-              <button
-                key={slide.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={
-                  locale === "bn"
-                    ? `স্লাইড ${idx + 1}: ${slide.headline_bn}`
-                    : `Slide ${idx + 1}: ${slide.headline_en}`
-                }
-                onClick={() => {
-                  setDirection(idx > activeIndex ? 1 : -1);
-                  setActiveIndex(idx);
-                }}
-                className={`relative h-1.5 rounded-full overflow-hidden transition-[width] duration-200 ease-out ${
-                  active
-                    ? "w-12 bg-[var(--color-primary-contrast)]/35"
-                    : "w-3 bg-[var(--color-primary-contrast)]/45 hover:bg-[var(--color-primary-contrast)]/75"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    key={`hero-bar-${activeIndex}-${isPaused ? "paused" : "run"}`}
-                    initial={false}
-                    animate={{ scaleX: 1 }}
-                    transition={
-                      !canAnimate || isPaused
-                        ? { duration: 0 }
-                        : { duration: 3.5, ease: "linear" }
-                    }
-                    style={{ transformOrigin: "left" }}
-                    className="block h-full w-full bg-[var(--color-primary-contrast)]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
+          <div className="absolute bottom-4 right-5 sm:right-10 z-20 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label={locale === "bn" ? "আগের স্লাইড" : "Previous slide"}
+              className="inline-flex h-11 w-11 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-bg)] active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out"
+            >
+              <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label={locale === "bn" ? "পরের স্লাইড" : "Next slide"}
+              className="inline-flex h-11 w-11 rounded-full bg-[var(--color-bg)]/90 border border-[var(--color-border)] items-center justify-center text-[var(--color-text)] hover:bg-[var(--color-bg)] active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out"
+            >
+              <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          </div>
+        </>
       )}
     </section>
   );
