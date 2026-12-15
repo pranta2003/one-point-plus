@@ -153,7 +153,11 @@ export function StoreFooter() {
           </p>
           <form onSubmit={handleSubscribe} className="space-y-2">
             <div className="flex items-stretch border border-[#3a4f48] rounded-[var(--radius-sm)] overflow-hidden bg-[#2a3a35]">
+              <label htmlFor="newsletter-input" className="sr-only">
+                {locale === "bn" ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার" : "Email or WhatsApp number"}
+              </label>
               <input
+                id="newsletter-input"
                 type="text"
                 required
                 value={emailInput}

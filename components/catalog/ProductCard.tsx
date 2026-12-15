@@ -66,7 +66,7 @@ export function ProductCard({
         delay: canAnimate ? Math.min(index, 9) * 0.025 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group flex flex-col min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] p-2.5 rounded-[var(--radius-sm)] hover:-translate-y-1 hover:border-[var(--color-pine)]/40 transition-all duration-200"
+      className="group flex flex-col min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] p-2.5 rounded-[var(--radius-sm)] hover:-translate-y-1 hover:border-[var(--color-pine)]/40 transition-[transform,border-color] duration-200"
     >
       {/* Strict 3:4 Portrait Container: Same-garment detail crossfade + slide-up Quick View + top-right Wishlist */}
       <div
