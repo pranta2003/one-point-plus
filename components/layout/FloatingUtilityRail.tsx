@@ -37,7 +37,7 @@ export function FloatingUtilityRail() {
   return (
     <aside
       aria-label={locale === "bn" ? "সহায়ক শর্টকাট" : "Floating Utilities"}
-      className="fixed bottom-6 right-5 z-40 flex flex-col items-end gap-2.5"
+      className="fixed bottom-16 right-5 z-40 flex flex-col items-end gap-2.5"
     >
       {/* Quick Cart Button */}
       <motion.button
