@@ -99,6 +99,36 @@ export function HomeStorefrontView() {
     return sorted;
   }, [products, quickFilter]);
 
+  const offeredProducts = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          typeof p.discount_percent === "number" && p.discount_percent > 0
+      ),
+    [products]
+  );
+
+  const forYouProducts = useMemo(() => {
+    const slugs = [
+      "baby-soft-cotton-everyday-set",
+      "mens-linen-polo-t-shirt",
+      "mens-wool-sweater",
+      "baby-winter-fleece-set",
+      "mens-silk-party-shirt",
+      "mens-winter-sweatshirt",
+      "baby-everyday-onesie-set",
+      "mens-premium-formal-shirt",
+      "mens-pique-polo-t-shirt",
+      "baby-soft-knit-set",
+    ];
+    const picked = slugs
+      .map((s) => products.find((p) => p.slug === s))
+      .filter((p): p is Product => Boolean(p));
+    if (picked.length >= 10) return picked.slice(0, 10);
+    const rest = products.filter((p) => !picked.includes(p));
+    return [...picked, ...rest].slice(0, 10);
+  }, [products]);
+
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
   const canAnimate = mounted && !prefersReducedMotion;
 
@@ -141,7 +171,47 @@ export function HomeStorefrontView() {
         </div>
       </section>
 
-      {/* 3. Dense 5-Column Winter & Launch Product Grid */}
+      {/* 3. Special Offers — discounted garments with top-left % offer badges */}
+      {offeredProducts.length > 0 && (
+        <section
+          aria-label={
+            locale === "bn" ? "বিশেষ অফার কালেকশন" : "Special Offers"
+          }
+          className="border-b border-[var(--color-border)] bg-[var(--color-ivory)]"
+        >
+          <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
+                  {locale === "bn"
+                    ? "বিশেষ অফার কালেকশন"
+                    : "Special Offers"}
+                </h2>
+                <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
+                  {locale === "bn"
+                    ? "সীমিত সময়ের ছাড় — আগের দামের পাশে এখনকার অফার দাম দেখুন।"
+                    : "Limited-time reductions — compare the strikethrough was-price with today's offer price."}
+                </p>
+              </div>
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
+              >
+                <span>{locale === "bn" ? "সব অফার দেখুন" : "View All Offers"}</span>
+                <ArrowRight
+                  className="h-4 w-4"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+
+            <ProductGrid products={offeredProducts} priorityCount={5} />
+          </div>
+        </section>
+      )}
+
+      {/* 4. Dense 5-Column Winter & Launch Product Grid */}
       <section
         aria-label={
           locale === "bn" ? "সব কালেকশন গ্রিড" : "Winter & Launch Products"
@@ -216,7 +286,41 @@ export function HomeStorefrontView() {
         />
       </section>
 
-      {/* 4. Interactive Fabric Guide Teaser */}
+      {/* 5. Just For You — mixed Men's & Baby's discovery grid */}
+      <section
+        aria-label={
+          locale === "bn" ? "আপনার জন্য বাছাই" : "Just For You"
+        }
+        className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
+              {locale === "bn" ? "আপনার জন্য বাছাই" : "Just For You"}
+            </h2>
+            <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
+              {locale === "bn"
+                ? "ছেলেদের ও বেবি পোশাকের মিশ্র হাইলাইট — নতুন কিছু আবিষ্কার করুন।"
+                : "A mixed Menswear & Baby's highlights edit — discover something new."}
+            </p>
+          </div>
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
+          >
+            <span>{locale === "bn" ? "সব পণ্য দেখুন" : "View All Products"}</span>
+            <ArrowRight
+              className="h-4 w-4"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
+
+        <ProductGrid products={forYouProducts} priorityCount={0} />
+      </section>
+
+      {/* 6. Interactive Fabric Guide Teaser */}
       <motion.div
         initial={canAnimate ? { opacity: 0, y: 16 } : false}
         whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
@@ -226,7 +330,7 @@ export function HomeStorefrontView() {
         <FabricGuideTeaser />
       </motion.div>
 
-      {/* 5. COD & Quality Check Summary Bar */}
+      {/* 7. COD & Quality Check Summary Bar */}
       <motion.section
         initial={canAnimate ? { opacity: 0, y: 16 } : false}
         whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
