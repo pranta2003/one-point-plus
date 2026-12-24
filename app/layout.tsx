@@ -9,6 +9,7 @@ import { CartModal } from "@/components/layout/CartModal";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { QuickViewModal } from "@/components/catalog/QuickViewModal";
 import { FloatingUtilityRail } from "@/components/layout/FloatingUtilityRail";
+import { CookieConsent } from "@/components/layout/CookieConsent";
 
 const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind",
@@ -89,6 +90,7 @@ export default function RootLayout({
           <CartModal />
           <MobileNavDrawer />
           <QuickViewModal />
+          <CookieConsent />
         </StoreProvider>
       </body>
     </html>
