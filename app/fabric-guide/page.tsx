@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { api } from "@/lib/api";
 import { FabricGuideView } from "@/components/content/FabricGuideView";
@@ -14,8 +14,21 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function FabricGuidePage() {
+async function FabricGuideContent() {
   const posts = await api.getPosts();
-
   return <FabricGuideView posts={posts} />;
+}
+
+export default function FabricGuidePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1200px] px-4 py-12 text-[14px] text-[var(--color-text-muted)]">
+          ফ্যাব্রিক গাইড লোড হচ্ছে...
+        </div>
+      }
+    >
+      <FabricGuideContent />
+    </Suspense>
+  );
 }

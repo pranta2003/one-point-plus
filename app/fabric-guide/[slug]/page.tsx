@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
@@ -36,9 +36,11 @@ export async function generateMetadata({
   };
 }
 
-export default async function FabricGuideArticlePage({
+async function FabricGuideArticleContent({
   params,
-}: FabricGuideArticlePageProps) {
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const post = await api.getPostBySlug(slug);
 
@@ -83,5 +85,21 @@ export default async function FabricGuideArticlePage({
         otherPosts={otherPosts}
       />
     </>
+  );
+}
+
+export default function FabricGuideArticlePage({
+  params,
+}: FabricGuideArticlePageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1000px] px-4 py-12 text-[14px] text-[var(--color-text-muted)]">
+          আর্টিকেল লোড হচ্ছে...
+        </div>
+      }
+    >
+      <FabricGuideArticleContent params={params} />
+    </Suspense>
   );
 }

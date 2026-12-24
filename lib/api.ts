@@ -82,11 +82,22 @@ async function requestJson<T>(
     headers.set("x-admin-key", init.adminKey);
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers,
-    cache: "no-store",
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3500);
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+  } catch (err: any) {
+    clearTimeout(timeoutId);
+    throw new Error(err?.name === "AbortError" ? "Request timeout" : (err?.message || "Network request failed"));
+  }
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
