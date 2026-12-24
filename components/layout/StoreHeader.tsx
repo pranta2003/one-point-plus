@@ -6,9 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ChevronDown,
+  Headphones,
   Heart,
   Menu,
-  MessageCircle,
+  MessageSquare,
   Search,
   ShoppingCart,
   User,
@@ -161,14 +162,36 @@ export function StoreHeader() {
             </div>
 
             <Link
-              href="/contact"
+              href="/profile"
               aria-label={
-                locale === "bn" ? "অর্ডার হেল্প" : "Account & Order Help"
+                locale === "bn" ? "প্রোফাইল ও অ্যাকাউন্ট" : "User Profile & Account"
               }
-              title={locale === "bn" ? "অর্ডার হেল্প" : "Order Help"}
+              title={locale === "bn" ? "প্রোফাইল" : "Profile"}
               className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
             >
               <User className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/contact"
+              aria-label={
+                locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Communication & Order Help"
+              }
+              title={locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Order Help"}
+              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+            >
+              <Headphones className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+
+            <Link
+              href="/messages"
+              aria-label={
+                locale === "bn" ? "ইন-অ্যাপ মেসেজিং সাপোর্ট" : "In-App Messaging Support"
+              }
+              title={locale === "bn" ? "ইন-অ্যাপ মেসেজিং" : "In-App Messaging"}
+              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-accent)] hover:opacity-80 transition-[opacity] duration-150 ease-out"
+            >
+              <MessageSquare className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
 
             <button
@@ -205,21 +228,6 @@ export function StoreHeader() {
                 {displayWishlistCount}
               </span>
             </Link>
-
-            <a
-              href={fbUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="One Point Plus ফেসবুক ইনবক্সে অর্ডার করুন"
-              title="Facebook Inbox"
-              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-fb)] hover:opacity-80 transition-[opacity] duration-150 ease-out"
-            >
-              <MessageCircle
-                className="h-5 w-5"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-            </a>
           </div>
         </div>
       </div>

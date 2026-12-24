@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import type { CartItem, Product, SiteSettings } from "@/types";
 import { SEED_SETTINGS } from "@/lib/mock-data";
-import { api } from "@/lib/api";
+import { api, type UserProfile } from "@/lib/api";
 
 export type StoreLocale = "bn" | "en";
 
@@ -29,6 +29,19 @@ interface StoreContextValue {
   cart: CartItem[];
   wishlist: string[];
   mounted: boolean;
+  user: UserProfile | null;
+  authToken: string | null;
+  login: (identifier: string, password?: string) => Promise<void>;
+  register: (payload: {
+    full_name: string;
+    mobile: string;
+    email?: string;
+    password?: string;
+    address?: string;
+    district?: string;
+  }) => Promise<void>;
+  updateProfile: (patch: Partial<UserProfile>) => Promise<void>;
+  logout: () => void;
   cartCount: number;
   wishlistCount: number;
   cartSubtotalTk: number;
@@ -53,12 +66,16 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 const LOCALE_STORAGE_KEY = "opp_locale_v1";
 const CART_STORAGE_KEY = "opp_cart_v1";
 const WISHLIST_STORAGE_KEY = "opp_wishlist_v1";
+const USER_STORAGE_KEY = "opp_user_v1";
+const TOKEN_STORAGE_KEY = "opp_token_v1";
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<StoreLocale>("bn");
   const [settings, setSettings] = useState<SiteSettings>(SEED_SETTINGS);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [authToken, setAuthToken] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [isCartOpen, setCartOpen] = useState(false);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -78,6 +95,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (savedWishlist) {
         setWishlist(JSON.parse(savedWishlist) as string[]);
       }
+      const savedUser = window.localStorage.getItem(USER_STORAGE_KEY);
+      if (savedUser) {
+        setUser(JSON.parse(savedUser) as UserProfile);
+      }
+      const savedToken = window.localStorage.getItem(TOKEN_STORAGE_KEY);
+      if (savedToken) {
+        setAuthToken(savedToken);
+      }
     } catch {
       // Ignore storage read errors
     }
@@ -87,6 +112,73 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .getSettings()
       .then((loaded) => setSettings(loaded))
       .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (user) {
+        window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+      } else {
+        window.localStorage.removeItem(USER_STORAGE_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, [user, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (authToken) {
+        window.localStorage.setItem(TOKEN_STORAGE_KEY, authToken);
+      } else {
+        window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, [authToken, hydrated]);
+
+  const login = useCallback(async (identifier: string, password?: string) => {
+    const res = await api.login({ identifier, password });
+    setUser(res.user);
+    setAuthToken(res.token);
+  }, []);
+
+  const register = useCallback(
+    async (payload: {
+      full_name: string;
+      mobile: string;
+      email?: string;
+      password?: string;
+      address?: string;
+      district?: string;
+    }) => {
+      const res = await api.register(payload);
+      setUser(res.user);
+      setAuthToken(res.token);
+    },
+    []
+  );
+
+  const updateProfile = useCallback(
+    async (patch: Partial<UserProfile>) => {
+      const updated = await api.updateMe(patch, authToken || undefined);
+      setUser(updated);
+    },
+    [authToken]
+  );
+
+  const logout = useCallback(() => {
+    setUser(null);
+    setAuthToken(null);
+    try {
+      window.localStorage.removeItem(USER_STORAGE_KEY);
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   }, []);
 
   useEffect(() => {
@@ -235,6 +327,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cart,
       wishlist,
       mounted: hydrated,
+      user,
+      authToken,
+      login,
+      register,
+      updateProfile,
+      logout,
       cartCount,
       wishlistCount,
       cartSubtotalTk,
@@ -261,6 +359,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       cart,
       wishlist,
       hydrated,
+      user,
+      authToken,
+      login,
+      register,
+      updateProfile,
+      logout,
       cartCount,
       wishlistCount,
       cartSubtotalTk,

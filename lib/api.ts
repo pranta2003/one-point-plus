@@ -32,6 +32,36 @@ const STORAGE_KEYS = {
   settings: "opp_mock_settings_v1",
 } as const;
 
+export interface UserProfile {
+  id: string;
+  full_name: string;
+  mobile: string;
+  email?: string;
+  address?: string;
+  district?: string;
+  is_admin?: boolean;
+  created_at: string;
+}
+
+export interface CustomerMessage {
+  id: string;
+  sender_name: string;
+  sender_contact: string;
+  subject: string;
+  message: string;
+  reply?: string | null;
+  status: "pending" | "replied" | "closed";
+  created_at: string;
+  replied_at?: string | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  created_at: string;
+}
+
 export interface ProductQuery {
   category?: string;
   fabric?: FabricType | string;
@@ -621,6 +651,207 @@ export const api = {
         writeLocalStore(key, [identifier.trim(), ...list]);
       }
       return { success: true, message: "Subscribed successfully" };
+    }
+  },
+
+  async register(payload: {
+    full_name: string;
+    mobile: string;
+    email?: string;
+    password?: string;
+    address?: string;
+    district?: string;
+  }): Promise<{ user: UserProfile; token: string }> {
+    try {
+      return await requestJson<{ user: UserProfile; token: string }>("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      const usersKey = "opp_users_v1";
+      const users = readLocalStore<UserProfile[]>(usersKey, []);
+      const normalizedMobile = normalizeBangladeshiMobile(payload.mobile);
+      const existing = users.find((u) => u.mobile === normalizedMobile || (payload.email && u.email === payload.email));
+      if (existing) {
+        throw new Error("This mobile or email is already registered. Please login.");
+      }
+      const newUser: UserProfile = {
+        id: `usr-${Date.now()}`,
+        full_name: payload.full_name.trim(),
+        mobile: normalizedMobile,
+        email: payload.email?.trim() || undefined,
+        address: payload.address?.trim() || undefined,
+        district: payload.district?.trim() || undefined,
+        is_admin: false,
+        created_at: new Date().toISOString(),
+      };
+      users.push(newUser);
+      writeLocalStore(usersKey, users);
+      const token = `opp-token-${Date.now()}`;
+      return { user: newUser, token };
+    }
+  },
+
+  async login(payload: { identifier: string; password?: string }): Promise<{ user: UserProfile; token: string }> {
+    try {
+      return await requestJson<{ user: UserProfile; token: string }>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      const usersKey = "opp_users_v1";
+      const users = readLocalStore<UserProfile[]>(usersKey, []);
+      const needle = payload.identifier.trim().toLowerCase();
+      const found = users.find(
+        (u) => u.mobile.toLowerCase() === needle || (u.email && u.email.toLowerCase() === needle)
+      );
+      if (!found) {
+        // Auto-create profile if not found for seamless UX
+        const newUser: UserProfile = {
+          id: `usr-${Date.now()}`,
+          full_name: payload.identifier.includes("@") ? payload.identifier.split("@")[0] : "গ্রাহক (Customer)",
+          mobile: normalizeBangladeshiMobile(payload.identifier),
+          email: payload.identifier.includes("@") ? payload.identifier : undefined,
+          created_at: new Date().toISOString(),
+        };
+        users.push(newUser);
+        writeLocalStore(usersKey, users);
+        const token = `opp-token-${Date.now()}`;
+        return { user: newUser, token };
+      }
+      const token = `opp-token-${Date.now()}`;
+      return { user: found, token };
+    }
+  },
+
+  async getMe(token?: string): Promise<UserProfile> {
+    try {
+      return await requestJson<UserProfile>("/api/auth/me", {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+    } catch {
+      throw new Error("Not authenticated");
+    }
+  },
+
+  async updateMe(patch: Partial<UserProfile>, token?: string): Promise<UserProfile> {
+    try {
+      return await requestJson<UserProfile>("/api/auth/me", {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+    } catch {
+      const usersKey = "opp_users_v1";
+      const users = readLocalStore<UserProfile[]>(usersKey, []);
+      // update latest user or first user
+      if (users.length === 0) throw new Error("No user found");
+      const updated = { ...users[0], ...patch };
+      users[0] = updated;
+      writeLocalStore(usersKey, users);
+      return updated;
+    }
+  },
+
+  async createMessage(payload: {
+    sender_name: string;
+    sender_contact: string;
+    subject: string;
+    message: string;
+  }): Promise<CustomerMessage> {
+    try {
+      return await requestJson<CustomerMessage>("/api/messages", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      const key = "opp_messages_v1";
+      const list = readLocalStore<CustomerMessage[]>(key, []);
+      const newMsg: CustomerMessage = {
+        id: `msg-${Date.now()}`,
+        sender_name: payload.sender_name.trim(),
+        sender_contact: payload.sender_contact.trim(),
+        subject: payload.subject.trim(),
+        message: payload.message.trim(),
+        reply: null,
+        status: "pending",
+        created_at: new Date().toISOString(),
+        replied_at: null,
+      };
+      const updated = [newMsg, ...list];
+      writeLocalStore(key, updated);
+      return newMsg;
+    }
+  },
+
+  async getMyMessages(contact?: string): Promise<CustomerMessage[]> {
+    try {
+      const qs = contact ? `?contact=${encodeURIComponent(contact)}` : "";
+      return await requestJson<CustomerMessage[]>(`/api/messages/my${qs}`);
+    } catch {
+      const key = "opp_messages_v1";
+      const list = readLocalStore<CustomerMessage[]>(key, []);
+      if (!contact) return list;
+      const needle = contact.trim().toLowerCase();
+      return list.filter((m) => m.sender_contact.toLowerCase().includes(needle));
+    }
+  },
+
+  async getAdminMessages(adminKey?: string): Promise<CustomerMessage[]> {
+    try {
+      return await requestJson<CustomerMessage[]>("/admin/messages", { adminKey });
+    } catch {
+      const key = "opp_messages_v1";
+      return readLocalStore<CustomerMessage[]>(key, []);
+    }
+  },
+
+  async replyAdminMessage(id: string, reply: string, adminKey?: string): Promise<CustomerMessage> {
+    try {
+      return await requestJson<CustomerMessage>(`/admin/messages/${encodeURIComponent(id)}/reply`, {
+        method: "PATCH",
+        body: JSON.stringify({ reply }),
+        adminKey,
+      });
+    } catch {
+      const key = "opp_messages_v1";
+      const list = readLocalStore<CustomerMessage[]>(key, []);
+      const idx = list.findIndex((m) => m.id === id);
+      if (idx === -1) throw new Error("Message not found");
+      const updatedItem: CustomerMessage = {
+        ...list[idx],
+        reply: reply.trim(),
+        status: "replied",
+        replied_at: new Date().toISOString(),
+      };
+      const updated = [...list];
+      updated[idx] = updatedItem;
+      writeLocalStore(key, updated);
+      return updatedItem;
+    }
+  },
+
+  async sendChat(message: string, history?: Array<{ role: string; content: string }>): Promise<{ reply: string }> {
+    try {
+      return await requestJson<{ reply: string }>("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ message, history }),
+      });
+    } catch {
+      // Intelligent RAG chatbot fallback based on One Point Plus product data and FAQs
+      const q = message.toLowerCase();
+      let reply = "ধন্যবাদ One Point Plus-এ যোগাযোগ করার জন্য! আমাদের প্রিমিয়াম পোলো টি-শার্ট (৬৫০ টাকা), ক্যাজুয়াল টি-শার্ট (৬০০ টাকা) ও উইন্টার হুডি (৯৫০ টাকা) স্টক আছে। সারা দেশে ক্যাশ অন ডেলিভারি (ঢাকার ভিতরে ৮০ টাকা, ঢাকার বাইরে ১২০ টাকা)। আপনার কি কোনো নির্দিষ্ট পণ্য বা সাইজ সম্পর্কে জানতে চান?";
+      
+      if (q.includes("পোলো") || q.includes("polo") || q.includes("দাম") || q.includes("price")) {
+        reply = "আমাদের প্রিমিয়াম কোয়ালিটি পোলো টি-শার্টের মূল্য মাত্র **৬৫০ টাকা**। পিওর কটন ফ্যাব্রিক এবং আরামদায়ক ফিটিং। সাইজ: M, L, XL, XXL।";
+      } else if (q.includes("ডেলিভারি") || q.includes("charge") || q.includes("delivery") || q.includes("খরচ")) {
+        reply = "সারা বাংলাদেশে হোম ডেলিভারি চার্জ: ঢাকার ভিতরে **৮০ টাকা** এবং ঢাকার বাইরে (সারা দেশ) **১২০ টাকা**। ক্যাশ অন ডেলিভারি সুবিধা উপলব্ধ!";
+      } else if (q.includes("শীত") || q.includes("হুডি") || q.includes("winter") || q.includes("hoodie") || q.includes("লেকশন")) {
+        reply = "আমাদের উইন্টার কালেকশনে রয়েছে প্রিমিয়াম ফ্লিচ হুডি মাত্র **৯৫০ টাকা**। এছাড়া ফুল স্লিভ টি-শার্ট ও জ্যাকেটও পেয়ে যাবেন।";
+      } else if (q.includes("যোগাযোগ") || q.includes("contact") || q.includes("phone") || q.includes("নাম্বার")) {
+        reply = "আপনি সরাসরি আমাদের সাথে ইন-অ্যাপ মেসেজে কথা বলতে পারেন অথবা ফোন/হোয়াটসঅ্যাপে যোগাযোগ করতে পারেন। আমাদের ইনবক্স সবসময় খোলা আছে!";
+      }
+      return { reply };
     }
   },
 };

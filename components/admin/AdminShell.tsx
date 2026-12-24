@@ -2,14 +2,15 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Package, ShoppingBag, BookOpen, Settings, Key, ArrowLeft, TrendingUp } from "lucide-react";
+import { Package, ShoppingBag, BookOpen, Settings, Key, ArrowLeft, TrendingUp, MessageSquare } from "lucide-react";
 import { api } from "@/lib/api";
 import { AdminProductsTab } from "./AdminProductsTab";
 import { AdminOrdersTab } from "./AdminOrdersTab";
 import { AdminPostsTab } from "./AdminPostsTab";
 import { AdminSettingsTab } from "./AdminSettingsTab";
+import { AdminMessagesTab } from "./AdminMessagesTab";
 
-type AdminTab = "products" | "orders" | "posts" | "settings";
+type AdminTab = "products" | "orders" | "posts" | "messages" | "settings";
 
 export function AdminShell() {
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
@@ -180,6 +181,19 @@ export function AdminShell() {
 
         <button
           type="button"
+          onClick={() => setActiveTab("messages")}
+          className={`flex items-center gap-2 px-6 py-3 text-[14px] font-semibold whitespace-nowrap border-b-2 transition-[border-color,color] ${
+            activeTab === "messages"
+              ? "border-[var(--color-pine)] text-[var(--color-pine)] bg-[var(--color-surface)]/40"
+              : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+          }`}
+        >
+          <MessageSquare className="h-4 w-4" />
+          <span>গ্রাহক বার্তা (Messages)</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab("settings")}
           className={`flex items-center gap-2 px-6 py-3 text-[14px] font-semibold whitespace-nowrap border-b-2 transition-[border-color,color] ${
             activeTab === "settings"
@@ -197,6 +211,7 @@ export function AdminShell() {
         {activeTab === "products" && <AdminProductsTab adminKey={adminKey} onRefreshStats={loadStats} />}
         {activeTab === "orders" && <AdminOrdersTab adminKey={adminKey} onRefreshStats={loadStats} />}
         {activeTab === "posts" && <AdminPostsTab adminKey={adminKey} onRefreshStats={loadStats} />}
+        {activeTab === "messages" && <AdminMessagesTab adminKey={adminKey} onRefreshStats={loadStats} />}
         {activeTab === "settings" && <AdminSettingsTab adminKey={adminKey} onSettingsUpdated={loadStats} />}
       </div>
     </div>
