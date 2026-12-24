@@ -6,6 +6,7 @@ import { Check, MessageCircle, Send, Truck } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
 import { getFacebookPageUrl } from "@/lib/facebook";
 import { BrandLogo } from "./BrandLogo";
+import { api } from "@/lib/api";
 
 const PAYMENT_BADGES: { key: string; label: string; content: React.ReactNode }[] = [
   {
@@ -107,14 +108,25 @@ export function StoreFooter() {
   const { locale, settings } = useStore();
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
   const [emailInput, setEmailInput] = useState("");
+  const [loading, setLoading] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (emailInput.trim()) {
+    const trimmed = emailInput.trim();
+    if (!trimmed) return;
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      await api.subscribe(trimmed);
       setSubscribed(true);
-      setTimeout(() => setSubscribed(false), 4000);
       setEmailInput("");
+      setTimeout(() => setSubscribed(false), 5000);
+    } catch (err: any) {
+      setErrorMsg(err?.message || (locale === "bn" ? "সাবস্ক্রাইব করতে সমস্যা হয়েছে।" : "Subscription failed."));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -248,7 +260,7 @@ export function StoreFooter() {
               : "Subscribe for new arrivals, seasonal drops & exclusive offers."}
           </p>
           <form onSubmit={handleSubscribe} className="space-y-2">
-            <div className="flex items-stretch border border-[#3a4f48] rounded-[var(--radius-sm)] overflow-hidden bg-[#2a3a35]">
+            <div className="relative flex items-stretch border border-[#3a4f48] rounded-[var(--radius-sm)] overflow-hidden bg-[#2a3a35]">
               <label htmlFor="newsletter-input" className="sr-only">
                 {locale === "bn" ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার" : "Email or WhatsApp number"}
               </label>
@@ -256,23 +268,36 @@ export function StoreFooter() {
                 id="newsletter-input"
                 type="text"
                 required
+                disabled={loading}
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 placeholder={locale === "bn" ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার..." : "Email or WhatsApp number..."}
-                className="h-10 w-full px-3 text-[13px] bg-transparent text-[#faf8f5] placeholder:text-[#8a9e95] focus:outline-none"
+                className="h-11 w-full pl-3 pr-16 text-[13px] bg-transparent text-white caret-[#D4AF37] placeholder:text-white/55 focus:outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/40 focus:bg-[#1E2E2A] transition-all"
               />
               <button
                 type="submit"
+                disabled={loading}
                 aria-label="Subscribe"
-                className="h-10 px-4 bg-[var(--color-accent)] text-[#faf8f5] font-semibold text-[13px] shrink-0 hover:opacity-90 transition-opacity"
+                className="absolute right-0 top-0 h-full px-4 bg-[var(--color-accent)] text-[#faf8f5] font-semibold text-[13px] flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                <Send className="h-4 w-4" strokeWidth={1.5} />
+                {loading ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  <Send className="h-4 w-4" strokeWidth={1.5} />
+                )}
               </button>
             </div>
             {subscribed && (
               <p className="text-[12px] text-[#4ade80] flex items-center gap-1.5 font-medium">
                 <Check className="h-3.5 w-3.5" />
-                {locale === "bn" ? "ধন্যবাদ! সফলভাবে সাবস্ক্রাইব করা হয়েছে।" : "Thank you! Successfully subscribed."}
+                {locale === "bn"
+                  ? "ধন্যবাদ! আপনার নাম্বার/ইমেল সংরক্ষিত হয়েছে।"
+                  : "Saved! You're on the drop list."}
+              </p>
+            )}
+            {errorMsg && (
+              <p className="text-[12px] text-red-400 font-medium">
+                {errorMsg}
               </p>
             )}
           </form>

@@ -607,4 +607,20 @@ export const api = {
       reader.readAsDataURL(file);
     });
   },
+
+  async subscribe(identifier: string): Promise<{ success: boolean; message: string }> {
+    try {
+      return await requestJson<{ success: boolean; message: string }>("/api/subscribers", {
+        method: "POST",
+        body: JSON.stringify({ identifier }),
+      });
+    } catch {
+      const key = "opp_subscribers_v1";
+      const list = readLocalStore<string[]>(key, []);
+      if (!list.includes(identifier.trim())) {
+        writeLocalStore(key, [identifier.trim(), ...list]);
+      }
+      return { success: true, message: "Subscribed successfully" };
+    }
+  },
 };
