@@ -34,6 +34,16 @@ const PHOTO_POOL = {
   babyKnit: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80",
   foldedTees: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80",
   poloAlt: "https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=800&q=80",
+  // 9 Additional Unique Photos for 25 Products
+  extra1: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80",
+  extra2: "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=800&q=80",
+  extra3: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
+  extra4: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80",
+  extra5: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80",
+  extra6: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80",
+  extra7: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
+  extra8: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=800&q=80",
+  extra9: "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=800&q=80",
 } as const;
 
 export const SEED_CATEGORIES: Category[] = [
@@ -84,11 +94,6 @@ export const SEED_CATEGORIES: Category[] = [
   },
 ];
 
-/**
- * Generates 5 same-garment angle/detail views from a single verified garment photo
- * (Front View, Fabric Texture Close-Up, Collar/Neckline Detail, Lower Fit & Hem, Studio Look)
- * so galleries never mix unrelated clothes.
- */
 function buildSameGarmentAngles(
   productId: string,
   label: string,
@@ -161,16 +166,10 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T14:00:00Z",
-    images: buildSameGarmentAngles(
-      "prod-winter-hoodie",
-      "Men's Winter Hoodie (Fleece)",
-      PHOTO_POOL.hoodie
-    ),
+    images: buildSameGarmentAngles("prod-winter-hoodie", "Men's Winter Hoodie", PHOTO_POOL.hoodie),
     variants: [
       { id: "v-wh-1", product_id: "prod-winter-hoodie", colour: "White", colour_hex: "#F8FAFC", size: "M", stock: null },
-      { id: "v-wh-2", product_id: "prod-winter-hoodie", colour: "White", colour_hex: "#F8FAFC", size: "L", stock: null },
-      { id: "v-wh-3", product_id: "prod-winter-hoodie", colour: "Black", colour_hex: "#141414", size: "XL", stock: null },
-      { id: "v-wh-4", product_id: "prod-winter-hoodie", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
+      { id: "v-wh-2", product_id: "prod-winter-hoodie", colour: "Black", colour_hex: "#141414", size: "L", stock: null },
     ],
   },
   {
@@ -190,16 +189,10 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T13:30:00Z",
-    images: buildSameGarmentAngles(
-      "prod-pique-polo",
-      "Men's Pique Polo T-Shirt",
-      PHOTO_POOL.poloWhite
-    ),
+    images: buildSameGarmentAngles("prod-pique-polo", "Men's Pique Polo", PHOTO_POOL.poloWhite),
     variants: [
       { id: "v-pp-1", product_id: "prod-pique-polo", colour: "White", colour_hex: "#F8FAFC", size: "M", stock: null },
-      { id: "v-pp-2", product_id: "prod-pique-polo", colour: "Maroon", colour_hex: "#7F1D1D", size: "L", stock: null },
-      { id: "v-pp-3", product_id: "prod-pique-polo", colour: "Royal Blue", colour_hex: "#1D4ED8", size: "L", stock: null },
-      { id: "v-pp-4", product_id: "prod-pique-polo", colour: "Black", colour_hex: "#141414", size: "XL", stock: null },
+      { id: "v-pp-2", product_id: "prod-pique-polo", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
     ],
   },
   {
@@ -217,15 +210,9 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T13:15:00Z",
-    images: buildSameGarmentAngles(
-      "prod-linen-polo",
-      "Men's Linen Polo T-Shirt",
-      PHOTO_POOL.poloGrey
-    ),
+    images: buildSameGarmentAngles("prod-linen-polo", "Men's Linen Polo", PHOTO_POOL.poloGrey),
     variants: [
       { id: "v-lp-1", product_id: "prod-linen-polo", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
-      { id: "v-lp-2", product_id: "prod-linen-polo", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
-      { id: "v-lp-3", product_id: "prod-linen-polo", colour: "Forest Pine", colour_hex: "#122B24", size: "XL", stock: null },
     ],
   },
   {
@@ -245,16 +232,9 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T15:00:00Z",
-    images: buildSameGarmentAngles(
-      "prod-casual-tshirt",
-      "Men's Casual / Premium T-Shirt",
-      PHOTO_POOL.tshirt
-    ),
+    images: buildSameGarmentAngles("prod-casual-tshirt", "Men's Casual T-Shirt", PHOTO_POOL.tshirt),
     variants: [
       { id: "v-ct-1", product_id: "prod-casual-tshirt", colour: "White", colour_hex: "#F8FAFC", size: "M", stock: null },
-      { id: "v-ct-2", product_id: "prod-casual-tshirt", colour: "Black", colour_hex: "#141414", size: "L", stock: null },
-      { id: "v-ct-3", product_id: "prod-casual-tshirt", colour: "Navy", colour_hex: "#1E293B", size: "XL", stock: null },
-      { id: "v-ct-4", product_id: "prod-casual-tshirt", colour: "Charcoal", colour_hex: "#4B5563", size: "XXL", stock: null },
     ],
   },
   {
@@ -274,15 +254,9 @@ export const SEED_PRODUCTS: Product[] = [
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T15:40:00Z",
-    images: buildSameGarmentAngles(
-      "prod-winter-jacket",
-      "Men's Winter Jacket",
-      PHOTO_POOL.jacket
-    ),
+    images: buildSameGarmentAngles("prod-winter-jacket", "Men's Winter Jacket", PHOTO_POOL.jacket),
     variants: [
-      { id: "v-wj-1", product_id: "prod-winter-jacket", colour: "Black", colour_hex: "#141414", size: "M", stock: null },
-      { id: "v-wj-2", product_id: "prod-winter-jacket", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
-      { id: "v-wj-3", product_id: "prod-winter-jacket", colour: "Forest", colour_hex: "#122B24", size: "XL", stock: null },
+      { id: "v-wj-1", product_id: "prod-winter-jacket", colour: "Black", colour_hex: "#141414", size: "L", stock: null },
     ],
   },
   {
@@ -293,22 +267,16 @@ export const SEED_PRODUCTS: Product[] = [
     category_id: "cat-winter",
     category: SEED_CATEGORIES[0],
     fabric: "Fleece",
-    price_tk: null,
+    price_tk: 900,
     description_bn:
-      "প্রতিদিনের শীতের পোশাকে সহজ ও পরিচ্ছন্ন লুকের জন্য ফ্লিস সোয়েটশার্ট। দাম জানতে ইনবক্স করুন।",
+      "প্রতিদিনের শীতের পোশাকে সহজ ও পরিচ্ছন্ন লুকের জন্য ফ্লিস সোয়েটশার্ট।",
     is_featured: true,
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T15:42:00Z",
-    images: buildSameGarmentAngles(
-      "prod-winter-sweatshirt",
-      "Men's Winter Sweatshirt",
-      PHOTO_POOL.sweatshirt
-    ),
+    images: buildSameGarmentAngles("prod-winter-sweatshirt", "Men's Winter Sweatshirt", PHOTO_POOL.sweatshirt),
     variants: [
       { id: "v-ws-1", product_id: "prod-winter-sweatshirt", colour: "Off White", colour_hex: "#F5F5F4", size: "M", stock: null },
-      { id: "v-ws-2", product_id: "prod-winter-sweatshirt", colour: "Black", colour_hex: "#141414", size: "L", stock: null },
-      { id: "v-ws-3", product_id: "prod-winter-sweatshirt", colour: "Navy", colour_hex: "#1E293B", size: "XL", stock: null },
     ],
   },
   {
@@ -319,22 +287,16 @@ export const SEED_PRODUCTS: Product[] = [
     category_id: "cat-winter",
     category: SEED_CATEGORIES[0],
     fabric: "Wool",
-    price_tk: null,
+    price_tk: 1100,
     description_bn:
-      "শরীরের উষ্ণতা ধরে রাখতে হালকা ও আরামদায়ক উলের সোয়েটার। হালকা কিংবা মাঝারি শীতে পরার উপযোগী।",
+      "শরীরের উষ্ণতা ধরে রাখতে হালকা ও আরামদায়ক উলের সোয়েটার।",
     is_featured: true,
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T15:10:00Z",
-    images: buildSameGarmentAngles(
-      "prod-wool-sweater",
-      "Men's Wool Sweater",
-      PHOTO_POOL.sweater
-    ),
+    images: buildSameGarmentAngles("prod-wool-sweater", "Men's Wool Sweater", PHOTO_POOL.sweater),
     variants: [
-      { id: "v-wl-1", product_id: "prod-wool-sweater", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
-      { id: "v-wl-2", product_id: "prod-wool-sweater", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
-      { id: "v-wl-3", product_id: "prod-wool-sweater", colour: "Sand", colour_hex: "#C2B280", size: "XL", stock: null },
+      { id: "v-wl-1", product_id: "prod-wool-sweater", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "L", stock: null },
     ],
   },
   {
@@ -345,22 +307,16 @@ export const SEED_PRODUCTS: Product[] = [
     category_id: "cat-formal",
     category: SEED_CATEGORIES[3],
     fabric: "Cotton",
-    price_tk: null,
+    price_tk: 850,
     description_bn:
-      "অফিস, মিটিং কিংবা বিশেষ দিনের জন্য নিখুঁত ফিট ও মসৃণ কাপড়ের প্রিমিয়াম ফর্মাল শার্ট। দাম জানতে ইনবক্স করুন।",
+      "অফিস, মিটিং কিংবা বিশেষ দিনের জন্য নিখুঁত ফিট ও মসৃণ কাপড়ের প্রিমিয়াম ফর্মাল শার্ট।",
     is_featured: true,
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T15:20:00Z",
-    images: buildSameGarmentAngles(
-      "prod-formal-shirt",
-      "Premium Formal Shirt",
-      PHOTO_POOL.formalShirt
-    ),
+    images: buildSameGarmentAngles("prod-formal-shirt", "Premium Formal Shirt", PHOTO_POOL.formalShirt),
     variants: [
       { id: "v-fs-1", product_id: "prod-formal-shirt", colour: "Crisp White", colour_hex: "#FFFFFF", size: "M", stock: null },
-      { id: "v-fs-2", product_id: "prod-formal-shirt", colour: "Slate Blue", colour_hex: "#64748B", size: "L", stock: null },
-      { id: "v-fs-3", product_id: "prod-formal-shirt", colour: "Maroon", colour_hex: "#7F1D1D", size: "XL", stock: null },
     ],
   },
   {
@@ -371,22 +327,16 @@ export const SEED_PRODUCTS: Product[] = [
     category_id: "cat-formal",
     category: SEED_CATEGORIES[3],
     fabric: "Silk",
-    price_tk: null,
+    price_tk: 950,
     description_bn:
       "নরম, মসৃণ এবং হালকা শাইনের প্রিমিয়াম সিল্ক শার্ট। পার্টি বা উৎসবের সাজের জন্য দারুণ মানানসই।",
     is_featured: false,
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T15:30:00Z",
-    images: buildSameGarmentAngles(
-      "prod-silk-shirt",
-      "Silk Shirt (Party Look)",
-      PHOTO_POOL.silkShirt
-    ),
+    images: buildSameGarmentAngles("prod-silk-shirt", "Silk Party Shirt", PHOTO_POOL.silkShirt),
     variants: [
-      { id: "v-ss-1", product_id: "prod-silk-shirt", colour: "Denim Blue", colour_hex: "#334155", size: "M", stock: null },
-      { id: "v-ss-2", product_id: "prod-silk-shirt", colour: "Forest Pine", colour_hex: "#122B24", size: "L", stock: null },
-      { id: "v-ss-3", product_id: "prod-silk-shirt", colour: "Midnight", colour_hex: "#141414", size: "XL", stock: null },
+      { id: "v-ss-1", product_id: "prod-silk-shirt", colour: "Denim Blue", colour_hex: "#334155", size: "L", stock: null },
     ],
   },
   {
@@ -397,22 +347,16 @@ export const SEED_PRODUCTS: Product[] = [
     category_id: "cat-baby",
     category: SEED_CATEGORIES[4],
     fabric: "Cotton",
-    price_tk: null,
+    price_tk: 550,
     description_bn:
-      "শিশুদের কোমল ত্বকের জন্য আরামদায়ক কটন কাপড়ের বেবি সেট। দাম ও সাইজ জানতে ইনবক্স করুন।",
+      "শিশুদের কোমল ত্বকের জন্য আরামদায়ক কটন কাপড়ের বেবি সেট।",
     is_featured: false,
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T16:00:00Z",
-    images: buildSameGarmentAngles(
-      "prod-baby-cotton-set",
-      "Baby's Soft Cotton Everyday Set",
-      PHOTO_POOL.babyCotton
-    ),
+    images: buildSameGarmentAngles("prod-baby-cotton-set", "Baby Cotton Set", PHOTO_POOL.babyCotton),
     variants: [
       { id: "v-bc-1", product_id: "prod-baby-cotton-set", colour: "Cream", colour_hex: "#FEF3C7", size: "0-6M", stock: null },
-      { id: "v-bc-2", product_id: "prod-baby-cotton-set", colour: "Sky", colour_hex: "#BAE6FD", size: "6-12M", stock: null },
-      { id: "v-bc-3", product_id: "prod-baby-cotton-set", colour: "Mint", colour_hex: "#A7F3D0", size: "1-2Y", stock: null },
     ],
   },
   {
@@ -427,19 +371,14 @@ export const SEED_PRODUCTS: Product[] = [
     discount_percent: 15,
     original_price_tk: 882,
     description_bn:
-      "শীতের দিনে বাচ্চাদের উষ্ণ ও আরামদায়ক রাখতে সফট ফ্লিস উইন্টার সেট। দাম জানতে ইনবক্স করুন।",
+      "শীতের দিনে বাচ্চাদের উষ্ণ ও আরামদায়ক রাখতে সফট ফ্লিস উইন্টার সেট।",
     is_featured: true,
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T16:10:00Z",
-    images: buildSameGarmentAngles(
-      "prod-baby-winter-fleece",
-      "Baby's Winter Fleece Set",
-      PHOTO_POOL.babySet
-    ),
+    images: buildSameGarmentAngles("prod-baby-winter-fleece", "Baby Winter Fleece", PHOTO_POOL.babySet),
     variants: [
       { id: "v-bw-1", product_id: "prod-baby-winter-fleece", colour: "Navy", colour_hex: "#1E293B", size: "6-12M", stock: null },
-      { id: "v-bw-2", product_id: "prod-baby-winter-fleece", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "1-2Y", stock: null },
     ],
   },
   {
@@ -452,20 +391,14 @@ export const SEED_PRODUCTS: Product[] = [
     fabric: "Cotton",
     price_tk: 600,
     description_bn:
-      "প্রতিদিনের জন্য সহজ ও আরামদায়ক ক্লাসিক ক্রু নেক টি-শার্ট। নরম কটন কাপড়, পরিষ্কার ফিট — অফিস, আড্ডা ও ভ্রমণের জন্য।",
+      "প্রতিদিনের জন্য সহজ ও আরামদায়ক ক্লাসিক ক্রু নেক টি-শার্ট।",
     is_featured: false,
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T16:20:00Z",
-    images: buildSameGarmentAngles(
-      "prod-classic-crew-tee",
-      "Men's Classic Crew Neck T-Shirt",
-      PHOTO_POOL.crewTee
-    ),
+    images: buildSameGarmentAngles("prod-classic-crew-tee", "Classic Crew Tee", PHOTO_POOL.crewTee),
     variants: [
-      { id: "v-cc-1", product_id: "prod-classic-crew-tee", colour: "Heather Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
-      { id: "v-cc-2", product_id: "prod-classic-crew-tee", colour: "White", colour_hex: "#F8FAFC", size: "L", stock: null },
-      { id: "v-cc-3", product_id: "prod-classic-crew-tee", colour: "Black", colour_hex: "#141414", size: "XL", stock: null },
+      { id: "v-cc-1", product_id: "prod-classic-crew-tee", colour: "Grey", colour_hex: "#9CA3AF", size: "M", stock: null },
     ],
   },
   {
@@ -478,20 +411,14 @@ export const SEED_PRODUCTS: Product[] = [
     fabric: "Cotton",
     price_tk: 850,
     description_bn:
-      "অফিস থেকে আড্ডা — সব লুকের জন্য মানানসই স্মার্ট ক্যাজুয়াল শার্ট। হালকা ও আরামদায়ক কটন ফ্যাব্রিক।",
+      "অফিস থেকে আড্ডা — সব লুকের জন্য মানানসই স্মার্ট ক্যাজুয়াল শার্ট।",
     is_featured: true,
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T16:25:00Z",
-    images: buildSameGarmentAngles(
-      "prod-smart-casual-shirt",
-      "Men's Smart Casual Shirt",
-      PHOTO_POOL.smartShirt
-    ),
+    images: buildSameGarmentAngles("prod-smart-casual-shirt", "Smart Casual Shirt", PHOTO_POOL.smartShirt),
     variants: [
-      { id: "v-sc-1", product_id: "prod-smart-casual-shirt", colour: "Sand", colour_hex: "#C2B280", size: "M", stock: null },
-      { id: "v-sc-2", product_id: "prod-smart-casual-shirt", colour: "Navy", colour_hex: "#1E293B", size: "L", stock: null },
-      { id: "v-sc-3", product_id: "prod-smart-casual-shirt", colour: "Forest Pine", colour_hex: "#122B24", size: "XL", stock: null },
+      { id: "v-sc-1", product_id: "prod-smart-casual-shirt", colour: "Sand", colour_hex: "#C2B280", size: "L", stock: null },
     ],
   },
   {
@@ -504,20 +431,14 @@ export const SEED_PRODUCTS: Product[] = [
     fabric: "Cotton",
     price_tk: 650,
     description_bn:
-      "নবজাতক থেকে ছোট বাচ্চাদের জন্য নরম কটন ওয়ানসি সেট। ত্বকের জন্য নিরাপদ, সহজে পরানো ও খোলা যায়।",
+      "নবজাতক থেকে ছোট বাচ্চাদের জন্য নরম কটন ওয়ানসি সেট।",
     is_featured: false,
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T16:30:00Z",
-    images: buildSameGarmentAngles(
-      "prod-baby-onesie-set",
-      "Baby's Everyday Onesie Set",
-      PHOTO_POOL.babyOnesie
-    ),
+    images: buildSameGarmentAngles("prod-baby-onesie-set", "Baby Onesie Set", PHOTO_POOL.babyOnesie),
     variants: [
-      { id: "v-bo-1", product_id: "prod-baby-onesie-set", colour: "Cream", colour_hex: "#FEF3C7", size: "0-6M", stock: null },
-      { id: "v-bo-2", product_id: "prod-baby-onesie-set", colour: "Sky", colour_hex: "#BAE6FD", size: "6-12M", stock: null },
-      { id: "v-bo-3", product_id: "prod-baby-onesie-set", colour: "Mint", colour_hex: "#A7F3D0", size: "1-2Y", stock: null },
+      { id: "v-bo-1", product_id: "prod-baby-onesie-set", colour: "Sky", colour_hex: "#BAE6FD", size: "0-6M", stock: null },
     ],
   },
   {
@@ -530,19 +451,14 @@ export const SEED_PRODUCTS: Product[] = [
     fabric: "Cotton",
     price_tk: 700,
     description_bn:
-      "হালকা শীতে বাচ্চাদের উষ্ণ রাখতে নরম নিট সেট। আরামদায়ক ফিট ও কোমল কাপড়, উপহারের জন্যও দারুণ।",
+      "হালকা শীতে বাচ্চাদের উষ্ণ রাখতে নরম নিট সেট।",
     is_featured: true,
     is_winter_focus: true,
     is_active: true,
     created_at: "2026-12-13T16:35:00Z",
-    images: buildSameGarmentAngles(
-      "prod-baby-knit-set",
-      "Baby's Soft Knit Set",
-      PHOTO_POOL.babyKnit
-    ),
+    images: buildSameGarmentAngles("prod-baby-knit-set", "Baby Soft Knit Set", PHOTO_POOL.babyKnit),
     variants: [
       { id: "v-bk-1", product_id: "prod-baby-knit-set", colour: "Cream", colour_hex: "#FEF3C7", size: "6-12M", stock: null },
-      { id: "v-bk-2", product_id: "prod-baby-knit-set", colour: "Sand", colour_hex: "#C2B280", size: "1-2Y", stock: null },
     ],
   },
   {
@@ -555,21 +471,169 @@ export const SEED_PRODUCTS: Product[] = [
     fabric: "Cotton",
     price_tk: 850,
     description_bn:
-      "নবজাতকের জন্য মসৃণ কটন পোশাকের উপহার সেট — ওয়ানসি, লেগিংস ও ক্যাপ একসাথে গিফট বাস্কেটে। উপহার দেওয়ার জন্যও দারুণ পছন্দ।",
+      "নবজাতকের জন্য মসৃণ কটন পোশাকের উপহার সেট — ওয়ানসি, লেগিংস ও ক্যাপ।",
     is_featured: true,
     is_winter_focus: false,
     is_active: true,
     created_at: "2026-12-13T16:40:00Z",
-    images: buildSameGarmentAngles(
-      "prod-baby-gift-set",
-      "Baby's Gift Basket Set",
-      PHOTO_POOL.babyBasket
-    ),
+    images: buildSameGarmentAngles("prod-baby-gift-set", "Baby Gift Basket Set", PHOTO_POOL.babyBasket),
     variants: [
-      { id: "v-bg-1", product_id: "prod-baby-gift-set", colour: "Cream", colour_hex: "#FEF3C7", size: "0-6M", stock: null },
-      { id: "v-bg-2", product_id: "prod-baby-gift-set", colour: "Sky", colour_hex: "#BAE6FD", size: "6-12M", stock: null },
-      { id: "v-bg-3", product_id: "prod-baby-gift-set", colour: "Mint", colour_hex: "#A7F3D0", size: "0-6M", stock: null },
+      { id: "v-bg-1", product_id: "prod-baby-gift-set", colour: "Mint", colour_hex: "#A7F3D0", size: "0-6M", stock: null },
     ],
+  },
+  // Products 17 to 25 (Newly added for 25 total unique products with unique extra photo pool URLs)
+  {
+    id: "prod-mens-oxford-shirt",
+    slug: "mens-oxford-cotton-shirt",
+    name_bn: "মেনস অক্সফোর্ড কটন শার্ট",
+    name_en: "Men's Oxford Cotton Shirt",
+    category_id: "cat-formal",
+    category: SEED_CATEGORIES[3],
+    fabric: "Cotton",
+    price_tk: 890,
+    description_bn: "ক্লাসিক অক্সফোর্ড টেক্সচারের স্টাইলিশ ক্যাজুয়াল ও ফর্মাল শার্ট।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T17:00:00Z",
+    images: buildSameGarmentAngles("prod-mens-oxford-shirt", "Oxford Cotton Shirt", PHOTO_POOL.extra1),
+    variants: [{ id: "v-ox-1", product_id: "prod-mens-oxford-shirt", colour: "Light Blue", colour_hex: "#BAE6FD", size: "M", stock: null }],
+  },
+  {
+    id: "prod-mens-graphic-tee",
+    slug: "mens-urban-graphic-t-shirt",
+    name_bn: "মেনস আরবান গ্রাফিক টি-শার্ট",
+    name_en: "Men's Urban Graphic T-Shirt",
+    category_id: "cat-tshirt",
+    category: SEED_CATEGORIES[2],
+    fabric: "Cotton",
+    price_tk: 620,
+    description_bn: "মডার্ন আরবান প্রিন্টের প্রিমিয়াম কটন টি-শার্ট।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T17:10:00Z",
+    images: buildSameGarmentAngles("prod-mens-graphic-tee", "Urban Graphic Tee", PHOTO_POOL.extra2),
+    variants: [{ id: "v-gt-1", product_id: "prod-mens-graphic-tee", colour: "Black", colour_hex: "#141414", size: "L", stock: null }],
+  },
+  {
+    id: "prod-mens-heavy-parka",
+    slug: "mens-heavy-winter-parka",
+    name_bn: "মেনস হেভি উইন্টার পার্কা জ্যাকেট",
+    name_en: "Men's Heavy Winter Parka",
+    category_id: "cat-winter",
+    category: SEED_CATEGORIES[0],
+    fabric: "Fleece",
+    price_tk: 1650,
+    description_bn: "অতিরিক্ত শীতে সর্বোচ্চ উষ্ণতার জন্য হেভি পার্কা জ্যাকেট।",
+    is_featured: true,
+    is_winter_focus: true,
+    is_active: true,
+    created_at: "2026-12-13T17:20:00Z",
+    images: buildSameGarmentAngles("prod-mens-heavy-parka", "Heavy Winter Parka", PHOTO_POOL.extra3),
+    variants: [{ id: "v-pk-1", product_id: "prod-mens-heavy-parka", colour: "Olive", colour_hex: "#3F6212", size: "XL", stock: null }],
+  },
+  {
+    id: "prod-mens-vneck-sweater",
+    slug: "mens-v-neck-wool-sweater",
+    name_bn: "মেনস ভি-নেক উল সোয়েটার",
+    name_en: "Men's V-Neck Wool Sweater",
+    category_id: "cat-winter",
+    category: SEED_CATEGORIES[0],
+    fabric: "Wool",
+    price_tk: 1050,
+    description_bn: "শার্টের সাথে লেয়ারিং করার জন্য চমৎকার ভি-নেক উল সোয়েটার।",
+    is_featured: false,
+    is_winter_focus: true,
+    is_active: true,
+    created_at: "2026-12-13T17:30:00Z",
+    images: buildSameGarmentAngles("prod-mens-vneck-sweater", "V-Neck Wool Sweater", PHOTO_POOL.extra4),
+    variants: [{ id: "v-vn-1", product_id: "prod-mens-vneck-sweater", colour: "Charcoal", colour_hex: "#374151", size: "M", stock: null }],
+  },
+  {
+    id: "prod-mens-corduroy-shirt",
+    slug: "mens-corduroy-winter-shirt",
+    name_bn: "মেনস কর্ডুরয় উইন্টার শার্ট",
+    name_en: "Men's Corduroy Winter Shirt",
+    category_id: "cat-winter",
+    category: SEED_CATEGORIES[0],
+    fabric: "Wool",
+    price_tk: 980,
+    description_bn: "নরম কর্ডুরয় ফ্যাব্রিকের স্টাইলিশ উইন্টার শার্ট বা ওভারশার্ট।",
+    is_featured: false,
+    is_winter_focus: true,
+    is_active: true,
+    created_at: "2026-12-13T17:40:00Z",
+    images: buildSameGarmentAngles("prod-mens-corduroy-shirt", "Corduroy Winter Shirt", PHOTO_POOL.extra5),
+    variants: [{ id: "v-cd-1", product_id: "prod-mens-corduroy-shirt", colour: "Brown", colour_hex: "#78350F", size: "L", stock: null }],
+  },
+  {
+    id: "prod-baby-romper-set",
+    slug: "baby-cotton-romper-set",
+    name_bn: "বেবি কটন রোম্পার সেট",
+    name_en: "Baby Cotton Romper Set",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Cotton",
+    price_tk: 620,
+    description_bn: "খেলতে ও ঘুমাতে যাওয়ার জন্য দারুণ আরামদায়ক কটন রোম্পার।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T17:50:00Z",
+    images: buildSameGarmentAngles("prod-baby-romper-set", "Baby Cotton Romper", PHOTO_POOL.extra6),
+    variants: [{ id: "v-br-1", product_id: "prod-baby-romper-set", colour: "Yellow", colour_hex: "#FEF08A", size: "6-12M", stock: null }],
+  },
+  {
+    id: "prod-baby-bootie-set",
+    slug: "baby-fleece-bootie-set",
+    name_bn: "বেবি ফ্লিস বুটি ও ক্যাপ সেট",
+    name_en: "Baby Fleece Bootie & Cap Set",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Fleece",
+    price_tk: 480,
+    description_bn: "শীতে শিশুর পা ও মাথা গরম রাখতে সফট ফ্লিস বুটি ও ক্যাপ সেট।",
+    is_featured: false,
+    is_winter_focus: true,
+    is_active: true,
+    created_at: "2026-12-13T18:00:00Z",
+    images: buildSameGarmentAngles("prod-baby-bootie-set", "Baby Bootie Set", PHOTO_POOL.extra7),
+    variants: [{ id: "v-bt-1", product_id: "prod-baby-bootie-set", colour: "White", colour_hex: "#FFFFFF", size: "0-12M", stock: null }],
+  },
+  {
+    id: "prod-baby-hooded-jacket",
+    slug: "baby-fleece-hooded-jacket",
+    name_bn: "বেবি ফ্লিস হুডেড জ্যাকেট",
+    name_en: "Baby Fleece Hooded Jacket",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Fleece",
+    price_tk: 820,
+    description_bn: "ছোট সোনামণিদের উইন্টার আউটিংয়ের জন্য কিউট হুডেড জ্যাকেট।",
+    is_featured: true,
+    is_winter_focus: true,
+    is_active: true,
+    created_at: "2026-12-13T18:10:00Z",
+    images: buildSameGarmentAngles("prod-baby-hooded-jacket", "Baby Hooded Jacket", PHOTO_POOL.extra8),
+    variants: [{ id: "v-bh-1", product_id: "prod-baby-hooded-jacket", colour: "Pink", colour_hex: "#F472B6", size: "1-2Y", stock: null }],
+  },
+  {
+    id: "prod-baby-summer-set",
+    slug: "baby-airy-summer-cotton-set",
+    name_bn: "বেবি সামার কটন সেট",
+    name_en: "Baby Airy Summer Cotton Set",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Cotton",
+    price_tk: 520,
+    description_bn: "গরমে শিশুর আরামের জন্য হালকা ও বাতাসদার সুতি পোশাকের সেট।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T18:20:00Z",
+    images: buildSameGarmentAngles("prod-baby-summer-set", "Baby Summer Cotton Set", PHOTO_POOL.extra9),
+    variants: [{ id: "v-bs-1", product_id: "prod-baby-summer-set", colour: "Blue", colour_hex: "#93C5FD", size: "1-2Y", stock: null }],
   },
 ];
 
