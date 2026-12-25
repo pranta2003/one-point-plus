@@ -11,7 +11,7 @@ export function formatPriceTk(
   locale: "bn" | "en" = "bn"
 ): string {
   if (priceTk === null || priceTk === undefined) {
-    return locale === "bn" ? "ইনবক্সে দাম জানুন" : "Price by Inbox";
+    return locale === "bn" ? "ইনবক্সে দাম জানুন" : "Ask Price";
   }
   if (locale === "bn") {
     return `${toBanglaDigits(priceTk)} টাকা`;

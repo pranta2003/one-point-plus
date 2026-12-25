@@ -11,6 +11,7 @@ import React, {
 import type { CartItem, Product, SiteSettings } from "@/types";
 import { SEED_SETTINGS } from "@/lib/mock-data";
 import { api, type UserProfile } from "@/lib/api";
+import { initFirebaseAnalyticsIfConsented, signInWithGoogle } from "@/lib/firebase";
 
 export type StoreLocale = "bn" | "en";
 
@@ -32,6 +33,7 @@ interface StoreContextValue {
   user: UserProfile | null;
   authToken: string | null;
   login: (identifier: string, password?: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
   register: (payload: {
     full_name: string;
     mobile: string;
@@ -112,6 +114,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .getSettings()
       .then((loaded) => setSettings(loaded))
       .catch(() => undefined);
+
+    initFirebaseAnalyticsIfConsented().catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -142,6 +146,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (identifier: string, password?: string) => {
     const res = await api.login({ identifier, password });
+    setUser(res.user);
+    setAuthToken(res.token);
+  }, []);
+
+  const loginWithGoogle = useCallback(async () => {
+    const fbResult = await signInWithGoogle();
+    const res = await api.firebaseAuth(fbResult.idToken, {
+      full_name: fbResult.displayName,
+      email: fbResult.email,
+    });
     setUser(res.user);
     setAuthToken(res.token);
   }, []);
@@ -330,6 +344,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       user,
       authToken,
       login,
+      loginWithGoogle,
       register,
       updateProfile,
       logout,
@@ -362,6 +377,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       user,
       authToken,
       login,
+      loginWithGoogle,
       register,
       updateProfile,
       logout,

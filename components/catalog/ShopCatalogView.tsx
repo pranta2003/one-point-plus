@@ -320,7 +320,7 @@ export function ShopCatalogView({
               {locale === "bn" ? "সব দাম" : "All Prices"}
             </option>
             <option value="fixed">
-              {locale === "bn" ? "নির্ধারিত দাম (Tk)" : "Fixed Price (Tk)"}
+              {locale === "bn" ? "নির্ধারিত দাম" : "Fixed Price (Tk)"}
             </option>
             <option value="inbox">
               {locale === "bn" ? "ইনবক্সে দাম জানুন" : "Price by Inbox"}

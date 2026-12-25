@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUp, MessageCircle, ShoppingCart } from "lucide-react";
+import { ArrowUp, ShoppingCart } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
-import { getFacebookPageUrl } from "@/lib/facebook";
+import { BrandChatbot } from "@/components/chat/BrandChatbot";
 
 export function FloatingUtilityRail() {
-  const { cartCount, setCartOpen, settings, locale } = useStore();
+  const { cartCount, setCartOpen, locale } = useStore();
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -15,11 +15,7 @@ export function FloatingUtilityRail() {
   useEffect(() => {
     setMounted(true);
     const handleScroll = () => {
-      if (window.scrollY > 300) {
-        setShowScrollTop(true);
-      } else {
-        setShowScrollTop(false);
-      }
+      setShowScrollTop(window.scrollY > 300);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
@@ -28,7 +24,6 @@ export function FloatingUtilityRail() {
   if (!mounted) return null;
 
   const canAnimate = !prefersReducedMotion;
-  const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -37,38 +32,9 @@ export function FloatingUtilityRail() {
   return (
     <aside
       aria-label={locale === "bn" ? "সহায়ক শর্টকাট" : "Floating Utilities"}
-      className="fixed bottom-16 right-5 z-40 flex flex-col items-end gap-2.5"
+      className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2.5"
     >
-      {/* Quick Cart Button */}
-      <motion.button
-        type="button"
-        whileTap={canAnimate ? { scale: 0.95 } : undefined}
-        onClick={() => setCartOpen(true)}
-        aria-label={locale === "bn" ? `ব্যাগ (${cartCount})` : `Cart (${cartCount})`}
-        className="relative h-12 w-12 rounded-full bg-[var(--color-pine)] text-[var(--color-primary-contrast)] shadow-[var(--shadow-overlay)] border border-[#2a3a35] inline-flex items-center justify-center hover:bg-[var(--color-accent)] transition-colors duration-150"
-      >
-        <ShoppingCart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-        {cartCount > 0 && (
-          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-[var(--color-accent)] text-[var(--color-primary-contrast)] text-[11px] font-bold tabular-nums inline-flex items-center justify-center border border-[#faf8f5]">
-            {cartCount}
-          </span>
-        )}
-      </motion.button>
-
-      {/* Facebook Inbox Quick-Chat Button */}
-      <motion.a
-        href={fbUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        whileTap={canAnimate ? { scale: 0.95 } : undefined}
-        aria-label="Facebook Messenger Inbox"
-        title="Facebook Inbox"
-        className="h-12 w-12 rounded-full bg-[var(--color-fb)] text-white shadow-[var(--shadow-overlay)] border border-white/20 inline-flex items-center justify-center hover:opacity-90 transition-opacity"
-      >
-        <MessageCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-      </motion.a>
-
-      {/* Smooth Back-to-Top Button */}
+      {/* Smooth Back-to-Top Button (only shown after scrolling down) */}
       <AnimatePresence>
         {showScrollTop && (
           <motion.button
@@ -81,12 +47,31 @@ export function FloatingUtilityRail() {
             whileTap={canAnimate ? { scale: 0.95 } : undefined}
             onClick={scrollToTop}
             aria-label={locale === "bn" ? "উপরে যান" : "Back to top"}
-            className="h-11 w-11 rounded-full bg-[var(--color-surface)] text-[var(--color-text)] shadow-[var(--shadow-overlay)] border border-[var(--color-border)] inline-flex items-center justify-center hover:bg-[var(--color-ivory)] hover:border-[var(--color-pine)] transition-colors"
+            className="h-10 w-10 rounded-full bg-[var(--color-surface)] text-[var(--color-text)] shadow-[var(--shadow-overlay)] border border-[var(--color-border)] inline-flex items-center justify-center hover:bg-[var(--color-ivory)] hover:border-[var(--color-pine)] transition-colors"
           >
-            <ArrowUp className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            <ArrowUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </motion.button>
         )}
       </AnimatePresence>
+
+      {/* Compact Cart Button */}
+      <motion.button
+        type="button"
+        whileTap={canAnimate ? { scale: 0.95 } : undefined}
+        onClick={() => setCartOpen(true)}
+        aria-label={locale === "bn" ? `ব্যাগ (${cartCount})` : `Cart (${cartCount})`}
+        className="relative h-11 w-11 rounded-full bg-[var(--color-pine)] text-[var(--color-primary-contrast)] shadow-[var(--shadow-overlay)] border border-[#2a3a35] inline-flex items-center justify-center hover:bg-[var(--color-accent)] transition-colors duration-150"
+      >
+        <ShoppingCart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+        {cartCount > 0 && (
+          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-[var(--color-accent)] text-[var(--color-primary-contrast)] text-[11px] font-bold tabular-nums inline-flex items-center justify-center border border-[#faf8f5]">
+            {cartCount}
+          </span>
+        )}
+      </motion.button>
+
+      {/* Brand Chat Button */}
+      <BrandChatbot />
     </aside>
   );
 }

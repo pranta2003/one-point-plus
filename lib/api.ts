@@ -709,7 +709,7 @@ export const api = {
         // Auto-create profile if not found for seamless UX
         const newUser: UserProfile = {
           id: `usr-${Date.now()}`,
-          full_name: payload.identifier.includes("@") ? payload.identifier.split("@")[0] : "গ্রাহক (Customer)",
+          full_name: payload.identifier.includes("@") ? payload.identifier.split("@")[0] : "Customer",
           mobile: normalizeBangladeshiMobile(payload.identifier),
           email: payload.identifier.includes("@") ? payload.identifier : undefined,
           created_at: new Date().toISOString(),
@@ -721,6 +721,35 @@ export const api = {
       }
       const token = `opp-token-${Date.now()}`;
       return { user: found, token };
+    }
+  },
+
+  async firebaseAuth(
+    idToken: string,
+    profileHint?: { full_name?: string | null; email?: string | null }
+  ): Promise<{ user: UserProfile; token: string }> {
+    try {
+      return await requestJson<{ user: UserProfile; token: string }>("/api/auth/firebase", {
+        method: "POST",
+        body: JSON.stringify({ idToken }),
+      });
+    } catch {
+      const usersKey = "opp_users_v1";
+      const users = readLocalStore<UserProfile[]>(usersKey, []);
+      const email = profileHint?.email?.trim() || undefined;
+      let found = email ? users.find((u) => u.email?.toLowerCase() === email.toLowerCase()) : undefined;
+      if (!found) {
+        found = {
+          id: `usr-${Date.now()}`,
+          full_name: profileHint?.full_name?.trim() || (email ? email.split("@")[0] : "Google User"),
+          mobile: "",
+          email,
+          created_at: new Date().toISOString(),
+        };
+        users.push(found);
+        writeLocalStore(usersKey, users);
+      }
+      return { user: found, token: `opp-fb-token-${Date.now()}` };
     }
   },
 

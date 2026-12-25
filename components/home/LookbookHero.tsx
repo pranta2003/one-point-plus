@@ -7,7 +7,6 @@ import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play } fro
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk } from "@/lib/format";
-import { getFacebookPageUrl } from "@/lib/facebook";
 
 interface LookbookHeroProps {
   slides: Product[];
@@ -36,7 +35,7 @@ const HERO_SLIDE_IMAGES = [
 ];
 
 export function LookbookHero({ slides }: LookbookHeroProps) {
-  const { locale, settings } = useStore();
+  const { locale } = useStore();
   const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -45,8 +44,6 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
 
   const campaigns: HeroCampaignSlide[] = slides.slice(0, 4).map((product, idx) => {
     const copy = [
@@ -271,10 +268,8 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                       />
                     </Link>
 
-                    <a
-                      href={fbUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      href="/messages"
                       tabIndex={isActive ? 0 : -1}
                       className="inline-flex items-center justify-center gap-2 h-11 px-5 border border-[var(--color-primary-contrast)]/60 bg-[var(--color-pine)]/70 text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:bg-[var(--color-pine)] transition-[background-color] duration-150 ease-out"
                     >
@@ -284,11 +279,9 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                         aria-hidden="true"
                       />
                       <span>
-                        {locale === "bn"
-                          ? "ফেসবুক ইনবক্সে অর্ডার"
-                          : "Order via Facebook Inbox"}
+                        {locale === "bn" ? "মেসেজ করুন" : "Message Us"}
                       </span>
-                    </a>
+                    </Link>
                   </motion.div>
                 </div>
               </div>
@@ -346,7 +339,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
             })}
           </div>
 
-          <div className="absolute bottom-4 right-5 sm:right-10 z-20 flex items-center gap-2">
+          <div className="absolute bottom-4 right-20 sm:right-24 z-20 flex items-center gap-2">
             <button
               type="button"
               onClick={() => setIsPaused((prev) => !prev)}

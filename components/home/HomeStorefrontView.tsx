@@ -7,7 +7,6 @@ import { ArrowRight, CheckCircle2, MessageCircle, Truck } from "lucide-react";
 import type { Product } from "@/types";
 import { api } from "@/lib/api";
 import { SEED_CATEGORIES, SEED_PRODUCTS } from "@/lib/mock-data";
-import { getFacebookPageUrl } from "@/lib/facebook";
 import { useStore } from "@/context/StoreProvider";
 import { LookbookHero } from "./LookbookHero";
 import { FabricGuideTeaser } from "./FabricGuideTeaser";
@@ -16,7 +15,7 @@ import { ProductGrid } from "@/components/catalog/ProductGrid";
 type MensHomeFilter = "all-men" | "polo" | "tshirt" | "formal" | "winter" | "discount";
 
 export function HomeStorefrontView() {
-  const { locale, settings } = useStore();
+  const { locale } = useStore();
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
@@ -61,18 +60,14 @@ export function HomeStorefrontView() {
         label_bn: "উল সোয়েটার",
         label_en: "Wool Knitwear",
         href: "/shop/winter-collection?fabric=Wool",
-        img:
-          products.find((p) => p.slug === "mens-wool-sweater")?.images[0]
-            ?.url ?? "",
+        img: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=400&q=80",
       },
       {
         id: "cat-fabric",
         label_bn: "ফ্যাব্রিক গাইড",
         label_en: "Fabric Guide",
         href: "/fabric-guide",
-        img:
-          products.find((p) => p.slug === "mens-premium-formal-shirt")
-            ?.images[0]?.url ?? "",
+        img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=400&q=80",
       },
     ],
     [products]
@@ -119,7 +114,6 @@ export function HomeStorefrontView() {
     [products]
   );
 
-  const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
   const canAnimate = mounted && !prefersReducedMotion;
 
   return (
@@ -295,9 +289,14 @@ export function HomeStorefrontView() {
             >
               <span>
                 {locale === "bn"
-                  ? "সব বেবি পোশাক দেখুন →"
-                  : "View All Baby's Clothing →"}
+                  ? "সব বেবি পোশাক দেখুন"
+                  : "View All Baby's Clothing"}
               </span>
+              <ArrowRight
+                className="h-4 w-4"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
             </Link>
           </div>
 
@@ -362,11 +361,9 @@ export function HomeStorefrontView() {
             >
               {locale === "bn" ? "ডেলিভারি নীতি জানুন" : "Delivery & COD Policy"}
             </Link>
-            <a
-              href={fbUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95 transition-[opacity] duration-150 ease-out"
+            <Link
+              href="/messages"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--color-accent)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95 transition-[opacity] duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"
@@ -374,9 +371,9 @@ export function HomeStorefrontView() {
                 aria-hidden="true"
               />
               <span>
-                {locale === "bn" ? "ফেসবুক পেজ ইনবক্স" : "Facebook Inbox"}
+                {locale === "bn" ? "সরাসরি মেসেজ করুন" : "Message Us"}
               </span>
-            </a>
+            </Link>
           </div>
         </div>
       </motion.section>

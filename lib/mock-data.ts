@@ -44,6 +44,14 @@ const PHOTO_POOL = {
   extra7: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
   extra8: "https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=800&q=80",
   extra9: "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=800&q=80",
+  extra10: "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=800&q=80",
+  extra11: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80",
+  extra12: "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=800&q=80",
+  extra13: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=800&q=80",
+  extra14: "https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=800&q=80",
+  extra15: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80",
+  extra16: "https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?auto=format&fit=crop&w=800&q=80",
+  extra17: "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=800&q=80",
 } as const;
 
 export const SEED_CATEGORIES: Category[] = [
@@ -94,11 +102,26 @@ export const SEED_CATEGORIES: Category[] = [
   },
 ];
 
+const GALLERY_EXTRAS = [
+  PHOTO_POOL.foldedTees,
+  PHOTO_POOL.poloAlt,
+  PHOTO_POOL.extra15,
+  PHOTO_POOL.extra16,
+  PHOTO_POOL.extra17,
+  PHOTO_POOL.babyDetail,
+];
+
 function buildSameGarmentAngles(
   productId: string,
   label: string,
-  primaryUrl: string
+  primaryUrl: string,
+  secondaryUrls?: string[]
 ): ProductImage[] {
+  const hash = Array.from(productId).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const g1 = secondaryUrls?.[0] ?? GALLERY_EXTRAS[hash % GALLERY_EXTRAS.length];
+  const g2 = secondaryUrls?.[1] ?? GALLERY_EXTRAS[(hash + 1) % GALLERY_EXTRAS.length];
+  const g3 = secondaryUrls?.[2] ?? GALLERY_EXTRAS[(hash + 2) % GALLERY_EXTRAS.length];
+
   return [
     {
       id: `${productId}-img-1`,
@@ -112,38 +135,29 @@ function buildSameGarmentAngles(
     {
       id: `${productId}-img-2`,
       product_id: productId,
-      url: primaryUrl,
+      url: g1 !== primaryUrl ? g1 : PHOTO_POOL.extra15,
       alt_text: `${label} - Fabric Texture Detail`,
       sort_order: 2,
       cropPosition: "object-center",
-      zoomScale: 1.35,
+      zoomScale: 1,
     },
     {
       id: `${productId}-img-3`,
       product_id: productId,
-      url: primaryUrl,
+      url: g2 !== primaryUrl ? g2 : PHOTO_POOL.extra16,
       alt_text: `${label} - Collar & Neckline Detail`,
       sort_order: 3,
       cropPosition: "object-top",
-      zoomScale: 1.25,
+      zoomScale: 1,
     },
     {
       id: `${productId}-img-4`,
       product_id: productId,
-      url: primaryUrl,
-      alt_text: `${label} - Hem & Fit Detail`,
-      sort_order: 4,
-      cropPosition: "object-bottom",
-      zoomScale: 1.2,
-    },
-    {
-      id: `${productId}-img-5`,
-      product_id: productId,
-      url: primaryUrl,
+      url: g3 !== primaryUrl ? g3 : PHOTO_POOL.extra17,
       alt_text: `${label} - Full Garment Look`,
-      sort_order: 5,
+      sort_order: 4,
       cropPosition: "object-center",
-      zoomScale: 1.08,
+      zoomScale: 1,
     },
   ];
 }
@@ -634,6 +648,92 @@ export const SEED_PRODUCTS: Product[] = [
     created_at: "2026-12-13T18:20:00Z",
     images: buildSameGarmentAngles("prod-baby-summer-set", "Baby Summer Cotton Set", PHOTO_POOL.extra9),
     variants: [{ id: "v-bs-1", product_id: "prod-baby-summer-set", colour: "Blue", colour_hex: "#93C5FD", size: "1-2Y", stock: null }],
+  },
+  // Products 26 to 30 (Completing 20 Men's + 10 Baby's = 30 unique products)
+  {
+    id: "prod-mens-zip-hoodie",
+    slug: "mens-denim-fleece-jacket",
+    name_bn: "মেনস ডেনিম ফ্লিস জ্যাকেট",
+    name_en: "Men's Denim Fleece Jacket",
+    category_id: "cat-winter",
+    category: SEED_CATEGORIES[0],
+    fabric: "Fleece",
+    price_tk: 1350,
+    description_bn: "শীতের দিনে স্টাইল ও উষ্ণতার জন্য সফট ফ্লিস লাইনিং ডেনিম জ্যাকেট।",
+    is_featured: true,
+    is_winter_focus: true,
+    is_active: true,
+    created_at: "2026-12-13T18:30:00Z",
+    images: buildSameGarmentAngles("prod-mens-zip-hoodie", "Men's Denim Fleece Jacket", PHOTO_POOL.extra10),
+    variants: [{ id: "v-zh-1", product_id: "prod-mens-zip-hoodie", colour: "Indigo", colour_hex: "#1E3A8A", size: "L", stock: null }],
+  },
+  {
+    id: "prod-mens-henley-tee",
+    slug: "mens-charcoal-crew-t-shirt",
+    name_bn: "মেনস চারকোল কটন টি-শার্ট",
+    name_en: "Men's Charcoal Cotton T-Shirt",
+    category_id: "cat-tshirt",
+    category: SEED_CATEGORIES[2],
+    fabric: "Cotton",
+    price_tk: 580,
+    description_bn: "সফট ১৮০ জিএসএম কম্বড কটনের প্রতিদিনের টি-শার্ট।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T18:40:00Z",
+    images: buildSameGarmentAngles("prod-mens-henley-tee", "Men's Charcoal Cotton T-Shirt", PHOTO_POOL.extra11),
+    variants: [{ id: "v-ht-1", product_id: "prod-mens-henley-tee", colour: "Charcoal", colour_hex: "#1F2937", size: "M", stock: null }],
+  },
+  {
+    id: "prod-mens-striped-polo",
+    slug: "mens-knit-collar-polo",
+    name_bn: "মেনস নিট কলার পোলো টি-শার্ট",
+    name_en: "Men's Knit Collar Polo T-Shirt",
+    category_id: "cat-polo",
+    category: SEED_CATEGORIES[1],
+    fabric: "Pique",
+    price_tk: 690,
+    description_bn: "স্মার্ট-ক্যাজুয়াল লুকের জন্য ব্রেথেবল পিকে কটন পোলো।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T18:50:00Z",
+    images: buildSameGarmentAngles("prod-mens-striped-polo", "Men's Knit Collar Polo", PHOTO_POOL.extra12),
+    variants: [{ id: "v-sp-1", product_id: "prod-mens-striped-polo", colour: "Forest", colour_hex: "#16221F", size: "L", stock: null }],
+  },
+  {
+    id: "prod-mens-linen-formal",
+    slug: "mens-tailored-striped-shirt",
+    name_bn: "মেনস টেইলর্ড ফর্মাল শার্ট",
+    name_en: "Men's Tailored Formal Shirt",
+    category_id: "cat-formal",
+    category: SEED_CATEGORIES[3],
+    fabric: "Cotton",
+    price_tk: 920,
+    description_bn: "অফিস ও মিটিংয়ের জন্য নিখুঁত ফিট ও ক্রিস্প কলার ফর্মাল শার্ট।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T19:00:00Z",
+    images: buildSameGarmentAngles("prod-mens-linen-formal", "Men's Tailored Formal Shirt", PHOTO_POOL.extra13),
+    variants: [{ id: "v-lf-1", product_id: "prod-mens-linen-formal", colour: "White", colour_hex: "#F8FAFC", size: "M", stock: null }],
+  },
+  {
+    id: "prod-baby-striped-cardigan",
+    slug: "baby-soft-organic-set",
+    name_bn: "বেবি সফট অর্গানিক কটন সেট",
+    name_en: "Baby Soft Organic Cotton Set",
+    category_id: "cat-baby",
+    category: SEED_CATEGORIES[4],
+    fabric: "Cotton",
+    price_tk: 650,
+    description_bn: "নবজাতক ও ছোট শিশুদের সংবেদনশীল ত্বকের জন্য ১০০% অর্গানিক কটন সেট।",
+    is_featured: false,
+    is_winter_focus: false,
+    is_active: true,
+    created_at: "2026-12-13T19:10:00Z",
+    images: buildSameGarmentAngles("prod-baby-striped-cardigan", "Baby Organic Cotton Set", PHOTO_POOL.extra14),
+    variants: [{ id: "v-sc-b1", product_id: "prod-baby-striped-cardigan", colour: "Ivory", colour_hex: "#FAF8F5", size: "0-6M", stock: null }],
   },
 ];
 

@@ -6,6 +6,39 @@ import { ArrowRight } from "lucide-react";
 import { FABRIC_GUIDE_TABLE } from "@/lib/mock-data";
 import { useStore } from "@/context/StoreProvider";
 
+const FABRIC_EN_MAP: Record<string, { name: string; season: string; message: string }> = {
+  Wool: {
+    name: "Wool",
+    season: "Winter",
+    message: "Soft, warm, and comfortable for cool winter evenings and outdoor wear.",
+  },
+  Fleece: {
+    name: "Fleece",
+    season: "Winter",
+    message: "Plush brushed inner lining that locks in warmth without feeling heavy.",
+  },
+  Silk: {
+    name: "Silk",
+    season: "Festive & Evening",
+    message: "Smooth drape with a refined sheen, ideal for special occasions and events.",
+  },
+  Linen: {
+    name: "Linen",
+    season: "Summer & All-Season",
+    message: "Naturally breathable weave that keeps you cool in humid weather.",
+  },
+  Pique: {
+    name: "Pique",
+    season: "All-Season",
+    message: "Classic textured polo knit with a crisp collar that holds its shape.",
+  },
+  Cotton: {
+    name: "Cotton",
+    season: "All-Season",
+    message: "Gentle, breathable 100% cotton made for everyday comfort.",
+  },
+};
+
 export function FabricGuideTeaser() {
   const { locale } = useStore();
   const [selectedFabric, setSelectedFabric] = useState(
@@ -84,14 +117,20 @@ export function FabricGuideTeaser() {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-[17px] font-bold text-[var(--color-text)]">
-                  {activeRow.name_bn}
+                  {locale === "bn"
+                    ? activeRow.name_bn
+                    : FABRIC_EN_MAP[activeRow.fabric]?.name ?? activeRow.fabric}
                 </h3>
                 <span className="inline-block px-2.5 py-0.5 bg-[var(--color-ivory)] border border-[var(--color-border)] text-[12px] font-semibold text-[var(--color-pine)]">
-                  {activeRow.season_bn}
+                  {locale === "bn"
+                    ? activeRow.season_bn
+                    : FABRIC_EN_MAP[activeRow.fabric]?.season ?? "All-Season"}
                 </span>
               </div>
               <p className="text-[14px] leading-relaxed text-[var(--color-text-muted)] max-w-[64ch]">
-                {activeRow.message_bn}
+                {locale === "bn"
+                  ? activeRow.message_bn
+                  : FABRIC_EN_MAP[activeRow.fabric]?.message ?? ""}
               </p>
             </div>
             <Link

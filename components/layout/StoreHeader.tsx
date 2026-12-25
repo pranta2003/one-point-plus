@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ChevronDown,
-  Headphones,
+  HelpCircle,
   Heart,
   Menu,
   MessageSquare,
@@ -132,7 +132,7 @@ export function StoreHeader() {
           <div className="order-2 lg:order-3 flex items-center gap-0.5 sm:gap-1 shrink-0">
             <div
               role="group"
-              aria-label="ভাষা পরিবর্তন"
+              aria-label={locale === "bn" ? "ভাষা পরিবর্তন" : "Switch language"}
               className="inline-flex items-center border border-[#2a3a35] rounded-[var(--radius-sm)] overflow-hidden mr-1 bg-[var(--color-surface)]"
             >
               <button
@@ -175,12 +175,12 @@ export function StoreHeader() {
             <Link
               href="/contact"
               aria-label={
-                locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Communication & Order Help"
+                locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Contact & Order Help"
               }
-              title={locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Order Help"}
+              title={locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Contact & Order Help"}
               className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
             >
-              <Headphones className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              <HelpCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
 
             <Link

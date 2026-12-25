@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Eye, Heart, ShoppingCart } from "lucide-react";
@@ -30,23 +30,6 @@ export function ProductCard({
   }, []);
 
   const canAnimate = mounted && !prefersReducedMotion;
-
-  const colorOptions = useMemo(() => {
-    const seen = new Map<string, string | null>();
-    for (const variant of product.variants) {
-      if (!seen.has(variant.colour)) {
-        seen.set(variant.colour, variant.colour_hex ?? null);
-      }
-    }
-    return Array.from(seen.entries()).map(([colour, colour_hex]) => ({
-      colour,
-      colour_hex,
-    }));
-  }, [product.variants]);
-
-  const [selectedColour, setSelectedColour] = useState<string>(
-    colorOptions[0]?.colour ?? "Default"
-  );
 
   const validImages = product.images.filter((img) => Boolean(img.url));
   const primaryImage = validImages[0];
@@ -120,7 +103,7 @@ export function ProductCard({
             <span className="absolute top-2.5 left-2.5 z-10 bg-[#B85D3B] text-white text-[11px] font-bold px-2 py-1 rounded-[2px] tabular-nums pointer-events-none">
               {locale === "bn"
                 ? `${toBanglaDigits(product.discount_percent)}% ছাড়`
-                : `-${product.discount_percent}%`}
+                : `${product.discount_percent}% OFF`}
             </span>
           )}
 
@@ -175,48 +158,10 @@ export function ProductCard({
 
       {/* Product Metadata Row Below Image (Zero Overlap) */}
       <div className="pt-2.5 flex flex-col">
-        {colorOptions.length > 0 && (
-          <div
-            className="flex items-center gap-1.5 min-h-[20px]"
-            role="group"
-            aria-label={locale === "bn" ? "উপলব্ধ রঙ" : "Available colours"}
-          >
-            {colorOptions.map((opt) => {
-              const isSelected = selectedColour === opt.colour;
-              return (
-                <motion.button
-                  key={opt.colour}
-                  type="button"
-                  whileTap={canAnimate ? { scale: 0.96 } : undefined}
-                  onClick={() => setSelectedColour(opt.colour)}
-                  title={opt.colour}
-                  aria-label={
-                    locale === "bn"
-                      ? `রঙ বাছাই: ${opt.colour}`
-                      : `Select colour: ${opt.colour}`
-                  }
-                  aria-pressed={isSelected}
-                  className={`h-3.5 w-3.5 rounded-full border border-[var(--color-border)] shrink-0 transition-[transform] duration-150 ease-out ${
-                    isSelected
-                      ? "ring-1 ring-offset-1 ring-[var(--color-pine)] scale-110"
-                      : "hover:scale-110"
-                  }`}
-                  style={{
-                    backgroundColor: opt.colour_hex || "var(--color-surface)",
-                  }}
-                />
-              );
-            })}
-            <span className="text-[12px] text-[var(--color-text-muted)] truncate ml-1">
-              {selectedColour}
-            </span>
-          </div>
-        )}
-
         {/* Single-line Truncated Title */}
         <Link
           href={`/products/${product.slug}`}
-          className="mt-1.5 text-[13px] font-medium text-[var(--color-text)] truncate hover:underline"
+          className="text-[13px] font-medium text-[var(--color-text)] truncate hover:underline"
           title={title}
         >
           {title}
