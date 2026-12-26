@@ -226,7 +226,7 @@ export function DeliveryCodView() {
             </p>
             <Link
               href="/messages"
-              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[#B5161D] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#8F1016] transition-[background-color] duration-150 ease-out"
+              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[#0F4C4B] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#0A3837] transition-[background-color] duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"

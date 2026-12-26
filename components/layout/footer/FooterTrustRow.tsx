@@ -54,7 +54,7 @@ export function FooterTrustRow({ locale }: FooterTrustRowProps) {
                 key={pillar.key}
                 className="flex items-start gap-3 text-left"
               >
-                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-[#23342E] bg-[#16221F] text-[#D42029]">
+                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-[#23342E] bg-[#16221F] text-[#217C76]">
                   <Icon className="h-4 w-4" strokeWidth={1.35} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">

@@ -61,7 +61,7 @@ export function AvatarUploader({
 
     const size = canvas.width;
     ctx.clearRect(0, 0, size, size);
-    ctx.fillStyle = "#141414";
+    ctx.fillStyle = "#16221F";
     ctx.fillRect(0, 0, size, size);
 
     const baseScale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
@@ -183,7 +183,7 @@ export function AvatarUploader({
   return (
     <>
       <div className="relative h-24 w-24 sm:h-28 sm:w-28 shrink-0">
-        <div className="h-full w-full rounded-full border-4 border-[#F5F1EA] bg-[#141414] overflow-hidden flex items-center justify-center shadow-sm">
+        <div className="h-full w-full rounded-full border-4 border-[#F5F1EA] bg-[#16221F] overflow-hidden flex items-center justify-center shadow-sm">
           {currentAvatarUrl ? (
             <img
               src={currentAvatarUrl}
@@ -206,7 +206,7 @@ export function AvatarUploader({
           title={
             locale === "bn" ? "প্রোফাইল ছবি পরিবর্তন করুন" : "Change profile photo"
           }
-          className="absolute bottom-0.5 right-0.5 h-8 w-8 rounded-full bg-[#C8102E] text-[#141414] border-2 border-[#F5F1EA] inline-flex items-center justify-center hover:bg-[#D42029] transition-colors shadow-sm"
+          className="absolute bottom-0.5 right-0.5 h-8 w-8 rounded-full bg-[#0F4C4B] text-[#16221F] border-2 border-[#F5F1EA] inline-flex items-center justify-center hover:bg-[#217C76] transition-colors shadow-sm"
         >
           <Camera className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         </button>
@@ -226,18 +226,18 @@ export function AvatarUploader({
           aria-modal="true"
           data-lenis-prevent
           aria-label={locale === "bn" ? "প্রোফাইল ছবি ক্রপ" : "Crop Profile Photo"}
-          className="fixed inset-0 z-50 bg-[#141414]/70 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#16221F]/70 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
           <div className="w-full max-w-[400px] bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3">
-              <h3 className="text-[15px] font-bold text-[#141414]">
+              <h3 className="text-[15px] font-bold text-[#16221F]">
                 {locale === "bn" ? "প্রোফাইল ছবি সেট করুন" : "Adjust Profile Photo"}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close"
-                className="h-8 w-8 inline-flex items-center justify-center text-[#574D43] hover:text-[#141414]"
+                className="h-8 w-8 inline-flex items-center justify-center text-[#574D43] hover:text-[#16221F]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -251,7 +251,7 @@ export function AvatarUploader({
 
             {imageSrc ? (
               <div className="space-y-3">
-                <div className="relative mx-auto w-[256px] h-[256px] rounded-[2px] overflow-hidden border border-[#D8CEBD] bg-[#141414] cursor-grab active:cursor-grabbing touch-none">
+                <div className="relative mx-auto w-[256px] h-[256px] rounded-[2px] overflow-hidden border border-[#D8CEBD] bg-[#16221F] cursor-grab active:cursor-grabbing touch-none">
                   <canvas
                     ref={previewCanvasRef}
                     width={256}
@@ -279,7 +279,7 @@ export function AvatarUploader({
                   {/* Circular crop guide overlay */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#C8102E]/80 shadow-[0_0_0_9999px_rgba(22,34,31,0.45)]"
+                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#0F4C4B]/80 shadow-[0_0_0_9999px_rgba(22,34,31,0.45)]"
                   />
                 </div>
 
@@ -293,7 +293,7 @@ export function AvatarUploader({
                     value={zoom}
                     onChange={(e) => setZoom(parseFloat(e.target.value))}
                     aria-label={locale === "bn" ? "জুম" : "Zoom"}
-                    className="w-full accent-[#141414]"
+                    className="w-full accent-[#16221F]"
                   />
                 </div>
               </div>
@@ -302,7 +302,7 @@ export function AvatarUploader({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#D8CEBD] rounded-[2px] text-[13px] font-semibold text-[#141414] hover:border-[#141414]"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#D8CEBD] rounded-[2px] text-[13px] font-semibold text-[#16221F] hover:border-[#16221F]"
                 >
                   <Upload className="h-4 w-4" />
                   <span>{locale === "bn" ? "ছবি বেছে নিন" : "Choose Image"}</span>
@@ -326,7 +326,7 @@ export function AvatarUploader({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={saving}
-                  className="h-9 px-3 text-[12.5px] font-semibold text-[#574D43] hover:text-[#141414]"
+                  className="h-9 px-3 text-[12.5px] font-semibold text-[#574D43] hover:text-[#16221F]"
                 >
                   {locale === "bn" ? "অন্য ছবি" : "Change File"}
                 </button>
@@ -337,7 +337,7 @@ export function AvatarUploader({
                   type="button"
                   onClick={() => setModalOpen(false)}
                   disabled={saving}
-                  className="h-9 px-4 border border-[#D8CEBD] text-[12.5px] font-semibold text-[#141414] rounded-[2px] hover:border-[#141414]"
+                  className="h-9 px-4 border border-[#D8CEBD] text-[12.5px] font-semibold text-[#16221F] rounded-[2px] hover:border-[#16221F]"
                 >
                   {locale === "bn" ? "বাতিল" : "Cancel"}
                 </button>
@@ -346,7 +346,7 @@ export function AvatarUploader({
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="h-9 px-4 bg-[#141414] text-[#F5F1EA] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#C8102E] inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="h-9 px-4 bg-[#16221F] text-[#F5F1EA] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#0F4C4B] inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>{locale === "bn" ? "সেভ করুন" : "Save Photo"}</span>

@@ -74,8 +74,8 @@ export function ProfileSecurityTab({
   return (
     <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-5 sm:p-6 space-y-6">
       <div className="border-b border-[#D8CEBD] pb-3 flex items-center gap-2">
-        <ShieldCheck className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
-        <h2 className="text-[16px] font-bold text-[#141414]">
+        <ShieldCheck className="h-4 w-4 text-[#0F4C4B]" aria-hidden="true" />
+        <h2 className="text-[16px] font-bold text-[#16221F]">
           {locale === "bn" ? "নিরাপত্তা ও লগইন" : "Security & Sign In"}
         </h2>
       </div>
@@ -86,7 +86,7 @@ export function ProfileSecurityTab({
           <p className="text-[12px] text-[#574D43]">
             {locale === "bn" ? "সংযুক্ত অ্যাকাউন্ট মাধ্যম" : "Connected Sign-In Provider"}
           </p>
-          <p className="text-[14px] font-bold text-[#141414] mt-0.5">
+          <p className="text-[14px] font-bold text-[#16221F] mt-0.5">
             {isGoogle
               ? locale === "bn"
                 ? "Google অ্যাকাউন্ট (OAuth)"
@@ -109,7 +109,7 @@ export function ProfileSecurityTab({
 
       {/* Optional Password Update */}
       <form onSubmit={handlePasswordSubmit} className="space-y-4 max-w-[440px]">
-        <h3 className="text-[14px] font-bold text-[#141414] flex items-center gap-2">
+        <h3 className="text-[14px] font-bold text-[#16221F] flex items-center gap-2">
           <Lock className="h-4 w-4 text-[#574D43]" aria-hidden="true" />
           <span>
             {locale === "bn"
@@ -131,7 +131,7 @@ export function ProfileSecurityTab({
         )}
 
         <div className="space-y-1.5">
-          <label className="block text-[12.5px] font-semibold text-[#141414]">
+          <label className="block text-[12.5px] font-semibold text-[#16221F]">
             {locale === "bn" ? "নতুন পাসওয়ার্ড" : "New Password"}
           </label>
           <div className="relative">
@@ -140,13 +140,13 @@ export function ProfileSecurityTab({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full h-10 pl-3 pr-10 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#141414] focus:outline-none focus:border-[#141414]"
+              className="w-full h-10 pl-3 pr-10 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#16221F] focus:outline-none focus:border-[#16221F]"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#574D43] hover:text-[#141414]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#574D43] hover:text-[#16221F]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -154,7 +154,7 @@ export function ProfileSecurityTab({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[12.5px] font-semibold text-[#141414]">
+          <label className="block text-[12.5px] font-semibold text-[#16221F]">
             {locale === "bn" ? "পাসওয়ার্ড নিশ্চিত করুন" : "Confirm Password"}
           </label>
           <input
@@ -162,14 +162,14 @@ export function ProfileSecurityTab({
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#141414] focus:outline-none focus:border-[#141414]"
+            className="w-full h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#16221F] focus:outline-none focus:border-[#16221F]"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="h-10 px-5 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#C8102E] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
+          className="h-10 px-5 bg-[#16221F] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#0F4C4B] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{locale === "bn" ? "পাসওয়ার্ড সেভ করুন" : "Update Password"}</span>

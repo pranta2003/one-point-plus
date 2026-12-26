@@ -180,7 +180,7 @@ export function MobileNavDrawer() {
               <Link
                 href="/messages"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#B5161D] text-[#F5F1EA] text-[14px] font-semibold rounded-[2px] hover:bg-[#8F1016] transition-[background-color] duration-150"
+                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#0F4C4B] text-[#F5F1EA] text-[14px] font-semibold rounded-[2px] hover:bg-[#0A3837] transition-[background-color] duration-150"
               >
                 <MessageCircle
                   className="h-4 w-4"

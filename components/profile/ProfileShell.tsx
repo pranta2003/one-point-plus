@@ -116,8 +116,8 @@ export function ProfileShell({ user }: ProfileShellProps) {
               onClick={() => setActiveTab(tab.id)}
               className={`shrink-0 h-9 px-3.5 rounded-[2px] border text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                 active
-                  ? "bg-[#141414] text-[#F5F1EA] border-[#141414]"
-                  : "bg-[#FFFFFF] text-[#141414] border-[#D8CEBD] hover:border-[#141414]"
+                  ? "bg-[#16221F] text-[#F5F1EA] border-[#16221F]"
+                  : "bg-[#FFFFFF] text-[#16221F] border-[#D8CEBD] hover:border-[#16221F]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -140,13 +140,13 @@ export function ProfileShell({ user }: ProfileShellProps) {
                 onClick={() => setActiveTab(tab.id)}
                 className={`w-full h-10 px-3.5 rounded-[2px] text-[13px] font-semibold flex items-center gap-2.5 transition-colors ${
                   active
-                    ? "bg-[#141414] text-[#F5F1EA]"
-                    : "text-[#141414] hover:bg-[#FFF3E6]"
+                    ? "bg-[#16221F] text-[#F5F1EA]"
+                    : "text-[#16221F] hover:bg-[#FFF3E6]"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? "text-[#D42029]" : "text-[#574D43]"
+                    active ? "text-[#217C76]" : "text-[#574D43]"
                   }`}
                   strokeWidth={1.6}
                 />
@@ -191,8 +191,8 @@ export function ProfileShell({ user }: ProfileShellProps) {
           {activeTab === "messages" && (
             <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-6 space-y-4">
               <div className="border-b border-[#D8CEBD] pb-3 flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-[#C8102E]" />
-                <h2 className="text-[16px] font-bold text-[#141414]">
+                <MessageSquare className="h-4 w-4 text-[#0F4C4B]" />
+                <h2 className="text-[16px] font-bold text-[#16221F]">
                   {locale === "bn"
                     ? "ইন-অ্যাপ সাপোর্ট মেসেজ"
                     : "In-App Support Messages"}
@@ -205,7 +205,7 @@ export function ProfileShell({ user }: ProfileShellProps) {
               </p>
               <Link
                 href="/messages"
-                className="inline-flex items-center gap-2 h-10 px-5 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#C8102E] transition-colors"
+                className="inline-flex items-center gap-2 h-10 px-5 bg-[#16221F] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#0F4C4B] transition-colors"
               >
                 <span>
                   {locale === "bn" ? "মেসেজ ইনবক্স খুলুন" : "Open Direct Messages"}

@@ -14,10 +14,10 @@ interface ProfileOrdersTabProps {
 }
 
 const STATUS_STYLE: Record<string, string> = {
-  new: "bg-[#FFF3E6] text-[#141414] border-[#D8CEBD]",
+  new: "bg-[#FFF3E6] text-[#16221F] border-[#D8CEBD]",
   confirmed: "bg-emerald-50 text-emerald-800 border-emerald-200",
   shipped: "bg-amber-50 text-amber-800 border-amber-200",
-  delivered: "bg-[#141414] text-[#F5F1EA] border-[#141414]",
+  delivered: "bg-[#16221F] text-[#F5F1EA] border-[#16221F]",
   cancelled: "bg-red-50 text-red-700 border-red-200",
 };
 
@@ -35,8 +35,8 @@ export function ProfileOrdersTab({
   return (
     <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-5 sm:p-6 space-y-4">
       <div className="border-b border-[#D8CEBD] pb-3 flex items-center justify-between">
-        <h2 className="text-[16px] font-bold text-[#141414] flex items-center gap-2">
-          <Package className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
+        <h2 className="text-[16px] font-bold text-[#16221F] flex items-center gap-2">
+          <Package className="h-4 w-4 text-[#0F4C4B]" aria-hidden="true" />
           <span>{locale === "bn" ? "আমার অর্ডারসমূহ" : "My Orders"}</span>
         </h2>
         <span className="text-[12px] text-[#574D43] tabular-nums">
@@ -51,7 +51,7 @@ export function ProfileOrdersTab({
       ) : orders.length === 0 ? (
         <div className="py-12 text-center space-y-3">
           <ShoppingBag className="h-8 w-8 text-[#574D43] mx-auto" strokeWidth={1.5} />
-          <p className="text-[14px] font-medium text-[#141414]">
+          <p className="text-[14px] font-medium text-[#16221F]">
             {locale === "bn"
               ? "এখনো কোনো অর্ডার পাওয়া যায়নি"
               : "No orders found yet"}
@@ -63,7 +63,7 @@ export function ProfileOrdersTab({
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center h-9 px-5 bg-[#141414] text-[#F5F1EA] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#C8102E]"
+            className="inline-flex items-center justify-center h-9 px-5 bg-[#16221F] text-[#F5F1EA] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#0F4C4B]"
           >
             {locale === "bn" ? "শপিং শুরু করুন" : "Start Shopping"}
           </Link>
@@ -78,7 +78,7 @@ export function ProfileOrdersTab({
               {/* Daraz-style Order Card Top Bar */}
               <div className="px-4 py-2.5 bg-[#FFF3E6] border-b border-[#D8CEBD] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="font-brand font-bold text-[#141414] tabular-nums">
+                  <span className="font-brand font-bold text-[#16221F] tabular-nums">
                     {order.order_code}
                   </span>
                   <span className="text-[#574D43] tabular-nums">
@@ -123,7 +123,7 @@ export function ProfileOrdersTab({
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[13.5px] font-semibold text-[#141414] truncate">
+                          <p className="text-[13.5px] font-semibold text-[#16221F] truncate">
                             {locale === "bn"
                               ? item.product_name_bn
                               : item.product_name_en}
@@ -139,7 +139,7 @@ export function ProfileOrdersTab({
                       </div>
 
                       <div className="text-right shrink-0">
-                        <p className="text-[13px] font-bold text-[#141414] tabular-nums">
+                        <p className="text-[13px] font-bold text-[#16221F] tabular-nums">
                           {item.unit_price_tk !== null
                             ? formatPriceTk(item.unit_price_tk * item.qty, locale)
                             : formatPriceTk(null, locale)}
@@ -158,7 +158,7 @@ export function ProfileOrdersTab({
                     : "Open receipt for full invoice (live courier tracking coming soon)"}
                 </p>
                 <div className="flex items-center justify-between sm:justify-end gap-3">
-                  <span className="text-[13px] font-bold text-[#141414] tabular-nums">
+                  <span className="text-[13px] font-bold text-[#16221F] tabular-nums">
                     {locale === "bn" ? "সর্বমোট:" : "Total:"}{" "}
                     {formatPriceTk(order.total_tk, locale)}
                   </span>
@@ -166,7 +166,7 @@ export function ProfileOrdersTab({
                     href={`/order-confirmation/${encodeURIComponent(
                       order.order_code
                     )}`}
-                    className="h-8 px-3.5 bg-[#141414] text-[#F5F1EA] text-[12px] font-semibold rounded-[2px] hover:bg-[#C8102E] inline-flex items-center gap-1.5 transition-colors"
+                    className="h-8 px-3.5 bg-[#16221F] text-[#F5F1EA] text-[12px] font-semibold rounded-[2px] hover:bg-[#0F4C4B] inline-flex items-center gap-1.5 transition-colors"
                   >
                     <span>
                       {locale === "bn" ? "রসিদ দেখুন" : "View Receipt"}

@@ -41,19 +41,19 @@ export function ProfileOverviewTab({
       <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5 flex-1">
           <div className="flex items-center justify-between text-[13px]">
-            <span className="font-bold text-[#141414] inline-flex items-center gap-1.5">
-              <UserCheck className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
+            <span className="font-bold text-[#16221F] inline-flex items-center gap-1.5">
+              <UserCheck className="h-4 w-4 text-[#0F4C4B]" aria-hidden="true" />
               <span>
                 {locale === "bn" ? "প্রোফাইল সম্পূর্ণতা" : "Profile Completion"}
               </span>
             </span>
-            <span className="font-bold text-[#141414] tabular-nums">
+            <span className="font-bold text-[#16221F] tabular-nums">
               {completionPct}%
             </span>
           </div>
           <div className="h-1.5 w-full bg-[#FFF3E6] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#141414] transition-all duration-300"
+              className="h-full bg-[#16221F] transition-all duration-300"
               style={{ width: `${completionPct}%` }}
             />
           </div>
@@ -71,7 +71,7 @@ export function ProfileOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateTab("info")}
-          className="h-9 px-4 border border-[#141414] text-[#141414] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#141414] hover:text-[#F5F1EA] transition-colors shrink-0"
+          className="h-9 px-4 border border-[#16221F] text-[#16221F] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#16221F] hover:text-[#F5F1EA] transition-colors shrink-0"
         >
           {locale === "bn" ? "তথ্য আপডেট করুন" : "Edit Details"}
         </button>
@@ -80,14 +80,14 @@ export function ProfileOverviewTab({
       {/* Recent Order Card */}
       <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3">
-          <h2 className="text-[15px] font-bold text-[#141414] flex items-center gap-2">
-            <Package className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
+          <h2 className="text-[15px] font-bold text-[#16221F] flex items-center gap-2">
+            <Package className="h-4 w-4 text-[#0F4C4B]" aria-hidden="true" />
             <span>{locale === "bn" ? "সর্বশেষ অর্ডার" : "Recent Order"}</span>
           </h2>
           <button
             type="button"
             onClick={() => onNavigateTab("orders")}
-            className="text-[12.5px] font-semibold text-[#C8102E] hover:underline inline-flex items-center gap-1"
+            className="text-[12.5px] font-semibold text-[#0F4C4B] hover:underline inline-flex items-center gap-1"
           >
             <span>{locale === "bn" ? "সব অর্ডার" : "All Orders"}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -102,10 +102,10 @@ export function ProfileOverviewTab({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] p-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-brand text-[14px] font-bold text-[#141414]">
+                <span className="font-brand text-[14px] font-bold text-[#16221F]">
                   {latestOrder.order_code}
                 </span>
-                <span className="px-2 py-0.5 text-[11px] font-semibold uppercase rounded-[2px] bg-[#FFF3E6] text-[#141414]">
+                <span className="px-2 py-0.5 text-[11px] font-semibold uppercase rounded-[2px] bg-[#FFF3E6] text-[#16221F]">
                   {latestOrder.status}
                 </span>
               </div>
@@ -119,14 +119,14 @@ export function ProfileOverviewTab({
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-[15px] font-bold text-[#141414] tabular-nums">
+              <span className="text-[15px] font-bold text-[#16221F] tabular-nums">
                 {formatPriceTk(latestOrder.total_tk, locale)}
               </span>
               <Link
                 href={`/order-confirmation/${encodeURIComponent(
                   latestOrder.order_code
                 )}`}
-                className="h-9 px-3.5 bg-[#141414] text-[#F5F1EA] text-[12px] font-semibold rounded-[2px] inline-flex items-center hover:bg-[#C8102E] transition-colors"
+                className="h-9 px-3.5 bg-[#16221F] text-[#F5F1EA] text-[12px] font-semibold rounded-[2px] inline-flex items-center hover:bg-[#0F4C4B] transition-colors"
               >
                 {locale === "bn" ? "রসিদ দেখুন" : "View Receipt"}
               </Link>
@@ -142,7 +142,7 @@ export function ProfileOverviewTab({
             </p>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#C8102E] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0F4C4B] hover:underline"
             >
               <span>{locale === "bn" ? "কালেকশন দেখুন" : "Browse Collection"}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -156,10 +156,10 @@ export function ProfileOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateTab("info")}
-          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded-[2px] p-4 transition-colors space-y-1"
         >
-          <MapPin className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
-          <p className="text-[13.5px] font-bold text-[#141414]">
+          <MapPin className="h-4 w-4 text-[#0F4C4B]" aria-hidden="true" />
+          <p className="text-[13.5px] font-bold text-[#16221F]">
             {locale === "bn" ? "ডেলিভারি ঠিকানা" : "Delivery Address"}
           </p>
           <p className="text-[12px] text-[#574D43] truncate">
@@ -174,10 +174,10 @@ export function ProfileOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateTab("wishlist")}
-          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded-[2px] p-4 transition-colors space-y-1"
         >
-          <Heart className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
-          <p className="text-[13.5px] font-bold text-[#141414]">
+          <Heart className="h-4 w-4 text-[#0F4C4B]" aria-hidden="true" />
+          <p className="text-[13.5px] font-bold text-[#16221F]">
             {locale === "bn" ? "সংরক্ষিত পণ্য" : "Saved Wishlist"}
           </p>
           <p className="text-[12px] text-[#574D43]">
@@ -189,10 +189,10 @@ export function ProfileOverviewTab({
 
         <Link
           href="/messages"
-          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1 block"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded-[2px] p-4 transition-colors space-y-1 block"
         >
-          <MessageSquare className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
-          <p className="text-[13.5px] font-bold text-[#141414]">
+          <MessageSquare className="h-4 w-4 text-[#0F4C4B]" aria-hidden="true" />
+          <p className="text-[13.5px] font-bold text-[#16221F]">
             {locale === "bn" ? "ডাইরেক্ট সাপোর্ট" : "Direct Support"}
           </p>
           <p className="text-[12px] text-[#574D43] inline-flex items-center gap-1">

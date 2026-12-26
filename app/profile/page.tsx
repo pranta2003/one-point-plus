@@ -164,14 +164,14 @@ export default function ProfilePage() {
   };
 
   const inputClass =
-    "w-full h-11 bg-[#FFFFFF] border border-[#D8CEBD] rounded-xl text-[14px] text-[#141414] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#141414] focus:ring-2 focus:ring-[#141414]/10";
+    "w-full h-11 bg-[#FFFFFF] border border-[#D8CEBD] rounded-xl text-[14px] text-[#16221F] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#16221F] focus:ring-2 focus:ring-[#16221F]/10";
 
   if (!user) {
     return (
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6 py-10 sm:py-16">
         <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
           {/* Left Panel (Desktop Only): Editorial Menswear Photo */}
-          <div className="hidden md:flex md:col-span-5 relative bg-[#141414] overflow-hidden flex-col justify-between p-8 text-[#F5F1EA]">
+          <div className="hidden md:flex md:col-span-5 relative bg-[#16221F] overflow-hidden flex-col justify-between p-8 text-[#F5F1EA]">
             <img
               src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80"
               alt="One Point Plus Editorial Menswear"
@@ -179,7 +179,7 @@ export default function ProfilePage() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#141414]/95 via-[#141414]/45 to-[#141414]/30"
+              className="absolute inset-0 bg-gradient-to-t from-[#16221F]/95 via-[#16221F]/45 to-[#16221F]/30"
             />
             <div className="relative z-10 flex items-center gap-2.5">
               <img
@@ -195,7 +195,7 @@ export default function ProfilePage() {
             </div>
 
             <div className="relative z-10 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#D42029]">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#217C76]">
                 {locale === "bn" ? "মেনস ও বেবি কালেকশন" : "Menswear & Baby Edit"}
               </p>
               <h2 className="text-[24px] font-bold leading-snug text-[#F5F1EA]">
@@ -239,7 +239,7 @@ export default function ProfilePage() {
                     className="space-y-5"
                   >
                     <div className="space-y-1">
-                      <h1 className="text-[26px] font-bold tracking-tight text-[#141414]">
+                      <h1 className="text-[26px] font-bold tracking-tight text-[#16221F]">
                         {locale === "bn" ? "লগইন" : "Sign In"}
                       </h1>
                       <p className="text-[13px] text-[#525252]">
@@ -253,7 +253,7 @@ export default function ProfilePage() {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="signin-identifier"
-                          className="block text-[12.5px] font-semibold text-[#141414]"
+                          className="block text-[12.5px] font-semibold text-[#16221F]"
                         >
                           {locale === "bn" ? "ইমেইল বা মোবাইল নম্বর" : "Email or BD Mobile"}
                         </label>
@@ -278,7 +278,7 @@ export default function ProfilePage() {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="signin-password"
-                          className="block text-[12.5px] font-semibold text-[#141414]"
+                          className="block text-[12.5px] font-semibold text-[#16221F]"
                         >
                           {locale === "bn" ? "পাসওয়ার্ড" : "Password"}
                         </label>
@@ -304,7 +304,7 @@ export default function ProfilePage() {
                                   ? "পাসওয়ার্ড দেখুন"
                                   : "Show password"
                             }
-                            className="absolute right-3 top-3 text-[#737373] hover:text-[#141414]"
+                            className="absolute right-3 top-3 text-[#737373] hover:text-[#16221F]"
                           >
                             {showPassword ? (
                               <EyeOff className="h-4 w-4" />
@@ -318,7 +318,7 @@ export default function ProfilePage() {
                       <button
                         type="submit"
                         disabled={loading || googleLoading}
-                        className="w-full h-11 bg-[#141414] text-[#F5F1EA] font-semibold rounded-xl text-[14px] hover:bg-[#242424] active:scale-[0.99] transition-all disabled:opacity-50"
+                        className="w-full h-11 bg-[#16221F] text-[#F5F1EA] font-semibold rounded-xl text-[14px] hover:bg-[#242424] active:scale-[0.99] transition-all disabled:opacity-50"
                       >
                         {loading
                           ? locale === "bn"
@@ -365,7 +365,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#C8102E]"
+                        className="font-semibold text-[#16221F] underline underline-offset-4 hover:text-[#0F4C4B]"
                       >
                         {locale === "bn" ? "নতুন অ্যাকাউন্ট খুলুন" : "Create account"}
                       </button>
@@ -381,7 +381,7 @@ export default function ProfilePage() {
                     className="space-y-5"
                   >
                     <div className="space-y-1">
-                      <h1 className="text-[26px] font-bold tracking-tight text-[#141414]">
+                      <h1 className="text-[26px] font-bold tracking-tight text-[#16221F]">
                         {locale === "bn" ? "নতুন অ্যাকাউন্ট" : "Create Account"}
                       </h1>
                       <p className="text-[13px] text-[#525252]">
@@ -395,7 +395,7 @@ export default function ProfilePage() {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="signup-name"
-                          className="block text-[12.5px] font-semibold text-[#141414]"
+                          className="block text-[12.5px] font-semibold text-[#16221F]"
                         >
                           {locale === "bn" ? "পূর্ণ নাম" : "Full Name"}
                         </label>
@@ -420,7 +420,7 @@ export default function ProfilePage() {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="signup-identifier"
-                          className="block text-[12.5px] font-semibold text-[#141414]"
+                          className="block text-[12.5px] font-semibold text-[#16221F]"
                         >
                           {locale === "bn" ? "ইমেইল বা মোবাইল নম্বর" : "Email or BD Mobile"}
                         </label>
@@ -447,7 +447,7 @@ export default function ProfilePage() {
                       <div className="space-y-1.5">
                         <label
                           htmlFor="signup-password"
-                          className="block text-[12.5px] font-semibold text-[#141414]"
+                          className="block text-[12.5px] font-semibold text-[#16221F]"
                         >
                           {locale === "bn" ? "পাসওয়ার্ড" : "Password"}
                         </label>
@@ -477,7 +477,7 @@ export default function ProfilePage() {
                                   ? "পাসওয়ার্ড দেখুন"
                                   : "Show password"
                             }
-                            className="absolute right-3 top-3 text-[#737373] hover:text-[#141414]"
+                            className="absolute right-3 top-3 text-[#737373] hover:text-[#16221F]"
                           >
                             {showPassword ? (
                               <EyeOff className="h-4 w-4" />
@@ -491,7 +491,7 @@ export default function ProfilePage() {
                       <button
                         type="submit"
                         disabled={loading || googleLoading}
-                        className="w-full h-11 bg-[#141414] text-[#F5F1EA] font-semibold rounded-xl text-[14px] hover:bg-[#242424] active:scale-[0.99] transition-all disabled:opacity-50"
+                        className="w-full h-11 bg-[#16221F] text-[#F5F1EA] font-semibold rounded-xl text-[14px] hover:bg-[#242424] active:scale-[0.99] transition-all disabled:opacity-50"
                       >
                         {loading
                           ? locale === "bn"
@@ -538,7 +538,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#C8102E]"
+                        className="font-semibold text-[#16221F] underline underline-offset-4 hover:text-[#0F4C4B]"
                       >
                         {locale === "bn" ? "লগইন করুন" : "Sign in"}
                       </button>

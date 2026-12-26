@@ -55,7 +55,7 @@ export function OrderConfirmationView({
           strokeWidth={1.5}
           aria-hidden="true"
         />
-        <h1 className="text-[22px] font-bold text-[#141414]">
+        <h1 className="text-[22px] font-bold text-[#16221F]">
           {locale === "bn"
             ? `অর্ডার (${orderCode}) পাওয়া যায়নি`
             : `Order (${orderCode}) not found`}
@@ -68,7 +68,7 @@ export function OrderConfirmationView({
         <div className="flex flex-wrap justify-center gap-3 pt-1">
           <Link
             href="/messages"
-            className="h-10 px-5 inline-flex items-center justify-center gap-2 bg-[#141414] text-[#F5F1EA] hover:bg-[#C8102E] text-[13px] font-semibold rounded-[2px] transition-colors"
+            className="h-10 px-5 inline-flex items-center justify-center gap-2 bg-[#16221F] text-[#F5F1EA] hover:bg-[#0F4C4B] text-[13px] font-semibold rounded-[2px] transition-colors"
           >
             <MessageSquare className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span>
@@ -77,7 +77,7 @@ export function OrderConfirmationView({
           </Link>
           <Link
             href="/shop"
-            className="h-10 px-5 inline-flex items-center justify-center border border-[#D8CEBD] bg-[#FFFFFF] text-[#141414] hover:border-[#141414] text-[13px] font-semibold rounded-[2px] transition-colors"
+            className="h-10 px-5 inline-flex items-center justify-center border border-[#D8CEBD] bg-[#FFFFFF] text-[#16221F] hover:border-[#16221F] text-[13px] font-semibold rounded-[2px] transition-colors"
           >
             {locale === "bn" ? "শপে ফিরে যান" : "Continue Shopping"}
           </Link>
@@ -122,7 +122,7 @@ export function OrderConfirmationView({
           <div className="flex flex-col sm:flex-row gap-2.5 print:hidden">
             <Link
               href={`/messages?order=${encodeURIComponent(order.order_code)}`}
-              className="flex-1 h-10 inline-flex items-center justify-center gap-2 bg-[#141414] text-[#F5F1EA] hover:bg-[#C8102E] text-[13px] font-semibold rounded-[2px] transition-colors"
+              className="flex-1 h-10 inline-flex items-center justify-center gap-2 bg-[#16221F] text-[#F5F1EA] hover:bg-[#0F4C4B] text-[13px] font-semibold rounded-[2px] transition-colors"
             >
               <MessageSquare className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
               <span>
@@ -134,7 +134,7 @@ export function OrderConfirmationView({
 
             <Link
               href="/shop"
-              className="flex-1 h-10 inline-flex items-center justify-center border border-[#D8CEBD] bg-[#FFFBF4] text-[#141414] hover:border-[#141414] text-[13px] font-semibold rounded-[2px] transition-colors"
+              className="flex-1 h-10 inline-flex items-center justify-center border border-[#D8CEBD] bg-[#FFFBF4] text-[#16221F] hover:border-[#16221F] text-[13px] font-semibold rounded-[2px] transition-colors"
             >
               {locale === "bn" ? "আরও কেনাকাটা করুন" : "Continue Shopping"}
             </Link>
