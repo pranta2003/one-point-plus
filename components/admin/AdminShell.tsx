@@ -1,221 +1,399 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Package, ShoppingBag, BookOpen, Settings, Key, ArrowLeft, TrendingUp, MessageSquare } from "lucide-react";
-import { api } from "@/lib/api";
+import {
+  Activity,
+  ArrowLeft,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Package,
+  Settings,
+  ShoppingBag,
+  ShoppingCart,
+  Users,
+  X,
+} from "lucide-react";
+import { adminApi, getAdminToken, onAdminUnauthorized } from "@/lib/adminApi";
+import type { AdminUser } from "@/types/admin";
 import { useStore } from "@/context/StoreProvider";
-import { AdminProductsTab } from "./AdminProductsTab";
+import { AdminLogin } from "./AdminLogin";
+import { AdminOverviewTab } from "./AdminOverviewTab";
 import { AdminOrdersTab } from "./AdminOrdersTab";
-import { AdminPostsTab } from "./AdminPostsTab";
-import { AdminSettingsTab } from "./AdminSettingsTab";
+import { AdminProductsTab } from "./AdminProductsTab";
+import { AdminCustomersTab } from "./AdminCustomersTab";
+import { AdminCartsTab } from "./AdminCartsTab";
 import { AdminMessagesTab } from "./AdminMessagesTab";
+import { AdminLogsTab } from "./AdminLogsTab";
+import { AdminSettingsTab } from "./AdminSettingsTab";
 
-type AdminTab = "products" | "orders" | "posts" | "messages" | "settings";
+export type AdminSection =
+  | "overview"
+  | "orders"
+  | "products"
+  | "customers"
+  | "carts"
+  | "messages"
+  | "logs"
+  | "settings";
 
 export function AdminShell() {
-  const { locale } = useStore();
+  const { locale, setLocale } = useStore();
   const isEn = locale === "en";
-  const [activeTab, setActiveTab] = useState<AdminTab>("products");
-  const [adminKey, setAdminKey] = useState("");
-  const [showKeyInput, setShowKeyInput] = useState(false);
 
-  const [stats, setStats] = useState({
-    totalProducts: 0,
-    pendingOrders: 0,
-    totalRevenue: 0,
-    publishedPosts: 0,
-  });
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const [sessionMessage, setSessionMessage] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<AdminSection>("overview");
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-  const loadStats = async () => {
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [lowStockCount, setLowStockCount] = useState(0);
+  const [newOrdersCount, setNewOrdersCount] = useState(0);
+
+  const refreshBadges = useCallback(async () => {
     try {
-      const [prodRes, orders, posts] = await Promise.all([
-        api.getProducts({ include_inactive: true } as any),
-        api.getAdminOrders(undefined, adminKey),
-        api.getPosts(),
-      ]);
-
-      const pending = orders.filter((o) => o.status === "new").length;
-      const revenue = orders
-        .filter((o) => o.status === "delivered" || o.status === "confirmed")
-        .reduce((sum, o) => sum + o.total_tk, 0);
-
-      setStats({
-        totalProducts: prodRes.items.length,
-        pendingOrders: pending,
-        totalRevenue: revenue,
-        publishedPosts: posts.length,
-      });
+      const ov = await adminApi.getOverview();
+      setUnreadMessages(ov.unread_open_messages || 0);
+      setLowStockCount(ov.low_stock_count || 0);
+      setNewOrdersCount(
+        (ov.order_counts_by_status?.new || 0) + (ov.order_counts_by_status?.pending || 0)
+      );
     } catch {
-      // fallback
+      // ignore badge fetch errors
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadStats();
-  }, [adminKey]);
+    const unsubscribe = onAdminUnauthorized(() => {
+      setAdminUser(null);
+      setSessionMessage(
+        isEn
+          ? "Your admin session expired. Please sign in again."
+          : "আপনার অ্যাডমিন সেশন শেষ হয়েছে। আবার সাইন ইন করুন।"
+      );
+    });
+    return unsubscribe;
+  }, [isEn]);
 
-  return (
-    <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-6 sm:py-8 space-y-6">
-      {/* Top Header & Store Link */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>{isEn ? "Back to Store" : "স্টোরে ফিরে যান (Back to Store)"}</span>
-            </Link>
-          </div>
-          <h1 className="text-[24px] sm:text-[28px] font-bold text-[var(--color-text)]">
-            One Point Plus : Owner Admin Console
-          </h1>
+  useEffect(() => {
+    let mounted = true;
+    const token = getAdminToken();
+    if (!token) {
+      setCheckingAuth(false);
+      return;
+    }
+
+    adminApi
+      .getMe()
+      .then((res) => {
+        if (!mounted) return;
+        setAdminUser(res.admin);
+        setSessionMessage(null);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        adminApi.logout();
+        setAdminUser(null);
+      })
+      .finally(() => {
+        if (mounted) setCheckingAuth(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (adminUser) {
+      refreshBadges();
+    }
+  }, [adminUser, refreshBadges]);
+
+  const handleLogout = () => {
+    adminApi.logout();
+    setAdminUser(null);
+    setSessionMessage(null);
+    setMobileDrawerOpen(false);
+  };
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-[calc(100vh-104px)] bg-[#FAF7F2] flex items-center justify-center p-6">
+        <div className="bg-[#FFFDF9] border border-[#DFD8CA] px-6 py-4 rounded-[2px] text-[13px] font-medium text-[#555C56]">
+          {isEn ? "Verifying admin session..." : "অ্যাডমিন সেশন যাচাই করা হচ্ছে..."}
         </div>
+      </div>
+    );
+  }
 
-        <div className="flex items-center gap-3">
+  if (!adminUser) {
+    return (
+      <AdminLogin
+        sessionMessage={sessionMessage}
+        onSuccess={(admin) => {
+          setAdminUser(admin);
+          setSessionMessage(null);
+          setActiveTab("overview");
+        }}
+      />
+    );
+  }
+
+  const navItems: Array<{
+    id: AdminSection;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+    badgeTone?: "gold" | "alert";
+  }> = [
+    {
+      id: "overview",
+      label: isEn ? "Overview" : "ওভারভিউ",
+      icon: LayoutDashboard,
+    },
+    {
+      id: "orders",
+      label: isEn ? "Orders & Transactions" : "অর্ডার ও লেনদেন",
+      icon: ShoppingBag,
+      badge: newOrdersCount > 0 ? newOrdersCount : undefined,
+      badgeTone: "gold",
+    },
+    {
+      id: "products",
+      label: isEn ? "Products & Inventory" : "পণ্য ও ইনভেন্টরি",
+      icon: Package,
+      badge: lowStockCount > 0 ? lowStockCount : undefined,
+      badgeTone: "alert",
+    },
+    {
+      id: "customers",
+      label: isEn ? "Customers CRM" : "কাস্টমার CRM",
+      icon: Users,
+    },
+    {
+      id: "carts",
+      label: isEn ? "Live & Abandoned Carts" : "লাইভ ও পরিত্যক্ত কার্ট",
+      icon: ShoppingCart,
+    },
+    {
+      id: "messages",
+      label: isEn ? "Messages" : "গ্রাহক বার্তা",
+      icon: MessageSquare,
+      badge: unreadMessages > 0 ? unreadMessages : undefined,
+      badgeTone: "alert",
+    },
+    {
+      id: "logs",
+      label: isEn ? "Logs & Growth" : "লগ ও গ্রোথ",
+      icon: Activity,
+    },
+    {
+      id: "settings",
+      label: isEn ? "Settings" : "সেটিংস",
+      icon: Settings,
+    },
+  ];
+
+  const activeNav = navItems.find((n) => n.id === activeTab);
+
+  const renderSidebarContent = (isMobile = false) => (
+    <div className="flex flex-col h-full bg-[#16221F] text-[#FAF7F2]">
+      <div className="px-5 py-5 border-b border-[#23342E] flex items-center justify-between">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9B44A]">
+            One Point Plus
+          </p>
+          <p className="text-[15px] font-bold tracking-tight text-[#FAF7F2] mt-0.5">
+            {isEn ? "Operations Console" : "অপারেশনস কনসোল"}
+          </p>
+        </div>
+        {isMobile && (
           <button
             type="button"
-            onClick={() => setShowKeyInput((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[13px] font-semibold text-[var(--color-text)] hover:border-[var(--color-border-strong)]"
+            onClick={() => setMobileDrawerOpen(false)}
+            aria-label={isEn ? "Close navigation" : "মেনু বন্ধ করুন"}
+            className="h-8 w-8 flex items-center justify-center rounded-[2px] text-[#FAF7F2]/80 hover:text-[#FAF7F2] hover:bg-[#23342E]"
           >
-            <Key className="h-4 w-4 text-[var(--color-text-muted)]" />
-            <span>{adminKey ? "Admin Key Set" : "Enter Admin Key"}</span>
+            <X className="h-5 w-5" />
+          </button>
+        )}
+      </div>
+
+      <nav
+        className="flex-1 px-3 py-4 space-y-1 overflow-y-auto"
+        data-lenis-prevent
+      >
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(item.id);
+                if (isMobile) setMobileDrawerOpen(false);
+              }}
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[2px] text-[13px] font-medium transition-colors text-left ${
+                active
+                  ? "bg-[#23342E] text-[#FAF7F2] border-l-2 border-[#D9B44A]"
+                  : "text-[#FAF7F2]/75 hover:text-[#FAF7F2] hover:bg-[#23342E]/60 border-l-2 border-transparent"
+              }`}
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? "text-[#D9B44A]" : "text-[#FAF7F2]/70"
+                  }`}
+                />
+                <span className="truncate">{item.label}</span>
+              </span>
+              {item.badge !== undefined && (
+                <span
+                  className={`px-1.5 py-0.5 text-[10px] font-bold rounded-[2px] tabular-nums shrink-0 ${
+                    item.badgeTone === "alert"
+                      ? "bg-[#8B3A2B] text-[#FAF7F2]"
+                      : "bg-[#D9B44A] text-[#16221F]"
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-[#23342E] space-y-3">
+        <div className="bg-[#23342E]/80 border border-[#D9B44A]/25 rounded-[2px] px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-semibold text-[#FAF7F2] truncate">
+              {adminUser.display_name || adminUser.username}
+            </span>
+            <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#D9B44A] text-[#16221F] rounded-[2px] shrink-0">
+              {adminUser.role || "OWNER"}
+            </span>
+          </div>
+          <p className="text-[11px] text-[#FAF7F2]/65 mt-0.5 truncate">
+            @{adminUser.username}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 border border-[#FAF7F2]/20 hover:border-[#FAF7F2]/40 rounded-[2px] text-[12px] font-medium text-[#FAF7F2]/85 hover:text-[#FAF7F2]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>{isEn ? "Store" : "স্টোর"}</span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 bg-[#8B3A2B] hover:bg-[#6E2C20] rounded-[2px] text-[12px] font-semibold text-[#FAF7F2]"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>{isEn ? "Sign Out" : "লগ আউট"}</span>
           </button>
         </div>
       </div>
+    </div>
+  );
 
-      {showKeyInput && (
-        <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] p-4 rounded-[var(--radius-sm)] flex items-center gap-3">
-          <span className="text-[13px] font-semibold text-[var(--color-text)]">Admin Key (x-admin-key):</span>
-          <input aria-label="Enter secret admin key..."
-            type="password"
-            value={adminKey}
-            onChange={(e) => setAdminKey(e.target.value)}
-            placeholder="Enter secret admin key..."
-            className="flex-1 h-9 px-3 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[13px]" />
-          <button
-            type="button"
-            onClick={() => setShowKeyInput(false)}
-            className="h-9 px-4 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] rounded-[var(--radius-sm)] text-[12px] font-semibold"
-          >
-            Done
-          </button>
+  return (
+    <div className="min-h-[calc(100vh-104px)] bg-[#FAF7F2] text-[#1E2421] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block w-[260px] shrink-0 border-r border-[#DFD8CA] print:hidden">
+        <div className="sticky top-[104px] h-[calc(100vh-104px)]">
+          {renderSidebarContent(false)}
+        </div>
+      </aside>
+
+      {/* Mobile Slide-Over Drawer */}
+      {mobileDrawerOpen && (
+        <div className="fixed inset-0 z-[70] lg:hidden flex print:hidden">
+          <div
+            className="fixed inset-0 bg-[#16221F]/60"
+            onClick={() => setMobileDrawerOpen(false)}
+          />
+          <div className="relative w-[280px] max-w-[85vw] h-full z-10 shadow-xl">
+            {renderSidebarContent(true)}
+          </div>
         </div>
       )}
 
-      {/* KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] p-4 rounded-[var(--radius-sm)] space-y-1">
-          <p className="text-[12px] font-semibold text-[var(--color-text-muted)] flex items-center gap-1.5">
-            <Package className="h-4 w-4 text-[var(--color-pine)]" /> Total Products
-          </p>
-          <p className="text-[24px] font-bold text-[var(--color-text)] tabular-nums">{stats.totalProducts}</p>
-        </div>
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Bar */}
+        <header className="bg-[#FFFDF9] border-b border-[#DFD8CA] px-4 sm:px-6 h-14 flex items-center justify-between gap-3 print:hidden">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label={isEn ? "Open navigation" : "মেনু খুলুন"}
+              className="lg:hidden h-9 w-9 flex items-center justify-center border border-[#DFD8CA] rounded-[2px] text-[#16221F] hover:bg-[#F3EFE6]"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <h1 className="text-[16px] sm:text-[18px] font-bold text-[#1E2421] truncate">
+              {activeNav?.label}
+            </h1>
+          </div>
 
-        <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] p-4 rounded-[var(--radius-sm)] space-y-1">
-          <p className="text-[12px] font-semibold text-[var(--color-text-muted)] flex items-center gap-1.5">
-            <ShoppingBag className="h-4 w-4 text-[var(--color-pine)]" /> Pending Orders (New)
-          </p>
-          <p className="text-[24px] font-bold text-[var(--color-text)] tabular-nums">{stats.pendingOrders}</p>
-        </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="inline-flex items-center border border-[#DFD8CA] bg-[#FAF7F2] rounded-[2px] p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setLocale("bn")}
+                className={`px-2 py-1 rounded-[2px] transition-colors ${
+                  locale === "bn"
+                    ? "bg-[#16221F] text-[#FAF7F2]"
+                    : "text-[#555C56] hover:text-[#16221F]"
+                }`}
+              >
+                বাং
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale("en")}
+                className={`px-2 py-1 rounded-[2px] transition-colors ${
+                  locale === "en"
+                    ? "bg-[#16221F] text-[#FAF7F2]"
+                    : "text-[#555C56] hover:text-[#16221F]"
+                }`}
+              >
+                EN
+              </button>
+            </div>
+          </div>
+        </header>
 
-        <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] p-4 rounded-[var(--radius-sm)] space-y-1">
-          <p className="text-[12px] font-semibold text-[var(--color-text-muted)] flex items-center gap-1.5">
-            <TrendingUp className="h-4 w-4 text-[var(--color-pine)]" /> Total Revenue (Confirmed/Delivered)
-          </p>
-          <p className="text-[24px] font-bold text-[var(--color-text)] tabular-nums">{stats.totalRevenue} Tk</p>
-        </div>
-
-        <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] p-4 rounded-[var(--radius-sm)] space-y-1">
-          <p className="text-[12px] font-semibold text-[var(--color-text-muted)] flex items-center gap-1.5">
-            <BookOpen className="h-4 w-4 text-[var(--color-pine)]" /> Published Posts
-          </p>
-          <p className="text-[24px] font-bold text-[var(--color-text)] tabular-nums">{stats.publishedPosts}</p>
-        </div>
-      </div>
-
-      {/* Tab Navigation */}
-      <div className="flex border-b border-[var(--color-border)] overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => setActiveTab("products")}
-          className={`flex items-center gap-2 px-6 py-3 text-[14px] font-semibold whitespace-nowrap border-b-2 transition-[border-color,color] ${
-            activeTab === "products"
-              ? "border-[var(--color-pine)] text-[var(--color-pine)] bg-[var(--color-surface)]/40"
-              : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-          }`}
-        >
-          <Package className="h-4 w-4" />
-          <span>{isEn ? "Products" : "পণ্য (Products)"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("orders")}
-          className={`flex items-center gap-2 px-6 py-3 text-[14px] font-semibold whitespace-nowrap border-b-2 transition-[border-color,color] ${
-            activeTab === "orders"
-              ? "border-[var(--color-pine)] text-[var(--color-pine)] bg-[var(--color-surface)]/40"
-              : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-          }`}
-        >
-          <ShoppingBag className="h-4 w-4" />
-          <span>{isEn ? "Orders" : "অর্ডার (Orders)"}</span>
-          {stats.pendingOrders > 0 && (
-            <span className="ml-1 px-1.5 py-0.5 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] rounded-full text-[11px] tabular-nums">
-              {stats.pendingOrders}
-            </span>
+        {/* Active Tab Viewport */}
+        <div className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+          {activeTab === "overview" && (
+            <AdminOverviewTab
+              onNavigate={(tab) => setActiveTab(tab)}
+              onBadgesRefresh={refreshBadges}
+            />
           )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("posts")}
-          className={`flex items-center gap-2 px-6 py-3 text-[14px] font-semibold whitespace-nowrap border-b-2 transition-[border-color,color] ${
-            activeTab === "posts"
-              ? "border-[var(--color-pine)] text-[var(--color-pine)] bg-[var(--color-surface)]/40"
-              : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-          }`}
-        >
-          <BookOpen className="h-4 w-4" />
-          <span>{isEn ? "Fabric Guide & Posts" : "ফ্যাব্রিক গাইড ও পোস্ট (Posts)"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("messages")}
-          className={`flex items-center gap-2 px-6 py-3 text-[14px] font-semibold whitespace-nowrap border-b-2 transition-[border-color,color] ${
-            activeTab === "messages"
-              ? "border-[var(--color-pine)] text-[var(--color-pine)] bg-[var(--color-surface)]/40"
-              : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-          }`}
-        >
-          <MessageSquare className="h-4 w-4" />
-          <span>{isEn ? "Customer Messages" : "গ্রাহক বার্তা (Messages)"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("settings")}
-          className={`flex items-center gap-2 px-6 py-3 text-[14px] font-semibold whitespace-nowrap border-b-2 transition-[border-color,color] ${
-            activeTab === "settings"
-              ? "border-[var(--color-pine)] text-[var(--color-pine)] bg-[var(--color-surface)]/40"
-              : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-          }`}
-        >
-          <Settings className="h-4 w-4" />
-          <span>{isEn ? "Settings" : "সেটিংস (Settings)"}</span>
-        </button>
-      </div>
-
-      {/* Tab Content */}
-      <div className="pt-2">
-        {activeTab === "products" && <AdminProductsTab adminKey={adminKey} onRefreshStats={loadStats} />}
-        {activeTab === "orders" && <AdminOrdersTab adminKey={adminKey} onRefreshStats={loadStats} />}
-        {activeTab === "posts" && <AdminPostsTab adminKey={adminKey} onRefreshStats={loadStats} />}
-        {activeTab === "messages" && <AdminMessagesTab adminKey={adminKey} onRefreshStats={loadStats} />}
-        {activeTab === "settings" && <AdminSettingsTab adminKey={adminKey} onSettingsUpdated={loadStats} />}
+          {activeTab === "orders" && (
+            <AdminOrdersTab onRefreshStats={refreshBadges} />
+          )}
+          {activeTab === "products" && (
+            <AdminProductsTab onRefreshStats={refreshBadges} />
+          )}
+          {activeTab === "customers" && <AdminCustomersTab />}
+          {activeTab === "carts" && <AdminCartsTab />}
+          {activeTab === "messages" && (
+            <AdminMessagesTab onRefreshStats={refreshBadges} />
+          )}
+          {activeTab === "logs" && <AdminLogsTab />}
+          {activeTab === "settings" && <AdminSettingsTab />}
+        </div>
       </div>
     </div>
   );

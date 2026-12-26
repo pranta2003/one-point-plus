@@ -1,207 +1,393 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import type { SiteSettings } from "@/types";
-import { api } from "@/lib/api";
+import React, { useEffect, useState } from "react";
+import { Lock, Save, Settings } from "lucide-react";
+import { adminApi } from "@/lib/adminApi";
+import type { AdminStoreSettings } from "@/types/admin";
+import { useStore } from "@/context/StoreProvider";
 
-interface AdminSettingsTabProps {
-  adminKey?: string;
-  onSettingsUpdated?: () => void;
-}
+export function AdminSettingsTab() {
+  const { locale } = useStore();
+  const isEn = locale === "en";
 
-export function AdminSettingsTab({ adminKey, onSettingsUpdated }: AdminSettingsTabProps) {
-  const [settings, setSettings] = useState<SiteSettings>({
-    brand_name: "One Point Plus",
-    facebook_page_id: "1571746892679063",
-    facebook_page_url: "https://www.facebook.com/profile.php?id=1571746892679063",
-    delivery_inside_dhaka_tk: 80,
-    delivery_outside_dhaka_tk: 120,
-    announcement_bar_bn: "সারা দেশে ক্যাশ অন ডেলিভারি · ঢাকার ভিতরে ৮০ টাকা · বাইরে ১২০ টাকা",
-    active_season: "winter",
-    contact_phone: null,
-    whatsapp_number: null,
-    shop_address: null,
+  const [settings, setSettings] = useState<AdminStoreSettings>({
+    id: "default",
+    delivery_inside_dhaka: 80,
+    delivery_outside_dhaka: 120,
+    cod_enabled: true,
+    announcement_en:
+      "Cash on Delivery nationwide · Inside Dhaka 80 Tk · Outside Dhaka 120 Tk",
+    announcement_bn:
+      "সারা দেশে ক্যাশ অন ডেলিভারি · ঢাকার ভিতরে ৮০ টাকা · বাইরে ১২০ টাকা",
+    support_phone: "",
+    support_email: "",
+    default_low_stock: 5,
   });
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
+  const [settingsErr, setSettingsErr] = useState<string | null>(null);
+
+  // Change Password form
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPw, setChangingPw] = useState(false);
+  const [pwMsg, setPwMsg] = useState<string | null>(null);
+  const [pwErr, setPwErr] = useState<string | null>(null);
 
   useEffect(() => {
-    api
+    adminApi
       .getSettings()
       .then((s) => setSettings(s))
-      .catch(() => undefined)
+      .catch((err) =>
+        setSettingsErr(
+          err instanceof Error ? err.message : "Failed to load settings."
+        )
+      )
       .finally(() => setLoading(false));
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    setMessage(null);
+    setSettingsMsg(null);
+    setSettingsErr(null);
     try {
-      const updated = await api.updateSettings(settings, adminKey);
+      const updated = await adminApi.updateSettings({
+        delivery_inside_dhaka: Number(settings.delivery_inside_dhaka),
+        delivery_outside_dhaka: Number(settings.delivery_outside_dhaka),
+        cod_enabled: settings.cod_enabled,
+        announcement_en: settings.announcement_en,
+        announcement_bn: settings.announcement_bn,
+        support_phone: settings.support_phone || null,
+        support_email: settings.support_email || null,
+        default_low_stock: Number(settings.default_low_stock),
+      });
       setSettings(updated);
-      setMessage("সেটিংস সফলভাবে আপডেট করা হয়েছে!");
-      onSettingsUpdated?.();
-    } catch (err: any) {
-      setMessage(err?.message || "সেটিংস আপডেট করতে সমস্যা হয়েছে");
+      setSettingsMsg(
+        isEn
+          ? "Store settings saved and published."
+          : "স্টোর সেটিংস সফলভাবে সংরক্ষিত হয়েছে।"
+      );
+    } catch (err) {
+      setSettingsErr(
+        err instanceof Error
+          ? err.message
+          : isEn
+            ? "Failed to save settings."
+            : "সেটিংস সংরক্ষণ ব্যর্থ হয়েছে।"
+      );
     } finally {
       setSaving(false);
     }
   };
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPwMsg(null);
+    setPwErr(null);
+
+    if (newPassword.length < 12) {
+      setPwErr(
+        isEn
+          ? "New password must be at least 12 characters."
+          : "নতুন পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের হতে হবে।"
+      );
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwErr(
+        isEn
+          ? "New password and confirmation do not match."
+          : "নতুন পাসওয়ার্ড ও কনফার্মেশন মিলছে না।"
+      );
+      return;
+    }
+
+    setChangingPw(true);
+    try {
+      const res = await adminApi.changePassword(currentPassword, newPassword);
+      setPwMsg(
+        res.message ||
+          (isEn ? "Password updated successfully." : "পাসওয়ার্ড পরিবর্তন হয়েছে।")
+      );
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setPwErr(
+        err instanceof Error
+          ? err.message
+          : isEn
+            ? "Failed to change password."
+            : "পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে।"
+      );
+    } finally {
+      setChangingPw(false);
+    }
+  };
+
   if (loading) {
-    return <div className="p-8 text-center text-[var(--color-text-muted)]">লোড হচ্ছে...</div>;
+    return (
+      <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-10 text-center text-[13px] text-[#555C56]">
+        {isEn ? "Loading settings..." : "সেটিংস লোড হচ্ছে..."}
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <div>
-        <h2 className="text-[20px] font-bold text-[var(--color-text)]">
-          স্টোর সেটিংস (Store Settings)
-        </h2>
-        <p className="text-[13px] text-[var(--color-text-muted)]">
-          ডেলিভারি চার্জ, ফেসবুক পেজ লিংক এবং অন্যান্য গ্লোবাল সেটিংস কনফিগার করুন
-        </p>
-      </div>
-
-      {message && (
-        <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] text-[var(--color-text)] px-4 py-3 rounded-[var(--radius-sm)] text-[13px] font-medium">
-          {message}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4 bg-[var(--color-bg)] border border-[var(--color-border)] p-6 rounded-[var(--radius-sm)]">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Brand Name
-            </label>
-            <input aria-label="Input field"
-              type="text"
-              value={settings.brand_name}
-              disabled
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px] opacity-70" />
-          </div>
-          <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Active Season
-            </label>
-            <select
-              value={settings.active_season}
-              onChange={(e) => setSettings({ ...settings, active_season: e.target.value as any })}
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]"
-            >
-              <option value="winter">Winter (শীতকাল)</option>
-              <option value="summer">Summer (গ্রীষ্মকাল)</option>
-              <option value="all">All Year (সারাবছর)</option>
-            </select>
-          </div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Store Settings Form */}
+      <form
+        onSubmit={handleSaveSettings}
+        className="lg:col-span-2 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-5 sm:p-6 space-y-4"
+      >
+        <div className="flex items-center gap-2 border-b border-[#DFD8CA] pb-3">
+          <Settings className="h-4 w-4 text-[#16221F]" />
+          <h2 className="text-[16px] font-bold text-[#1E2421]">
+            {isEn ? "Live Storefront Settings" : "লাইভ স্টোরফ্রন্ট সেটিংস"}
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Facebook Page ID
-            </label>
-            <input aria-label="Input field"
-              type="text"
-              value={settings.facebook_page_id}
-              onChange={(e) => setSettings({ ...settings, facebook_page_id: e.target.value })}
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
+        {settingsMsg && (
+          <div className="p-3 bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] text-[12px] font-medium text-[#16221F]">
+            {settingsMsg}
           </div>
-          <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Facebook Page URL
-            </label>
-            <input aria-label="Input field"
-              type="text"
-              value={settings.facebook_page_url}
-              onChange={(e) => setSettings({ ...settings, facebook_page_url: e.target.value })}
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
+        )}
+        {settingsErr && (
+          <div className="p-3 bg-[#8B3A2B]/10 border border-[#8B3A2B]/40 rounded-[2px] text-[12px] text-[#8B3A2B]">
+            {settingsErr}
           </div>
-        </div>
+        )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12px]">
           <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Inside Dhaka Delivery Charge (Tk) *
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Inside Dhaka Fee (Tk)" : "ঢাকার ভিতরে চার্জ (টাকা)"}
             </label>
-            <input aria-label="Input field"
+            <input
               type="number"
-              value={settings.delivery_inside_dhaka_tk}
-              onChange={(e) => setSettings({ ...settings, delivery_inside_dhaka_tk: Number(e.target.value) || 0 })}
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
+              min={0}
+              value={settings.delivery_inside_dhaka}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  delivery_inside_dhaka: Number(e.target.value),
+                })
+              }
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
           </div>
           <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Outside Dhaka Delivery Charge (Tk) *
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Outside Dhaka Fee (Tk)" : "ঢাকার বাইরে চার্জ (টাকা)"}
             </label>
-            <input aria-label="Input field"
+            <input
               type="number"
-              value={settings.delivery_outside_dhaka_tk}
-              onChange={(e) => setSettings({ ...settings, delivery_outside_dhaka_tk: Number(e.target.value) || 0 })}
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
+              min={0}
+              value={settings.delivery_outside_dhaka}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  delivery_outside_dhaka: Number(e.target.value),
+                })
+              }
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Default Low-Stock Threshold" : "ডিফল্ট কম স্টক সীমা"}
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={settings.default_low_stock}
+              onChange={(e) =>
+                setSettings({
+                  ...settings,
+                  default_low_stock: Number(e.target.value),
+                })
+              }
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
           </div>
         </div>
 
-        <div>
-          <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-            Announcement Bar (বাংলা ঘোষণা)
-          </label>
-          <input aria-label="Input field"
-            type="text"
-            value={settings.announcement_bar_bn}
-            onChange={(e) => setSettings({ ...settings, announcement_bar_bn: e.target.value })}
-            className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="space-y-3 text-[12px]">
           <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Contact Phone (ঐচ্ছিক)
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Announcement Banner (EN)" : "ঘোষণা ব্যানার (EN)"}
             </label>
-            <input aria-label="017..."
+            <input
               type="text"
-              value={settings.contact_phone ?? ""}
-              onChange={(e) => setSettings({ ...settings, contact_phone: e.target.value || null })}
-              placeholder="017..."
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
+              value={settings.announcement_en}
+              onChange={(e) =>
+                setSettings({ ...settings, announcement_en: e.target.value })
+              }
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
           </div>
           <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              WhatsApp Number (ঐচ্ছিক)
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Announcement Banner (BN)" : "ঘোষণা ব্যানার (বাংলা)"}
             </label>
-            <input aria-label="017..."
+            <input
               type="text"
-              value={settings.whatsapp_number ?? ""}
-              onChange={(e) => setSettings({ ...settings, whatsapp_number: e.target.value || null })}
-              placeholder="017..."
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
-          </div>
-          <div>
-            <label className="block text-[12px] font-semibold text-[var(--color-text)] mb-1">
-              Shop Address (ঐচ্ছিক)
-            </label>
-            <input aria-label="Dhaka, Bangladesh"
-              type="text"
-              value={settings.shop_address ?? ""}
-              onChange={(e) => setSettings({ ...settings, shop_address: e.target.value || null })}
-              placeholder="Dhaka, Bangladesh"
-              className="w-full h-10 px-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[14px]" />
+              value={settings.announcement_bn}
+              onChange={(e) =>
+                setSettings({ ...settings, announcement_bn: e.target.value })
+              }
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[var(--color-border)] flex justify-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
+          <div>
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Support Phone" : "সাপোর্ট ফোন"}
+            </label>
+            <input
+              type="text"
+              value={settings.support_phone || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, support_phone: e.target.value })
+              }
+              placeholder="01XXXXXXXXX"
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Support Email" : "সাপোর্ট ইমেইল"}
+            </label>
+            <input
+              type="email"
+              value={settings.support_email || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, support_email: e.target.value })
+              }
+              placeholder="support@onepointplus.com"
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
+          </div>
+        </div>
+
+        <label className="inline-flex items-center gap-2.5 text-[12px] font-semibold cursor-pointer pt-1">
+          <input
+            type="checkbox"
+            checked={settings.cod_enabled}
+            onChange={(e) =>
+              setSettings({ ...settings, cod_enabled: e.target.checked })
+            }
+          />
+          <span>
+            {isEn
+              ? "Enable Cash on Delivery (COD) at Checkout"
+              : "চেকআউটে ক্যাশ অন ডেলিভারি (COD) চালু রাখুন"}
+          </span>
+        </label>
+
+        <div className="pt-2 border-t border-[#DFD8CA]">
           <button
             type="submit"
             disabled={saving}
-            className="h-10 px-6 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] rounded-[var(--radius-sm)] text-[13px] font-semibold hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 h-10 px-5 bg-[#16221F] hover:bg-[#23342E] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold rounded-[2px]"
           >
-            {saving ? "সংরক্ষণ হচ্ছে..." : "সেটিংস সংরক্ষণ করুন (Save Settings)"}
+            <Save className="h-4 w-4" />
+            <span>
+              {saving
+                ? isEn
+                  ? "Saving..."
+                  : "সংরক্ষণ হচ্ছে..."
+                : isEn
+                  ? "Save Store Settings"
+                  : "সেটিংস সংরক্ষণ করুন"}
+            </span>
           </button>
         </div>
+      </form>
+
+      {/* Change Admin Password Form */}
+      <form
+        onSubmit={handleChangePassword}
+        className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-5 sm:p-6 space-y-4 h-fit"
+      >
+        <div className="flex items-center gap-2 border-b border-[#DFD8CA] pb-3">
+          <Lock className="h-4 w-4 text-[#8B3A2B]" />
+          <h2 className="text-[16px] font-bold text-[#1E2421]">
+            {isEn ? "Change Admin Password" : "অ্যাডমিন পাসওয়ার্ড পরিবর্তন"}
+          </h2>
+        </div>
+
+        {pwMsg && (
+          <div className="p-3 bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] text-[12px] font-medium text-[#16221F]">
+            {pwMsg}
+          </div>
+        )}
+        {pwErr && (
+          <div className="p-3 bg-[#8B3A2B]/10 border border-[#8B3A2B]/40 rounded-[2px] text-[12px] text-[#8B3A2B]">
+            {pwErr}
+          </div>
+        )}
+
+        <div className="space-y-3 text-[12px]">
+          <div>
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Current Password" : "বর্তমান পাসওয়ার্ড"}
+            </label>
+            <input
+              type="password"
+              required
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "New Password (min 12 chars)" : "নতুন পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)"}
+            </label>
+            <input
+              type="password"
+              required
+              minLength={12}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
+          </div>
+          <div>
+            <label className="block font-semibold text-[#555C56] mb-1">
+              {isEn ? "Confirm New Password" : "নতুন পাসওয়ার্ড নিশ্চিত করুন"}
+            </label>
+            <input
+              type="password"
+              required
+              minLength={12}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full h-9 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px]"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={changingPw}
+          className="w-full h-10 bg-[#8B3A2B] hover:bg-[#6E2C20] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold rounded-[2px]"
+        >
+          {changingPw
+            ? isEn
+              ? "Updating..."
+              : "আপডেট হচ্ছে..."
+            : isEn
+              ? "Update Password"
+              : "পাসওয়ার্ড আপডেট করুন"}
+        </button>
       </form>
     </div>
   );

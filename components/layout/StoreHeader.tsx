@@ -139,8 +139,11 @@ export function StoreHeader() {
             }`}
           >
             {locale === "bn"
-              ? "সারা দেশে ক্যাশ অন ডেলিভারি — ঢাকার ভিতরে ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা"
-              : "Nationwide Cash on Delivery — Inside Dhaka 80 Tk · Outside Dhaka 120 Tk"}
+              ? settings.announcement_bn ||
+                settings.announcement_bar_bn ||
+                "সারা দেশে ক্যাশ অন ডেলিভারি — ঢাকার ভিতরে ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা"
+              : settings.announcement_en ||
+                "Nationwide Cash on Delivery — Inside Dhaka 80 Tk · Outside Dhaka 120 Tk"}
           </p>
         </div>
       </div>

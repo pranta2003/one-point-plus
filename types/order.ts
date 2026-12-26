@@ -42,6 +42,7 @@ export interface CreateOrderPayload {
   tran_id?: string | null;
   items: OrderItemInput[];
   note?: string;
+  cart_session_id?: string | null;
 }
 
 export interface SslcommerzInitPayload {

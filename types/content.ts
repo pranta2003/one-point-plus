@@ -33,9 +33,14 @@ export interface SiteSettings {
   facebook_page_url: string;
   delivery_inside_dhaka_tk: number;
   delivery_outside_dhaka_tk: number;
+  cod_enabled?: boolean;
   announcement_bar_bn: string;
+  announcement_en?: string;
+  announcement_bn?: string;
   active_season: "winter" | "summer" | "all";
   contact_phone: string | null;
+  support_phone?: string | null;
+  support_email?: string | null;
   whatsapp_number: string | null;
   shop_address: string | null;
 }

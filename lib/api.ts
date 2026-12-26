@@ -226,6 +226,62 @@ export const api = {
     }
   },
 
+  async getPublicSettings(): Promise<{
+    delivery_inside_dhaka: number;
+    delivery_outside_dhaka: number;
+    cod_enabled: boolean;
+    announcement_en: string;
+    announcement_bn: string;
+    support_phone: string | null;
+    support_email: string | null;
+  } | null> {
+    try {
+      return await requestJson("/settings/public");
+    } catch {
+      return null;
+    }
+  },
+
+  async syncCart(
+    payload: {
+      session_id: string;
+      items: Array<{
+        product_id: string;
+        size?: string | null;
+        colour?: string | null;
+        qty: number;
+      }>;
+      customer_name?: string | null;
+      customer_contact?: string | null;
+    },
+    token?: string | null
+  ): Promise<void> {
+    if (!API_BASE) return;
+    try {
+      await requestJson("/cart/sync", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+    } catch {
+      // Silent background sync: never interrupt storefront UI if offline
+    }
+  },
+
+  async clearSyncedCart(sessionId: string, convertedOrderId?: string): Promise<void> {
+    if (!API_BASE || !sessionId) return;
+    try {
+      const qs = convertedOrderId
+        ? `?converted_order_id=${encodeURIComponent(convertedOrderId)}`
+        : "";
+      await requestJson(`/cart/sync/${encodeURIComponent(sessionId)}${qs}`, {
+        method: "DELETE",
+      });
+    } catch {
+      // Silent cleanup
+    }
+  },
+
   async updateSettings(
     patch: Partial<SiteSettings>,
     adminKey?: string

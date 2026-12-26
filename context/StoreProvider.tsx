@@ -28,6 +28,7 @@ interface StoreContextValue {
   toggleLocale: () => void;
   settings: SiteSettings;
   cart: CartItem[];
+  cartSessionId: string;
   wishlist: string[];
   mounted: boolean;
   user: UserProfile | null;
@@ -59,6 +60,7 @@ interface StoreContextValue {
   updateCartQty: (key: string, qty: number) => void;
   removeFromCart: (key: string) => void;
   clearCart: () => void;
+  resetCartSession: () => void;
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
 }
@@ -67,14 +69,20 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 
 const LOCALE_STORAGE_KEY = "opp_locale_v1";
 const CART_STORAGE_KEY = "opp_cart_v1";
+const CART_SESSION_STORAGE_KEY = "opp_cart_session";
 const WISHLIST_STORAGE_KEY = "opp_wishlist_v1";
 const USER_STORAGE_KEY = "opp_user_v1";
 const TOKEN_STORAGE_KEY = "opp_token_v1";
+
+function createCartSessionId(): string {
+  return `opp-cart-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<StoreLocale>("bn");
   const [settings, setSettings] = useState<SiteSettings>(SEED_SETTINGS);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartSessionId, setCartSessionId] = useState<string>("");
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
@@ -82,6 +90,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [isCartOpen, setCartOpen] = useState(false);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const hasCartInteractedRef = React.useRef(false);
 
   useEffect(() => {
     try {
@@ -93,6 +102,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (savedCart) {
         setCart(JSON.parse(savedCart) as CartItem[]);
       }
+      let savedSession = window.localStorage.getItem(CART_SESSION_STORAGE_KEY);
+      if (!savedSession) {
+        savedSession = createCartSessionId();
+        window.localStorage.setItem(CART_SESSION_STORAGE_KEY, savedSession);
+      }
+      setCartSessionId(savedSession);
       const savedWishlist = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
       if (savedWishlist) {
         setWishlist(JSON.parse(savedWishlist) as string[]);
@@ -111,8 +126,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
 
     api
-      .getSettings()
-      .then((loaded) => setSettings(loaded))
+      .getPublicSettings()
+      .then((pub) => {
+        if (!pub) return;
+        setSettings((prev) => ({
+          ...prev,
+          delivery_inside_dhaka_tk:
+            pub.delivery_inside_dhaka ?? prev.delivery_inside_dhaka_tk,
+          delivery_outside_dhaka_tk:
+            pub.delivery_outside_dhaka ?? prev.delivery_outside_dhaka_tk,
+          cod_enabled: pub.cod_enabled ?? prev.cod_enabled ?? true,
+          announcement_en: pub.announcement_en || prev.announcement_en,
+          announcement_bn: pub.announcement_bn || prev.announcement_bn,
+          announcement_bar_bn: pub.announcement_bn || prev.announcement_bar_bn,
+          contact_phone: pub.support_phone ?? prev.contact_phone,
+          support_phone: pub.support_phone ?? prev.support_phone,
+          support_email: pub.support_email ?? prev.support_email,
+        }));
+      })
       .catch(() => undefined);
 
     initFirebaseAnalyticsIfConsented().catch(() => undefined);
@@ -264,6 +295,31 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [cart, hydrated]);
 
   useEffect(() => {
+    if (!hydrated || !cartSessionId) return;
+    if (cart.length === 0 && !hasCartInteractedRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      hasCartInteractedRef.current = true;
+      api.syncCart(
+        {
+          session_id: cartSessionId,
+          items: cart.map((item) => ({
+            product_id: item.product_id,
+            size: item.size,
+            colour: item.colour,
+            qty: item.qty,
+          })),
+          customer_name: user?.full_name || null,
+          customer_contact: user?.mobile || user?.email || null,
+        },
+        authToken
+      );
+    }, 800);
+
+    return () => window.clearTimeout(timer);
+  }, [cart, hydrated, cartSessionId, user, authToken]);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
@@ -290,6 +346,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback(
     ({ product, colour, size, qty = 1 }: AddToCartInput) => {
+      hasCartInteractedRef.current = true;
       const defaultVariant = product.variants[0];
       const chosenColour = colour || defaultVariant?.colour || "Default";
       const chosenSize = size || defaultVariant?.size || "L";
@@ -328,6 +385,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateCartQty = useCallback((key: string, qty: number) => {
+    hasCartInteractedRef.current = true;
     setCart((prev) => {
       if (qty <= 0) {
         return prev.filter((item) => item.key !== key);
@@ -337,11 +395,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const removeFromCart = useCallback((key: string) => {
+    hasCartInteractedRef.current = true;
     setCart((prev) => prev.filter((item) => item.key !== key));
   }, []);
 
   const clearCart = useCallback(() => {
+    hasCartInteractedRef.current = false;
     setCart([]);
+  }, []);
+
+  const resetCartSession = useCallback(() => {
+    const nextId = createCartSessionId();
+    setCartSessionId(nextId);
+    hasCartInteractedRef.current = false;
+    try {
+      window.localStorage.setItem(CART_SESSION_STORAGE_KEY, nextId);
+    } catch {
+      // ignore
+    }
   }, []);
 
   const toggleWishlist = useCallback((productId: string) => {
@@ -388,6 +459,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toggleLocale,
       settings,
       cart,
+      cartSessionId,
       wishlist,
       mounted: hydrated,
       user,
@@ -412,6 +484,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateCartQty,
       removeFromCart,
       clearCart,
+      resetCartSession,
       toggleWishlist,
       isWishlisted,
     }),
@@ -421,6 +494,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toggleLocale,
       settings,
       cart,
+      cartSessionId,
       wishlist,
       hydrated,
       user,
@@ -443,6 +517,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateCartQty,
       removeFromCart,
       clearCart,
+      resetCartSession,
       toggleWishlist,
       isWishlisted,
     ]

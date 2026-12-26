@@ -59,9 +59,11 @@ export function CheckoutView() {
     locale,
     settings,
     cart,
+    cartSessionId,
     cartSubtotalTk,
     hasInboxItems,
     clearCart,
+    resetCartSession,
   } = useStore();
 
   const initialZoneParam = searchParams.get("zone");
@@ -161,6 +163,7 @@ export function CheckoutView() {
       mfs_trx_id: isMfs ? mfsTrxId.trim() : null,
       tran_id: tranId ?? null,
       note: note.trim() || undefined,
+      cart_session_id: cartSessionId || null,
       items: cart.map((item) => ({
         product_id: item.product_id,
         colour: item.colour,
@@ -168,7 +171,11 @@ export function CheckoutView() {
         qty: item.qty,
       })),
     });
+    if (cartSessionId) {
+      api.clearSyncedCart(cartSessionId, order.id).catch(() => undefined);
+    }
     clearCart();
+    resetCartSession();
     router.push(`/order-confirmation/${encodeURIComponent(order.order_code)}`);
   };
 
