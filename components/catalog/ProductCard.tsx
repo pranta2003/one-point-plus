@@ -49,7 +49,7 @@ export function ProductCard({
         delay: canAnimate ? Math.min(index, 9) * 0.025 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group flex flex-col min-w-0 transition-transform duration-200 hover:-translate-y-1"
+      className="group flex flex-col h-full min-w-0 transition-transform duration-200 hover:-translate-y-1"
     >
       {/* Strict 3:4 Portrait Container: Borderless editorial frame + detail crossfade + slide-up Quick View + top-right Wishlist */}
       <div
@@ -157,7 +157,7 @@ export function ProductCard({
       </div>
 
       {/* Product Metadata Row Below Image (Zero Overlap) */}
-      <div className="pt-2.5 flex flex-col">
+      <div className="pt-2.5 flex flex-col flex-1">
         {/* Single-line Truncated Title */}
         <Link
           href={`/products/${product.slug}`}
@@ -168,7 +168,7 @@ export function ProductCard({
         </Link>
 
         {/* Price + Quick-View / Buy Pill Button Row */}
-        <div className="mt-1.5 flex items-center justify-between gap-2">
+        <div className="mt-auto pt-1.5 flex items-center justify-between gap-2">
           <span
             className={`tabular-nums truncate ${
               product.price_tk !== null
