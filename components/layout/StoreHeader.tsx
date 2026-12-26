@@ -36,12 +36,14 @@ export function StoreHeader() {
 
   const [mounted, setMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hideAnnouncement, setHideAnnouncement] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
     null
   );
   const openTimerRef = React.useRef<number | null>(null);
   const closeTimerRef = React.useRef<number | null>(null);
+  const lastScrollYRef = React.useRef(0);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -52,7 +54,18 @@ export function StoreHeader() {
 
   useEffect(() => {
     setMounted(true);
-    const onScroll = () => setIsScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      setIsScrolled(currentY > 40);
+      if (currentY <= 120) {
+        setHideAnnouncement(false);
+      } else if (currentY > lastScrollYRef.current + 4) {
+        setHideAnnouncement(true);
+      } else if (currentY < lastScrollYRef.current - 4) {
+        setHideAnnouncement(false);
+      }
+      lastScrollYRef.current = currentY;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -138,7 +151,15 @@ export function StoreHeader() {
       }}
     >
       {/* Top Gold Campaign Ribbon */}
-      <div className="bg-[var(--opp-gold)] text-[var(--opp-header)] border-b border-[#c5a13b]/40">
+      <div
+        data-announcement-bar="true"
+        data-collapsed={hideAnnouncement ? "true" : "false"}
+        className={`bg-[#D9B44A] text-[#16221F] overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          hideAnnouncement
+            ? "max-h-0 opacity-0 border-b-0"
+            : "max-h-8 opacity-100 border-b border-[#c5a13b]/40"
+        }`}
+      >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 h-8 flex items-center justify-center text-center">
           <p
             className={`text-[11px] sm:text-[12px] font-semibold truncate ${
