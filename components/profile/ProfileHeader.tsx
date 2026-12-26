@@ -36,7 +36,7 @@ export function ProfileHeader({
     : "2026";
 
   return (
-    <section className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] overflow-hidden">
+    <section className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] overflow-hidden">
       {/* Heritage Cover Banner */}
       <div className="relative h-[120px] sm:h-[136px] bg-[#141414] overflow-hidden">
         <div
@@ -78,7 +78,7 @@ export function ProfileHeader({
                 <h1 className="text-[20px] sm:text-[24px] font-bold text-[#141414] leading-tight">
                   {user.full_name}
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#D6CCBC] border border-[#C5B9A7] text-[11px] font-semibold text-[#141414]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#CCD2C9] border border-[#B5BDB1] text-[11px] font-semibold text-[#141414]">
                   {isGoogle ? (
                     <CheckCircle2 className="h-3 w-3 text-[#15803D]" aria-hidden="true" />
                   ) : (
@@ -96,7 +96,7 @@ export function ProfileHeader({
                 </span>
               </div>
 
-              <p className="text-[12.5px] text-[#4D473F] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="text-[12.5px] text-[#424940] flex flex-wrap items-center gap-x-3 gap-y-1">
                 {(user.mobile || user.email) && (
                   <span className="tabular-nums font-medium text-[#141414]">
                     {user.mobile || user.email}

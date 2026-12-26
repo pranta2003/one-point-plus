@@ -15,7 +15,7 @@ export function StoreFooter() {
   return (
     <footer
       id="store-footer"
-      className="mt-16 border-t-2 border-[#141414] bg-[#D6CCBC] text-[#141414]"
+      className="mt-16 border-t-2 border-[#141414] bg-[#CCD2C9] text-[#141414]"
     >
       {/* Top Signature Editorial Anchor */}
       <div className="border-b border-[#141414]/80">
@@ -23,7 +23,7 @@ export function StoreFooter() {
           <span className="font-display text-[28px] sm:text-[38px] lg:text-[44px] font-bold uppercase tracking-[0.16em] text-[#141414] leading-none">
             ONE POINT PLUS
           </span>
-          <p className="text-[14px] sm:text-[15px] font-medium text-[#2E2A25]">
+          <p className="text-[14px] sm:text-[15px] font-medium text-[#2A3029]">
             {locale === "bn"
               ? "ঢাকা · পুরুষ, শীতকালীন ও শিশুর পোশাক"
               : "Dhaka · Menswear, Winter & Baby Apparel"}
@@ -43,7 +43,7 @@ export function StoreFooter() {
       </div>
 
       {/* Middle 4-Column Link Grid */}
-      <div className="border-t border-[#C5B9A7]">
+      <div className="border-t border-[#B5BDB1]">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-10 lg:py-12">
           <FooterLinkColumns locale={locale} fbUrl={fbUrl} />
         </div>

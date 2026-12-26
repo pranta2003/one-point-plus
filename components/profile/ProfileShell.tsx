@@ -117,7 +117,7 @@ export function ProfileShell({ user }: ProfileShellProps) {
               className={`shrink-0 h-9 px-3.5 rounded-[2px] border text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                 active
                   ? "bg-[#141414] text-[#F5F1EA] border-[#141414]"
-                  : "bg-[#F2ECE1] text-[#141414] border-[#C5B9A7] hover:border-[#141414]"
+                  : "bg-[#E8EBE6] text-[#141414] border-[#B5BDB1] hover:border-[#141414]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -129,7 +129,7 @@ export function ProfileShell({ user }: ProfileShellProps) {
 
       {/* Desktop Sidebar + Main Tab Content */}
       <div className="flex flex-col lg:flex-row gap-6 items-start">
-        <aside className="hidden lg:block w-[240px] shrink-0 bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] p-2 space-y-1">
+        <aside className="hidden lg:block w-[240px] shrink-0 bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-2 space-y-1">
           {navItems.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -141,12 +141,12 @@ export function ProfileShell({ user }: ProfileShellProps) {
                 className={`w-full h-10 px-3.5 rounded-[2px] text-[13px] font-semibold flex items-center gap-2.5 transition-colors ${
                   active
                     ? "bg-[#141414] text-[#F5F1EA]"
-                    : "text-[#141414] hover:bg-[#DDD4C5]"
+                    : "text-[#141414] hover:bg-[#CCD2C9]"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? "text-[#D42029]" : "text-[#4D473F]"
+                    active ? "text-[#D42029]" : "text-[#424940]"
                   }`}
                   strokeWidth={1.6}
                 />
@@ -189,8 +189,8 @@ export function ProfileShell({ user }: ProfileShellProps) {
           )}
 
           {activeTab === "messages" && (
-            <div className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] p-6 space-y-4">
-              <div className="border-b border-[#C5B9A7] pb-3 flex items-center gap-2">
+            <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-6 space-y-4">
+              <div className="border-b border-[#B5BDB1] pb-3 flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-[#B5161D]" />
                 <h2 className="text-[16px] font-bold text-[#141414]">
                   {locale === "bn"
@@ -198,7 +198,7 @@ export function ProfileShell({ user }: ProfileShellProps) {
                     : "In-App Support Messages"}
                 </h2>
               </div>
-              <p className="text-[13.5px] text-[#4D473F] leading-relaxed">
+              <p className="text-[13.5px] text-[#424940] leading-relaxed">
                 {locale === "bn"
                   ? "অর্ডার পরিবর্তন, সাইজ পরামর্শ অথবা ডেলিভারি সংক্রান্ত যেকোনো প্রশ্নে সরাসরি আমাদের সাপোর্ট ডেস্কের সাথে কথা বলুন।"
                   : "Message our support desk directly for order inquiries, sizing guidance, or exchange requests."}

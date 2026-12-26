@@ -173,7 +173,7 @@ export function BrandChatbot() {
                     <button
                       type="button"
                       onClick={handleOpenChat}
-                      className="w-full text-left bg-[#F2ECE1] hover:bg-[#EAE3D8] text-[#141414] rounded-2xl p-4 flex items-center gap-3.5 transition-colors shadow-md"
+                      className="w-full text-left bg-[#E8EBE6] hover:bg-[#DCE0DA] text-[#141414] rounded-2xl p-4 flex items-center gap-3.5 transition-colors shadow-md"
                     >
                       <div className="h-10 w-10 rounded-xl bg-[#141414] flex items-center justify-center shrink-0">
                         <MessageCircle className="h-5 w-5 text-[#F5F1EA]" strokeWidth={1.75} />
@@ -182,7 +182,7 @@ export function BrandChatbot() {
                         <p className="text-[14px] font-bold text-[#141414]">
                           {locale === "bn" ? "কথোপকথন শুরু করুন" : "Start Conversation"}
                         </p>
-                        <p className="text-[12px] text-[#4D473F] truncate mt-0.5">
+                        <p className="text-[12px] text-[#424940] truncate mt-0.5">
                           {locale === "bn"
                             ? "সাইজ, ফ্যাব্রিক বা ডেলিভারি নিয়ে জানুন"
                             : "Ask about sizes, fabrics, or delivery"}
@@ -195,7 +195,7 @@ export function BrandChatbot() {
               </div>
             ) : (
               /* Active Chat View */
-              <div className="h-full w-full bg-[#EAE3D8] border border-[#C5B9A7] flex flex-col">
+              <div className="h-full w-full bg-[#DCE0DA] border border-[#B5BDB1] flex flex-col">
                 {/* Header */}
                 <div className="bg-[#141414] text-[#F5F1EA] border-b border-[#B5161D]/50 px-4 py-3.5 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2.5">
@@ -230,7 +230,7 @@ export function BrandChatbot() {
                 <div
                   ref={chatScrollRef}
                   data-lenis-prevent
-                  className="flex-1 bg-[#EAE3D8] p-4 overflow-y-auto space-y-3"
+                  className="flex-1 bg-[#DCE0DA] p-4 overflow-y-auto space-y-3"
                 >
                   {messages.map((msg) => (
                     <div
@@ -241,7 +241,7 @@ export function BrandChatbot() {
                         className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-[13.5px] leading-relaxed ${
                           msg.role === "user"
                             ? "bg-[#B5161D] text-[#F5F1EA] rounded-br-sm font-medium"
-                            : "bg-[#F2ECE1] text-[#141414] border border-[#C5B9A7] rounded-bl-sm shadow-2xs"
+                            : "bg-[#E8EBE6] text-[#141414] border border-[#B5BDB1] rounded-bl-sm shadow-2xs"
                         }`}
                       >
                         {msg.content}
@@ -251,7 +251,7 @@ export function BrandChatbot() {
 
                   {loading && (
                     <div className="flex justify-start">
-                      <div className="bg-[#F2ECE1] border border-[#C5B9A7] px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-[12px] text-[#4D473F] flex items-center gap-1.5">
+                      <div className="bg-[#E8EBE6] border border-[#B5BDB1] px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-[12px] text-[#424940] flex items-center gap-1.5">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#141414]/50 animate-bounce" />
                         <span className="h-1.5 w-1.5 rounded-full bg-[#141414]/50 animate-bounce [animation-delay:0.15s]" />
                         <span className="h-1.5 w-1.5 rounded-full bg-[#141414]/50 animate-bounce [animation-delay:0.3s]" />
@@ -263,7 +263,7 @@ export function BrandChatbot() {
                 {/* Minimal Input Pill */}
                 <form
                   onSubmit={handleSendMessage}
-                  className="p-3 bg-[#DDD4C5] border-t border-[#C5B9A7] flex items-center gap-2 shrink-0"
+                  className="p-3 bg-[#CCD2C9] border-t border-[#B5BDB1] flex items-center gap-2 shrink-0"
                 >
                   <input
                     type="text"
@@ -272,7 +272,7 @@ export function BrandChatbot() {
                     placeholder={
                       locale === "bn" ? "আপনার প্রশ্ন লিখুন..." : "Write a message..."
                     }
-                    className="flex-1 h-10 px-4 bg-[#F2ECE1] border border-[#C5B9A7] rounded-full text-[13.5px] text-[#141414] placeholder:text-[#4D473F] focus:outline-none focus:border-[#141414]"
+                    className="flex-1 h-10 px-4 bg-[#E8EBE6] border border-[#B5BDB1] rounded-full text-[13.5px] text-[#141414] placeholder:text-[#424940] focus:outline-none focus:border-[#141414]"
                   />
                   <button
                     type="submit"

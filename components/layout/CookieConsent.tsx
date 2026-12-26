@@ -92,7 +92,7 @@ export function CookieConsent() {
                 ? "One Point Plus ও প্রাইভেসি সম্মতি"
                 : "One Point Plus & Privacy Consent"}
             </h2>
-            <p className="text-[13px] leading-relaxed text-[#D6CCBC]">
+            <p className="text-[13px] leading-relaxed text-[#CCD2C9]">
               {locale === "bn"
                 ? "নিরাপদ শপিং, কার্ট সংরক্ষণ এবং ক্যাশ অন ডেলিভারি চেকআউটের জন্য আমরা প্রয়োজনীয় কুকি ব্যবহার করি। আপনার সম্মতিতে সাইটের মানোন্নয়নের জন্য অ্যানালিটিক্স কুকিও ব্যবহার করা হয়।"
                 : "We use essential cookies to power secure shopping, cart persistence, and cash on delivery checkout. With your consent, we also use analytics and personalization cookies to improve your browsing experience."}
@@ -109,7 +109,7 @@ export function CookieConsent() {
                       <p className="font-semibold text-[#F5F1EA]">
                         {locale === "bn" ? "প্রয়োজনীয় ও নিরাপত্তা" : "Essential & Security"}
                       </p>
-                      <p className="text-[11px] text-[#D6CCBC]">
+                      <p className="text-[11px] text-[#CCD2C9]">
                         {locale === "bn"
                           ? "কার্ট, চেকআউট ও সেশন নিরাপত্তার জন্য আবশ্যক।"
                           : "Required for cart, checkout, and session security."}
@@ -129,7 +129,7 @@ export function CookieConsent() {
                       <p className="font-semibold text-[#F5F1EA]">
                         {locale === "bn" ? "অ্যানালিটিক্স ও পারফরম্যান্স" : "Analytics & Performance"}
                       </p>
-                      <p className="text-[11px] text-[#D6CCBC]">
+                      <p className="text-[11px] text-[#CCD2C9]">
                         {locale === "bn"
                           ? "ভিজিটর অভিজ্ঞতা এবং সাইটের মান উন্নত করতে সহায়তা করে।"
                           : "Helps us analyze traffic and improve site experience."}
@@ -149,7 +149,7 @@ export function CookieConsent() {
                       <p className="font-semibold text-[#F5F1EA]">
                         {locale === "bn" ? "মার্কেটিং ও পার্সোনালাইজেশন" : "Marketing & Personalization"}
                       </p>
-                      <p className="text-[11px] text-[#D6CCBC]">
+                      <p className="text-[11px] text-[#CCD2C9]">
                         {locale === "bn"
                           ? "নতুন কালেকশন এবং বিশেষ অফারের তথ্য দেখায়।"
                           : "Tailored offers and seasonal drop highlights."}

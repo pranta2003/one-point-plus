@@ -31,26 +31,26 @@ export function ProfileWishlistTab({
   };
 
   return (
-    <div className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] p-5 sm:p-6 space-y-4">
-      <div className="border-b border-[#C5B9A7] pb-3 flex items-center justify-between">
+    <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-5 sm:p-6 space-y-4">
+      <div className="border-b border-[#B5BDB1] pb-3 flex items-center justify-between">
         <h2 className="text-[16px] font-bold text-[#141414] flex items-center gap-2">
           <Heart className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
           <span>{locale === "bn" ? "উইশলিস্ট" : "Saved Wishlist"}</span>
         </h2>
-        <span className="text-[12px] text-[#4D473F] tabular-nums">
+        <span className="text-[12px] text-[#424940] tabular-nums">
           {savedProducts.length} {locale === "bn" ? "টি পণ্য" : "items"}
         </span>
       </div>
 
       {savedProducts.length === 0 ? (
         <div className="py-12 text-center space-y-3">
-          <Heart className="h-8 w-8 text-[#4D473F] mx-auto" strokeWidth={1.5} />
+          <Heart className="h-8 w-8 text-[#424940] mx-auto" strokeWidth={1.5} />
           <p className="text-[14px] font-medium text-[#141414]">
             {locale === "bn"
               ? "আপনার উইশলিস্ট এখনো খালি"
               : "Your wishlist is empty"}
           </p>
-          <p className="text-[12.5px] text-[#4D473F]">
+          <p className="text-[12.5px] text-[#424940]">
             {locale === "bn"
               ? "পছন্দের পোশাকে হার্ট আইকনে ক্লিক করে এখানে সংরক্ষণ করুন।"
               : "Tap the heart icon on any garment to save it here."}
@@ -68,7 +68,7 @@ export function ProfileWishlistTab({
             const imgUrl = product.images?.[0]?.url;
             return (
               <div key={product.id} className="group space-y-2">
-                <div className="relative aspect-[4/5] bg-[#DDD4C5] overflow-hidden rounded-[2px]">
+                <div className="relative aspect-[4/5] bg-[#CCD2C9] overflow-hidden rounded-[2px]">
                   <Link href={`/product/${product.slug}`} className="block h-full w-full">
                     {imgUrl && (
                       <img
@@ -84,7 +84,7 @@ export function ProfileWishlistTab({
                     aria-label={
                       locale === "bn" ? "উইশলিস্ট থেকে সরান" : "Remove from wishlist"
                     }
-                    className="absolute top-2 right-2 h-8 w-8 rounded-full bg-[#EAE3D8]/90 text-[#B5161D] inline-flex items-center justify-center hover:bg-[#EAE3D8] transition-colors shadow-sm"
+                    className="absolute top-2 right-2 h-8 w-8 rounded-full bg-[#DCE0DA]/90 text-[#B5161D] inline-flex items-center justify-center hover:bg-[#DCE0DA] transition-colors shadow-sm"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

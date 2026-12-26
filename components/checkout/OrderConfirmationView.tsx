@@ -41,7 +41,7 @@ export function OrderConfirmationView({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[680px] px-4 py-14 text-center text-[13.5px] text-[#4D473F]">
+      <div className="mx-auto max-w-[680px] px-4 py-14 text-center text-[13.5px] text-[#424940]">
         {locale === "bn" ? "অর্ডার রসিদ লোড হচ্ছে..." : "Loading receipt..."}
       </div>
     );
@@ -51,7 +51,7 @@ export function OrderConfirmationView({
     return (
       <div className="mx-auto max-w-[680px] px-4 py-14 text-center space-y-4">
         <ShoppingBag
-          className="h-8 w-8 text-[#4D473F] mx-auto"
+          className="h-8 w-8 text-[#424940] mx-auto"
           strokeWidth={1.5}
           aria-hidden="true"
         />
@@ -60,7 +60,7 @@ export function OrderConfirmationView({
             ? `অর্ডার (${orderCode}) পাওয়া যায়নি`
             : `Order (${orderCode}) not found`}
         </h1>
-        <p className="text-[13.5px] text-[#4D473F]">
+        <p className="text-[13.5px] text-[#424940]">
           {locale === "bn"
             ? "অর্ডার কোডটি যাচাই করুন অথবা সরাসরি ইন-অ্যাপ সাপোর্টে মেসেজ করুন।"
             : "Please verify your order code or reach out to our In-App Support desk."}
@@ -77,7 +77,7 @@ export function OrderConfirmationView({
           </Link>
           <Link
             href="/shop"
-            className="h-10 px-5 inline-flex items-center justify-center border border-[#C5B9A7] bg-[#F2ECE1] text-[#141414] hover:border-[#141414] text-[13px] font-semibold rounded-[2px] transition-colors"
+            className="h-10 px-5 inline-flex items-center justify-center border border-[#B5BDB1] bg-[#E8EBE6] text-[#141414] hover:border-[#141414] text-[13px] font-semibold rounded-[2px] transition-colors"
           >
             {locale === "bn" ? "শপে ফিরে যান" : "Continue Shopping"}
           </Link>
@@ -92,7 +92,7 @@ export function OrderConfirmationView({
     <div className="px-3 sm:px-4 print:p-0">
       <div
         id="order-receipt-card"
-        className="max-w-[680px] mx-auto my-4 sm:my-6 bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] p-5 sm:p-6 shadow-sm space-y-4 print:my-0 print:border-0 print:shadow-none print:p-2"
+        className="max-w-[680px] mx-auto my-4 sm:my-6 bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-5 sm:p-6 shadow-sm space-y-4 print:my-0 print:border-0 print:shadow-none print:p-2"
       >
         <ReceiptHeader
           orderCode={order.order_code}
@@ -104,8 +104,8 @@ export function OrderConfirmationView({
         <ReceiptBody order={order} locale={locale} />
 
         {/* Slim Receipt Footer */}
-        <div className="pt-2 border-t border-[#C5B9A7] space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11.5px] text-[#4D473F]">
+        <div className="pt-2 border-t border-[#B5BDB1] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11.5px] text-[#424940]">
             <p>
               {locale === "bn"
                 ? "One Point Plus-এর সাথে কেনাকাটার জন্য ধন্যবাদ।"
@@ -134,7 +134,7 @@ export function OrderConfirmationView({
 
             <Link
               href="/shop"
-              className="flex-1 h-10 inline-flex items-center justify-center border border-[#C5B9A7] bg-[#EAE3D8] text-[#141414] hover:border-[#141414] text-[13px] font-semibold rounded-[2px] transition-colors"
+              className="flex-1 h-10 inline-flex items-center justify-center border border-[#B5BDB1] bg-[#DCE0DA] text-[#141414] hover:border-[#141414] text-[13px] font-semibold rounded-[2px] transition-colors"
             >
               {locale === "bn" ? "আরও কেনাকাটা করুন" : "Continue Shopping"}
             </Link>

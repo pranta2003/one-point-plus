@@ -228,8 +228,8 @@ export function AvatarUploader({
           aria-label={locale === "bn" ? "প্রোফাইল ছবি ক্রপ" : "Crop Profile Photo"}
           className="fixed inset-0 z-50 bg-[#141414]/70 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-[400px] bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] p-5 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#C5B9A7] pb-3">
+          <div className="w-full max-w-[400px] bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#B5BDB1] pb-3">
               <h3 className="text-[15px] font-bold text-[#141414]">
                 {locale === "bn" ? "প্রোফাইল ছবি সেট করুন" : "Adjust Profile Photo"}
               </h3>
@@ -237,7 +237,7 @@ export function AvatarUploader({
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close"
-                className="h-8 w-8 inline-flex items-center justify-center text-[#4D473F] hover:text-[#141414]"
+                className="h-8 w-8 inline-flex items-center justify-center text-[#424940] hover:text-[#141414]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -251,7 +251,7 @@ export function AvatarUploader({
 
             {imageSrc ? (
               <div className="space-y-3">
-                <div className="relative mx-auto w-[256px] h-[256px] rounded-[2px] overflow-hidden border border-[#C5B9A7] bg-[#141414] cursor-grab active:cursor-grabbing touch-none">
+                <div className="relative mx-auto w-[256px] h-[256px] rounded-[2px] overflow-hidden border border-[#B5BDB1] bg-[#141414] cursor-grab active:cursor-grabbing touch-none">
                   <canvas
                     ref={previewCanvasRef}
                     width={256}
@@ -284,7 +284,7 @@ export function AvatarUploader({
                 </div>
 
                 <div className="flex items-center gap-3 px-1">
-                  <ZoomIn className="h-4 w-4 text-[#4D473F] shrink-0" />
+                  <ZoomIn className="h-4 w-4 text-[#424940] shrink-0" />
                   <input
                     type="range"
                     min={1}
@@ -302,7 +302,7 @@ export function AvatarUploader({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#C5B9A7] rounded-[2px] text-[13px] font-semibold text-[#141414] hover:border-[#141414]"
+                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#B5BDB1] rounded-[2px] text-[13px] font-semibold text-[#141414] hover:border-[#141414]"
                 >
                   <Upload className="h-4 w-4" />
                   <span>{locale === "bn" ? "ছবি বেছে নিন" : "Choose Image"}</span>
@@ -310,7 +310,7 @@ export function AvatarUploader({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C5B9A7]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#B5BDB1]">
               {currentAvatarUrl ? (
                 <button
                   type="button"
@@ -326,7 +326,7 @@ export function AvatarUploader({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={saving}
-                  className="h-9 px-3 text-[12.5px] font-semibold text-[#4D473F] hover:text-[#141414]"
+                  className="h-9 px-3 text-[12.5px] font-semibold text-[#424940] hover:text-[#141414]"
                 >
                   {locale === "bn" ? "অন্য ছবি" : "Change File"}
                 </button>
@@ -337,7 +337,7 @@ export function AvatarUploader({
                   type="button"
                   onClick={() => setModalOpen(false)}
                   disabled={saving}
-                  className="h-9 px-4 border border-[#C5B9A7] text-[12.5px] font-semibold text-[#141414] rounded-[2px] hover:border-[#141414]"
+                  className="h-9 px-4 border border-[#B5BDB1] text-[12.5px] font-semibold text-[#141414] rounded-[2px] hover:border-[#141414]"
                 >
                   {locale === "bn" ? "বাতিল" : "Cancel"}
                 </button>

@@ -7,11 +7,11 @@ interface FooterLegalBarProps {
 }
 
 const BADGE_CLASS =
-  "bg-[#F2ECE1] border border-[#141414]/15 rounded-[3px] h-[32px] px-2.5 inline-flex items-center justify-center gap-1.5 shrink-0";
+  "bg-[#E8EBE6] border border-[#141414]/15 rounded-[3px] h-[32px] px-2.5 inline-flex items-center justify-center gap-1.5 shrink-0";
 
 export function FooterLegalBar({ locale }: FooterLegalBarProps) {
   return (
-    <div className="border-t border-[#C5B9A7]">
+    <div className="border-t border-[#B5BDB1]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 pt-6 pb-24 lg:py-8 lg:pr-24 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <p className="text-[13.5px] sm:text-[14px] font-medium text-[#141414] leading-relaxed">
           {locale === "bn"
@@ -76,7 +76,7 @@ export function FooterLegalBar({ locale }: FooterLegalBarProps) {
                 d="M12 2C15.5 5.5 17 10 16 15L12 19L8 15C7 10 8.5 5.5 12 2Z"
                 fill="#8C3494"
               />
-              <circle cx="12" cy="10" r="2" fill="#F2ECE1" />
+              <circle cx="12" cy="10" r="2" fill="#E8EBE6" />
               <path d="M8 14L4.5 17.5L8 17V14Z" fill="#8C3494" />
               <path d="M16 14L19.5 17.5L16 17V14Z" fill="#8C3494" />
             </svg>

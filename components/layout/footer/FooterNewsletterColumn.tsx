@@ -41,7 +41,7 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
     <div className="space-y-4">
       <div className="space-y-1.5">
         <p
-          className={`text-[12px] font-bold uppercase tracking-[0.12em] text-[#4D473F] ${
+          className={`text-[12px] font-bold uppercase tracking-[0.12em] text-[#424940] ${
             locale === "en" ? "font-brand" : ""
           }`}
         >
@@ -77,7 +77,7 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
                 ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার লিখুন"
                 : "Enter your email or WhatsApp number"
             }
-            className="min-w-0 flex-1 bg-transparent border-0 rounded-none px-0 py-3 text-[15px] text-[#141414] caret-[#B5161D] placeholder:text-[#4D473F]/75 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent border-0 rounded-none px-0 py-3 text-[15px] text-[#141414] caret-[#B5161D] placeholder:text-[#424940]/75 focus:outline-none"
           />
           <button
             type="submit"

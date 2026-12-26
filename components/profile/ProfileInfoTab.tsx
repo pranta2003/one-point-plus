@@ -63,14 +63,14 @@ export function ProfileInfoTab({
   };
 
   const inputClass =
-    "w-full h-10 px-3 bg-[#EAE3D8] border border-[#C5B9A7] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]";
+    "w-full h-10 px-3 bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] p-5 sm:p-6 space-y-5"
+      className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-5 sm:p-6 space-y-5"
     >
-      <div className="border-b border-[#C5B9A7] pb-3 flex items-center gap-2">
+      <div className="border-b border-[#B5BDB1] pb-3 flex items-center gap-2">
         <Edit3 className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
         <h2 className="text-[16px] font-bold text-[#141414]">
           {locale === "bn" ? "অ্যাকাউন্ট ও ডেলিভারি তথ্য" : "Account & Delivery Info"}
@@ -155,7 +155,7 @@ export function ProfileInfoTab({
                 ? "বাসা/হোল্ডিং নম্বর, রোড, এলাকা..."
                 : "House/Road, Area, Landmark..."
             }
-            className="w-full p-3 bg-[#EAE3D8] border border-[#C5B9A7] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]"
+            className="w-full p-3 bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]"
           />
         </div>
       </div>

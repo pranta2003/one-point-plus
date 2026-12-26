@@ -208,7 +208,7 @@ export function ContactView() {
             <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)] mb-3">
               {locale === "bn" ? "দ্রুত অর্ডার হেল্প" : "Quick Order Help"}
             </h2>
-            <div className="divide-y divide-[#C5B9A7] border border-[#C5B9A7] rounded-[3px] bg-[#F2ECE1]">
+            <div className="divide-y divide-[#B5BDB1] border border-[#B5BDB1] rounded-[3px] bg-[#E8EBE6]">
               {faqs.map((faq) => (
                 <div key={faq.qBn} className="px-5 py-4">
                   <h3 className="text-[15px] font-semibold text-[var(--color-text)]">
@@ -263,7 +263,7 @@ export function ContactView() {
             </h2>
 
             {/* Card 1: Call Hotline */}
-            <div className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[3px] p-5 space-y-3">
+            <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[3px] p-5 space-y-3">
               <div className="flex items-start gap-3">
                 <Phone
                   className="h-5 w-5 shrink-0 text-[#B5161D] mt-0.5"
@@ -271,13 +271,13 @@ export function ContactView() {
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#4D473F]">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#424940]">
                     {locale === "bn" ? "কল হটলাইন" : "Call Hotline"}
                   </p>
                   <p className="text-[20px] font-bold text-[#141414] tabular-nums mt-0.5">
                     {displayPhone}
                   </p>
-                  <p className="text-[12.5px] text-[#4D473F] tabular-nums">
+                  <p className="text-[12.5px] text-[#424940] tabular-nums">
                     {intlPhone}
                   </p>
                 </div>
@@ -292,7 +292,7 @@ export function ContactView() {
             </div>
 
             {/* Card 2: In-App Support Hours */}
-            <div className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[3px] p-5 space-y-3">
+            <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[3px] p-5 space-y-3">
               <div className="flex items-start gap-3">
                 <Clock
                   className="h-5 w-5 shrink-0 text-[#B5161D] mt-0.5"
@@ -300,7 +300,7 @@ export function ContactView() {
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#4D473F]">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#424940]">
                     {locale === "bn" ? "ইন-অ্যাপ সাপোর্ট সময়" : "In-App Support Hours"}
                   </p>
                   <p className="text-[15px] font-bold text-[#141414] mt-0.5">
@@ -322,7 +322,7 @@ export function ContactView() {
             </div>
 
             {/* Card 3: Service Area */}
-            <div className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[3px] p-5">
+            <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[3px] p-5">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="h-5 w-5 shrink-0 text-[#B5161D] mt-0.5"
@@ -330,7 +330,7 @@ export function ContactView() {
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#4D473F]">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#424940]">
                     {locale === "bn" ? "সার্ভিস এরিয়া" : "Service Area"}
                   </p>
                   <p className="text-[15px] font-bold text-[#141414] mt-0.5">
@@ -338,7 +338,7 @@ export function ContactView() {
                       ? "অনলাইন ফ্ল্যাগশিপ · ঢাকা, বাংলাদেশ"
                       : "Online Flagship · Dhaka, Bangladesh"}
                   </p>
-                  <p className="text-[13px] text-[#4D473F] mt-1 leading-relaxed">
+                  <p className="text-[13px] text-[#424940] mt-1 leading-relaxed">
                     {locale === "bn"
                       ? "সারা দেশে ক্যাশ অন ডেলিভারি (ঢাকা ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা)"
                       : "Nationwide Cash on Delivery (Dhaka 80 Tk · Outside Dhaka 120 Tk)"}
