@@ -344,6 +344,7 @@ export function StoreHeader() {
           <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar">
             {navItems.map((item) => {
               const isHovered = hoveredCategory?.id === item.id;
+              const isSiblingDimmed = Boolean(hoveredCategory) && !isHovered;
               const isRouteActive =
                 item.href !== "/" && pathname === item.href.split("?")[0];
               const showActiveBar = isHovered || (!hoveredCategory && isRouteActive);
@@ -352,7 +353,9 @@ export function StoreHeader() {
                 <li
                   key={item.id}
                   onMouseEnter={() => scheduleOpenCategory(item)}
-                  className="relative shrink-0"
+                  className={`relative shrink-0 transition-opacity duration-200 ease-out ${
+                    isSiblingDimmed ? "opacity-55" : "opacity-100"
+                  }`}
                 >
                   <Link
                     href={item.href}
