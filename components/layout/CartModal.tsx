@@ -323,7 +323,7 @@ export function CartModal() {
                       <Link
                         href="/messages"
                         onClick={() => setCartOpen(false)}
-                        className="h-10 w-full inline-flex items-center justify-center gap-2 border border-[#122536] text-[#122536] text-[13px] font-semibold rounded-[2px] hover:bg-[#122536] hover:text-[#EAF1F6] transition-[background-color,color] duration-150"
+                        className="h-10 w-full inline-flex items-center justify-center gap-2 border border-[#141414] text-[#141414] text-[13px] font-semibold rounded-[2px] hover:bg-[#141414] hover:text-[#F5F1EA] transition-[background-color,color] duration-150"
                       >
                         <MessageCircle
                           className="h-4 w-4"

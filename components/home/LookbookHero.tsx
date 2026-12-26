@@ -176,7 +176,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
               {/* Left dark scrim band for guaranteed WCAG contrast on white editorial type */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-r from-[#122536]/90 via-[#122536]/45 to-transparent"
+                className="absolute inset-0 bg-gradient-to-r from-[#141414]/90 via-[#141414]/45 to-transparent"
               />
 
               {/* Editorial Overlay Content — staggered reveal on the active slide */}

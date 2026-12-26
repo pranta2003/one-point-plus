@@ -36,25 +36,25 @@ export function ProfileHeader({
     : "2026";
 
   return (
-    <section className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[2px] overflow-hidden">
+    <section className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] overflow-hidden">
       {/* Heritage Cover Banner */}
-      <div className="relative h-[120px] sm:h-[136px] bg-[#122536] overflow-hidden">
+      <div className="relative h-[120px] sm:h-[136px] bg-[#141414] overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,180,74,0.18),transparent_55%),linear-gradient(120deg,#122536_0%,#1F302B_55%,#131E1B_100%)]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,180,74,0.18),transparent_55%),linear-gradient(120deg,#141414_0%,#1F302B_55%,#131E1B_100%)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#D9B44A]/20 via-[#D9B44A] to-[#D9B44A]/20"
+          className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#B5161D]/20 via-[#B5161D] to-[#B5161D]/20"
         />
         <div className="relative z-10 h-full px-5 sm:px-7 py-4 flex items-start justify-between">
-          <span className="font-brand text-[10.5px] uppercase tracking-[0.2em] text-[#D9B44A]/90 font-semibold">
+          <span className="font-brand text-[10.5px] uppercase tracking-[0.2em] text-[#B5161D]/90 font-semibold">
             One Point Plus · Member Account
           </span>
           <button
             type="button"
             onClick={onLogout}
-            className="h-8 px-3 rounded-[2px] border border-[#EAF1F6]/25 bg-[#122536]/70 text-[#EAF1F6] text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#D9B44A] hover:text-[#E2C15A] transition-colors"
+            className="h-8 px-3 rounded-[2px] border border-[#F5F1EA]/25 bg-[#141414]/70 text-[#F5F1EA] text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#B5161D] hover:text-[#D42029] transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{locale === "bn" ? "সাইন আউট" : "Sign Out"}</span>
@@ -75,14 +75,14 @@ export function ProfileHeader({
 
             <div className="space-y-1 pt-1 sm:pb-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[20px] sm:text-[24px] font-bold text-[#122536] leading-tight">
+                <h1 className="text-[20px] sm:text-[24px] font-bold text-[#141414] leading-tight">
                   {user.full_name}
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#BDD0DE] border border-[#A9BFD0] text-[11px] font-semibold text-[#122536]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#D6CCBC] border border-[#C5B9A7] text-[11px] font-semibold text-[#141414]">
                   {isGoogle ? (
                     <CheckCircle2 className="h-3 w-3 text-[#15803D]" aria-hidden="true" />
                   ) : (
-                    <ShieldCheck className="h-3 w-3 text-[#C45C26]" aria-hidden="true" />
+                    <ShieldCheck className="h-3 w-3 text-[#B5161D]" aria-hidden="true" />
                   )}
                   <span>
                     {isGoogle
@@ -96,9 +96,9 @@ export function ProfileHeader({
                 </span>
               </div>
 
-              <p className="text-[12.5px] text-[#3F5364] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="text-[12.5px] text-[#4D473F] flex flex-wrap items-center gap-x-3 gap-y-1">
                 {(user.mobile || user.email) && (
-                  <span className="tabular-nums font-medium text-[#122536]">
+                  <span className="tabular-nums font-medium text-[#141414]">
                     {user.mobile || user.email}
                   </span>
                 )}

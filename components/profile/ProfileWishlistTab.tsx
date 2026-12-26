@@ -31,33 +31,33 @@ export function ProfileWishlistTab({
   };
 
   return (
-    <div className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[2px] p-5 sm:p-6 space-y-4">
-      <div className="border-b border-[#A9BFD0] pb-3 flex items-center justify-between">
-        <h2 className="text-[16px] font-bold text-[#122536] flex items-center gap-2">
-          <Heart className="h-4 w-4 text-[#C45C26]" aria-hidden="true" />
+    <div className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-[2px] p-5 sm:p-6 space-y-4">
+      <div className="border-b border-[#C5B9A7] pb-3 flex items-center justify-between">
+        <h2 className="text-[16px] font-bold text-[#141414] flex items-center gap-2">
+          <Heart className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
           <span>{locale === "bn" ? "উইশলিস্ট" : "Saved Wishlist"}</span>
         </h2>
-        <span className="text-[12px] text-[#3F5364] tabular-nums">
+        <span className="text-[12px] text-[#4D473F] tabular-nums">
           {savedProducts.length} {locale === "bn" ? "টি পণ্য" : "items"}
         </span>
       </div>
 
       {savedProducts.length === 0 ? (
         <div className="py-12 text-center space-y-3">
-          <Heart className="h-8 w-8 text-[#3F5364] mx-auto" strokeWidth={1.5} />
-          <p className="text-[14px] font-medium text-[#122536]">
+          <Heart className="h-8 w-8 text-[#4D473F] mx-auto" strokeWidth={1.5} />
+          <p className="text-[14px] font-medium text-[#141414]">
             {locale === "bn"
               ? "আপনার উইশলিস্ট এখনো খালি"
               : "Your wishlist is empty"}
           </p>
-          <p className="text-[12.5px] text-[#3F5364]">
+          <p className="text-[12.5px] text-[#4D473F]">
             {locale === "bn"
               ? "পছন্দের পোশাকে হার্ট আইকনে ক্লিক করে এখানে সংরক্ষণ করুন।"
               : "Tap the heart icon on any garment to save it here."}
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center h-9 px-5 bg-[#122536] text-[#EAF1F6] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#C45C26]"
+            className="inline-flex items-center justify-center h-9 px-5 bg-[#141414] text-[#F5F1EA] text-[12.5px] font-semibold rounded-[2px] hover:bg-[#B5161D]"
           >
             {locale === "bn" ? "কালেকশন দেখুন" : "Explore Shop"}
           </Link>
@@ -68,7 +68,7 @@ export function ProfileWishlistTab({
             const imgUrl = product.images?.[0]?.url;
             return (
               <div key={product.id} className="group space-y-2">
-                <div className="relative aspect-[4/5] bg-[#C5D6E3] overflow-hidden rounded-[2px]">
+                <div className="relative aspect-[4/5] bg-[#DDD4C5] overflow-hidden rounded-[2px]">
                   <Link href={`/product/${product.slug}`} className="block h-full w-full">
                     {imgUrl && (
                       <img
@@ -84,7 +84,7 @@ export function ProfileWishlistTab({
                     aria-label={
                       locale === "bn" ? "উইশলিস্ট থেকে সরান" : "Remove from wishlist"
                     }
-                    className="absolute top-2 right-2 h-8 w-8 rounded-full bg-[#D6E3EC]/90 text-[#C45C26] inline-flex items-center justify-center hover:bg-[#D6E3EC] transition-colors shadow-sm"
+                    className="absolute top-2 right-2 h-8 w-8 rounded-full bg-[#EAE3D8]/90 text-[#B5161D] inline-flex items-center justify-center hover:bg-[#EAE3D8] transition-colors shadow-sm"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -93,17 +93,17 @@ export function ProfileWishlistTab({
                 <div className="space-y-1">
                   <Link
                     href={`/product/${product.slug}`}
-                    className="block text-[13px] font-medium text-[#122536] truncate hover:underline"
+                    className="block text-[13px] font-medium text-[#141414] truncate hover:underline"
                   >
                     {locale === "bn" ? product.name_bn : product.name_en}
                   </Link>
-                  <p className="text-[13px] font-bold text-[#122536] tabular-nums">
+                  <p className="text-[13px] font-bold text-[#141414] tabular-nums">
                     {formatPriceTk(product.price_tk, locale)}
                   </p>
                   <button
                     type="button"
                     onClick={() => handleQuickAdd(product)}
-                    className="w-full h-8 bg-[#122536] text-[#EAF1F6] text-[12px] font-semibold rounded-[2px] hover:bg-[#C45C26] inline-flex items-center justify-center gap-1.5 transition-colors"
+                    className="w-full h-8 bg-[#141414] text-[#F5F1EA] text-[12px] font-semibold rounded-[2px] hover:bg-[#B5161D] inline-flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{locale === "bn" ? "ব্যাগে যোগ করুন" : "Add to Bag"}</span>

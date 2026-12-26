@@ -164,14 +164,14 @@ export default function ProfilePage() {
   };
 
   const inputClass =
-    "w-full h-11 bg-[#DFEAF1] border border-[#A9BFD0] rounded-xl text-[14px] text-[#141414] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#122536] focus:ring-2 focus:ring-[#122536]/10";
+    "w-full h-11 bg-[#F2ECE1] border border-[#C5B9A7] rounded-xl text-[14px] text-[#141414] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#141414] focus:ring-2 focus:ring-[#141414]/10";
 
   if (!user) {
     return (
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6 py-10 sm:py-16">
-        <div className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
+        <div className="bg-[#F2ECE1] border border-[#C5B9A7] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
           {/* Left Panel (Desktop Only): Editorial Menswear Photo */}
-          <div className="hidden md:flex md:col-span-5 relative bg-[#122536] overflow-hidden flex-col justify-between p-8 text-[#EAF1F6]">
+          <div className="hidden md:flex md:col-span-5 relative bg-[#141414] overflow-hidden flex-col justify-between p-8 text-[#F5F1EA]">
             <img
               src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80"
               alt="One Point Plus Editorial Menswear"
@@ -179,27 +179,31 @@ export default function ProfilePage() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#122536]/95 via-[#122536]/45 to-[#122536]/30"
+              className="absolute inset-0 bg-gradient-to-t from-[#141414]/95 via-[#141414]/45 to-[#141414]/30"
             />
             <div className="relative z-10 flex items-center gap-2.5">
-              <span className="h-9 w-9 rounded-xl bg-[#D9B44A] text-[#122536] font-brand font-bold text-[14px] flex items-center justify-center">
-                1P+
-              </span>
-              <span className="font-brand text-[16px] font-bold tracking-tight text-white">
+              <img
+                src="/images/brand/opp-mark-light.png"
+                alt="1P+"
+                width={44}
+                height={34}
+                className="h-9 w-auto object-contain"
+              />
+              <span className="font-display text-[17px] font-bold tracking-[0.06em] uppercase text-[#F5F1EA]">
                 One Point Plus
               </span>
             </div>
 
             <div className="relative z-10 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#D9B44A]">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#D42029]">
                 {locale === "bn" ? "মেনস ও বেবি কালেকশন" : "Menswear & Baby Edit"}
               </p>
-              <h2 className="text-[24px] font-bold leading-snug text-white">
+              <h2 className="text-[24px] font-bold leading-snug text-[#F5F1EA]">
                 {locale === "bn"
                   ? "প্রতিদিনের স্টাইল ও আস্থার সাথে কেনাকাটা"
                   : "Crafted for everyday confidence."}
               </h2>
-              <p className="text-[13px] text-white/80 leading-relaxed">
+              <p className="text-[13px] text-[#F5F1EA]/80 leading-relaxed">
                 {locale === "bn"
                   ? "সারা দেশে ক্যাশ অন ডেলিভারি এবং দ্রুত অর্ডার ট্র্যাকিং।"
                   : "Nationwide Cash on Delivery and seamless order tracking."}
@@ -314,7 +318,7 @@ export default function ProfilePage() {
                       <button
                         type="submit"
                         disabled={loading || googleLoading}
-                        className="w-full h-11 bg-[#122536] text-[#EAF1F6] font-semibold rounded-xl text-[14px] hover:bg-[#1D354B] active:scale-[0.99] transition-all disabled:opacity-50"
+                        className="w-full h-11 bg-[#141414] text-[#F5F1EA] font-semibold rounded-xl text-[14px] hover:bg-[#242424] active:scale-[0.99] transition-all disabled:opacity-50"
                       >
                         {loading
                           ? locale === "bn"
@@ -361,7 +365,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#122536] underline underline-offset-4 hover:text-[#C45C26]"
+                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#B5161D]"
                       >
                         {locale === "bn" ? "নতুন অ্যাকাউন্ট খুলুন" : "Create account"}
                       </button>
@@ -487,7 +491,7 @@ export default function ProfilePage() {
                       <button
                         type="submit"
                         disabled={loading || googleLoading}
-                        className="w-full h-11 bg-[#122536] text-[#EAF1F6] font-semibold rounded-xl text-[14px] hover:bg-[#1D354B] active:scale-[0.99] transition-all disabled:opacity-50"
+                        className="w-full h-11 bg-[#141414] text-[#F5F1EA] font-semibold rounded-xl text-[14px] hover:bg-[#242424] active:scale-[0.99] transition-all disabled:opacity-50"
                       >
                         {loading
                           ? locale === "bn"
@@ -534,7 +538,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#122536] underline underline-offset-4 hover:text-[#C45C26]"
+                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#B5161D]"
                       >
                         {locale === "bn" ? "লগইন করুন" : "Sign in"}
                       </button>

@@ -89,7 +89,7 @@ export default function MessagesPage() {
   return (
     <div className="mx-auto max-w-[960px] px-3 sm:px-6 py-8 sm:py-12 space-y-8">
       {/* Banner */}
-      <div className="bg-[var(--color-pine)] text-[var(--color-primary-contrast)] p-6 sm:p-8 rounded-2xl flex items-center justify-between gap-4 border border-[#1D354B]">
+      <div className="bg-[var(--color-pine)] text-[var(--color-primary-contrast)] p-6 sm:p-8 rounded-2xl flex items-center justify-between gap-4 border border-[#242424]">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 bg-[var(--color-accent)] text-[var(--color-primary-contrast)] px-2.5 py-0.5 rounded text-[12px] font-semibold">
             <MessageSquare className="h-4 w-4" />
