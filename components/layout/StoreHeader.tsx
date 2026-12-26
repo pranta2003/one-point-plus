@@ -226,7 +226,7 @@ export function StoreHeader() {
           prefersReducedMotion
             ? "duration-0"
             : "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        } text-[var(--color-header-text)] border-b border-[#242424] ${
+        } text-[var(--color-header-text)] border-b border-[#23342E] ${
           isScrolled
             ? "bg-[var(--color-header)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.22)]"
             : "bg-[var(--color-header)]"
@@ -244,11 +244,11 @@ export function StoreHeader() {
           ref={announcementRef}
           data-announcement-bar="true"
           data-collapsed={hideAnnouncement ? "true" : "false"}
-          className="bg-[#FED90B] text-[#141414] h-[44px] border-b border-[#141414]/15 overflow-hidden"
+          className="bg-[#FED90B] text-[#16221F] h-[44px] border-b border-[#16221F]/15 overflow-hidden"
         >
           <Link
             href="/shop?filter=offers"
-            className="group/ribbon mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#f2ce05] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141414]"
+            className="group/ribbon mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#f2ce05] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16221F]"
           >
             <span
               className={`block min-w-0 truncate lg:whitespace-nowrap font-semibold leading-none ${
@@ -266,7 +266,7 @@ export function StoreHeader() {
               ).replace(/\s*[·•-]\s*(এখনই দেখুন|Shop Special Offers)\s*$/i, "")}
             </span>
             <span
-              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#141414] text-[#FED90B] border border-[#141414] group-hover/ribbon:bg-[#B5161D] group-hover/ribbon:text-[#F5F1EA] group-hover/ribbon:border-[#B5161D] transition-colors duration-150 font-bold leading-none ${
+              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#16221F] text-[#FED90B] border border-[#16221F] group-hover/ribbon:bg-[#0F4C4B] group-hover/ribbon:text-[#FFFFFF] group-hover/ribbon:border-[#0F4C4B] transition-colors duration-150 font-bold leading-none ${
                 locale === "en"
                   ? "text-[10.5px] sm:text-[11px] tracking-[0.08em] uppercase font-brand"
                   : "text-[11px] sm:text-[12px]"
@@ -302,8 +302,8 @@ export function StoreHeader() {
             role="search"
             className={`relative order-3 lg:order-2 w-full flex items-stretch border rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-surface)] transition-[max-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isSearchFocused
-                ? "lg:max-w-[510px] border-[#D42029]/75 shadow-[0_2px_12px_rgba(212,32,41,0.16)]"
-                : "lg:max-w-[440px] border-[#242424]"
+                ? "lg:max-w-[510px] border-[#217C76]/85 shadow-[0_2px_12px_rgba(33,124,118,0.18)]"
+                : "lg:max-w-[440px] border-[#23342E]"
             }`}
           >
             <label htmlFor="header-search-input" className="sr-only">
@@ -328,13 +328,13 @@ export function StoreHeader() {
             <button
               type="submit"
               aria-label={locale === "bn" ? "খুঁজুন" : "Search"}
-              className="h-10 w-12 shrink-0 rounded-none bg-[var(--color-accent)] text-[var(--color-primary-contrast)] inline-flex items-center justify-center hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"
+              className="h-10 w-12 shrink-0 rounded-none bg-[#217C76] hover:bg-[#19635E] text-[#FFFFFF] inline-flex items-center justify-center active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
             >
-              <Search className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#D42029] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center ${
+              className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#217C76] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center ${
                 isSearchFocused ? "scale-x-100" : "scale-x-0"
               }`}
             />
@@ -345,7 +345,7 @@ export function StoreHeader() {
             <div
               role="group"
               aria-label={locale === "bn" ? "ভাষা পরিবর্তন" : "Switch language"}
-              className="inline-flex items-center border border-[#242424] rounded-[var(--radius-sm)] overflow-hidden mr-1 bg-[var(--color-surface)]"
+              className="inline-flex items-center border border-[#23342E] rounded-[var(--radius-sm)] overflow-hidden mr-1 bg-[#FFFFFF]"
             >
               <button
                 type="button"
@@ -353,8 +353,8 @@ export function StoreHeader() {
                 aria-pressed={locale === "bn"}
                 className={`h-8 px-2.5 text-[12px] font-semibold transition-[background-color,color] duration-150 ease-out ${
                   locale === "bn"
-                    ? "bg-[var(--color-accent)] text-[var(--color-primary-contrast)]"
-                    : "bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-border)]/50"
+                    ? "bg-[#217C76] text-[#FFFFFF]"
+                    : "bg-[#FFFFFF] text-[#16221F] hover:bg-[#FFF3E6]"
                 }`}
               >
                 বাং
@@ -365,8 +365,8 @@ export function StoreHeader() {
                 aria-pressed={locale === "en"}
                 className={`h-8 px-2.5 text-[12px] font-semibold font-brand transition-[background-color,color] duration-150 ease-out ${
                   locale === "en"
-                    ? "bg-[var(--color-accent)] text-[var(--color-primary-contrast)]"
-                    : "bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-border)]/50"
+                    ? "bg-[#217C76] text-[#FFFFFF]"
+                    : "bg-[#FFFFFF] text-[#16221F] hover:bg-[#FFF3E6]"
                 }`}
               >
                 EN
@@ -379,7 +379,7 @@ export function StoreHeader() {
                 locale === "bn" ? "প্রোফাইল ও অ্যাকাউন্ট" : "User Profile & Account"
               }
               title={locale === "bn" ? "প্রোফাইল" : "Profile"}
-              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
             >
               <User className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -390,7 +390,7 @@ export function StoreHeader() {
                 locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Contact & Order Help"
               }
               title={locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Contact & Order Help"}
-              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
             >
               <HelpCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -401,7 +401,7 @@ export function StoreHeader() {
                 locale === "bn" ? "ইন-অ্যাপ মেসেজিং সাপোর্ট" : "In-App Messaging Support"
               }
               title={locale === "bn" ? "ইন-অ্যাপ মেসেজিং" : "In-App Messaging"}
-              className="inline-flex items-center justify-center h-11 w-10 text-[var(--color-accent)] hover:opacity-80 transition-[opacity] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
             >
               <MessageSquare className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -414,14 +414,14 @@ export function StoreHeader() {
                   ? `ব্যাগ দেখুন (${displayCartCount}টি পণ্য)`
                   : `View cart (${displayCartCount} items)`
               }
-              className="relative inline-flex items-center justify-center h-11 px-2.5 text-white hover:text-[#FED90B] transition-[color] duration-150 ease-out"
+              className="relative inline-flex items-center justify-center h-11 px-2.5 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
             >
               <ShoppingCart
                 className="h-5 w-5"
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              <span className="ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C8102E] text-[#FFFFFF] text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center">
+              <span className="ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#217C76] text-[#FFFFFF] ring-1 ring-white/25 text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center">
                 {displayCartCount}
               </span>
             </button>
@@ -433,7 +433,7 @@ export function StoreHeader() {
                   ? `উইশলিস্ট (${displayWishlistCount}টি পণ্য)`
                   : `Wishlist (${displayWishlistCount} items)`
               }
-              className="inline-flex items-center justify-center h-11 px-2 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 px-2 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
             >
               <Heart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               <span className="ml-1 text-[12px] font-semibold tabular-nums">
@@ -447,7 +447,7 @@ export function StoreHeader() {
       {/* Category Strip: Deep Pine-Charcoal (#16221F) with subtle divider */}
       <nav
         aria-label={locale === "bn" ? "প্রধান ক্যাটাগরি" : "Main Categories"}
-        className="border-t border-[#242424] bg-[var(--color-header)] text-[var(--color-header-text)]"
+        className="border-t border-[#23342E] bg-[var(--color-header)] text-[var(--color-header-text)]"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
           <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -495,7 +495,7 @@ export function StoreHeader() {
                       {canAnimate && (
                         <span
                           aria-hidden="true"
-                          className="hidden lg:block absolute inset-x-0 top-full text-[#FED90B] transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:-translate-y-full"
+                          className="hidden lg:block absolute inset-x-0 top-full text-[#FFFFFF] transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:-translate-y-full"
                         >
                           {label}
                         </span>
@@ -521,7 +521,7 @@ export function StoreHeader() {
                           ? { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                           : { duration: 0 }
                       }
-                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[#C8102E] pointer-events-none"
+                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[#217C76] pointer-events-none"
                       aria-hidden="true"
                     />
                   )}
@@ -546,7 +546,7 @@ export function StoreHeader() {
           scaleX: canAnimate ? smoothProgress : scrollYProgress,
           transformOrigin: "0% 50%",
         }}
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#C8102E] z-20"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#217C76] z-20"
       />
     </header>
     </>

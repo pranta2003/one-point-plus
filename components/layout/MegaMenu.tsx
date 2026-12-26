@@ -34,7 +34,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
             aria-hidden="true"
-            className="hidden lg:block fixed inset-x-0 bottom-0 top-[100px] bg-[#141414]/32 backdrop-blur-[2px] z-[calc(var(--z-overlay)-1)]"
+            className="hidden lg:block fixed inset-x-0 bottom-0 top-[100px] bg-[#16221F]/30 backdrop-blur-[2px] z-[calc(var(--z-overlay)-1)]"
           />
 
           <motion.div
@@ -52,7 +52,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 : { opacity: 0, y: -4, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
             }
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-[#FFFFFF] text-[#141414] border-t border-[#C8102E]/25 border-b border-[#D8CEBD] shadow-[var(--shadow-overlay)] z-[var(--z-overlay)]"
+            className="hidden lg:block absolute left-0 right-0 top-full bg-[#FFFFFF] text-[#16221F] border-t border-[#0F4C4B]/25 border-b border-[#D8CEBD] shadow-[var(--shadow-overlay)] z-[var(--z-overlay)]"
             role="region"
             aria-label={
               locale === "bn"
@@ -82,7 +82,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                       <Link
                         href={sub.href}
                         onClick={onClose}
-                        className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-[#141414] hover:bg-[#FFFFFF] hover:text-[#C8102E] transition-[background-color,color] duration-150 ease-out"
+                        className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-[#16221F] hover:bg-[#FFFFFF] hover:text-[#0F4C4B] transition-[background-color,color] duration-150 ease-out"
                       >
                         <span>
                           {locale === "bn" ? sub.label_bn : sub.label_en}
