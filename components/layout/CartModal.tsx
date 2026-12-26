@@ -48,9 +48,9 @@ export function CartModal() {
     <Modal isOpen={isCartOpen} onOpenChange={setCartOpen}>
       <Modal.Backdrop isDismissable>
         <Modal.Container size="lg" placement="center" className="p-3 sm:p-4">
-          <Modal.Dialog className="w-full max-w-3xl p-0 rounded-[4px] border border-[var(--opp-border)] bg-[var(--opp-surface-elevated)] overflow-hidden">
+          <Modal.Dialog className="w-full max-w-3xl p-0 rounded-[4px] border border-[#D8CEBD] bg-[#FFFFFF] overflow-hidden">
             {/* Balanced Header: Left Title, Right Close Button */}
-            <Modal.Header className="w-full flex items-center justify-between px-5 py-4 border-b border-[var(--opp-border)] bg-[var(--opp-bg)]">
+            <Modal.Header className="w-full flex items-center justify-between px-5 py-4 border-b border-[#D8CEBD] bg-[#FFFBF4]">
               <Modal.Heading className="text-[17px] font-bold text-[var(--opp-ink)] tabular-nums">
                 {locale === "bn"
                   ? `শপিং ব্যাগ (${cartCount})`
@@ -95,7 +95,7 @@ export function CartModal() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-12">
                   {/* Left Column: Scrollable Cart Items */}
-                  <div className="md:col-span-7 p-5 max-h-[420px] overflow-y-auto bg-[var(--opp-surface-elevated)] divide-y divide-[var(--opp-border)]">
+                  <div className="md:col-span-7 p-5 max-h-[420px] overflow-y-auto bg-[#FFFFFF] divide-y divide-[#D8CEBD]">
                     {cart.map((item) => (
                       <div
                         key={item.key}
@@ -206,7 +206,7 @@ export function CartModal() {
                   </div>
 
                   {/* Right Column: Delivery Zone, Summary, Checkout CTA */}
-                  <div className="md:col-span-5 p-5 bg-[var(--opp-surface)] border-t md:border-t-0 md:border-l border-[var(--opp-border)] flex flex-col justify-between gap-4">
+                  <div className="md:col-span-5 p-5 bg-[#FFF5EA] border-t md:border-t-0 md:border-l border-[#D8CEBD] flex flex-col justify-between gap-4">
                     <div className="space-y-4">
                       <div>
                         <p className="text-[12px] font-semibold text-[var(--opp-muted)] mb-2">

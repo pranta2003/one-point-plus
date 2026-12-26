@@ -52,7 +52,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 : { opacity: 0, y: -4, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
             }
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-[var(--opp-bg)] text-[var(--opp-ink)] border-t border-[#B5161D]/25 border-b border-[var(--opp-border)] shadow-[var(--shadow-overlay)] z-[var(--z-overlay)]"
+            className="hidden lg:block absolute left-0 right-0 top-full bg-[#FFFFFF] text-[#141414] border-t border-[#C8102E]/25 border-b border-[#D8CEBD] shadow-[var(--shadow-overlay)] z-[var(--z-overlay)]"
             role="region"
             aria-label={
               locale === "bn"
@@ -62,8 +62,8 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
           >
             <div className="mx-auto max-w-[1440px] flex min-h-[340px]">
               {/* Left column: vertical subcategory list */}
-              <div className="w-[200px] shrink-0 bg-[var(--opp-surface)] border-r border-[var(--opp-border)] py-3">
-                <ul className="divide-y divide-[var(--opp-border)]/60">
+              <div className="w-[200px] shrink-0 bg-[#FFF5EA] border-r border-[#D8CEBD] py-3">
+                <ul className="divide-y divide-[#D8CEBD]/60">
                   {activeCategory.subcategories.map((sub, idx) => (
                     <motion.li
                       key={sub.href + sub.label_en}
@@ -82,7 +82,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                       <Link
                         href={sub.href}
                         onClick={onClose}
-                        className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-[var(--opp-ink)] hover:bg-[var(--opp-surface-elevated)] hover:text-[var(--opp-accent)] transition-[background-color,color] duration-150 ease-out"
+                        className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-[#141414] hover:bg-[#FFFFFF] hover:text-[#C8102E] transition-[background-color,color] duration-150 ease-out"
                       >
                         <span>
                           {locale === "bn" ? sub.label_bn : sub.label_en}

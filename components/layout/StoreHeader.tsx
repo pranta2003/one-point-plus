@@ -414,14 +414,14 @@ export function StoreHeader() {
                   ? `ব্যাগ দেখুন (${displayCartCount}টি পণ্য)`
                   : `View cart (${displayCartCount} items)`
               }
-              className="relative inline-flex items-center justify-center h-11 px-2 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="relative inline-flex items-center justify-center h-11 px-2.5 text-white hover:text-[#FED90B] transition-[color] duration-150 ease-out"
             >
               <ShoppingCart
                 className="h-5 w-5"
-                strokeWidth={1.5}
+                strokeWidth={2}
                 aria-hidden="true"
               />
-              <span className="ml-1 text-[12px] font-semibold tabular-nums">
+              <span className="ml-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#FED90B] text-[#141414] text-[11px] font-bold tabular-nums inline-flex items-center justify-center">
                 {displayCartCount}
               </span>
             </button>
@@ -495,7 +495,7 @@ export function StoreHeader() {
                       {canAnimate && (
                         <span
                           aria-hidden="true"
-                          className="hidden lg:block absolute inset-x-0 top-full text-[#F5F1EA] transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:-translate-y-full"
+                          className="hidden lg:block absolute inset-x-0 top-full text-[#FED90B] transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:-translate-y-full"
                         >
                           {label}
                         </span>
@@ -521,7 +521,7 @@ export function StoreHeader() {
                           ? { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                           : { duration: 0 }
                       }
-                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[#D42029] pointer-events-none"
+                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[#C8102E] pointer-events-none"
                       aria-hidden="true"
                     />
                   )}
@@ -546,7 +546,7 @@ export function StoreHeader() {
           scaleX: canAnimate ? smoothProgress : scrollYProgress,
           transformOrigin: "0% 50%",
         }}
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#D42029] z-20"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#C8102E] z-20"
       />
     </header>
     </>
