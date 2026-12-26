@@ -43,7 +43,7 @@ interface StoreContextValue {
     address?: string;
     district?: string;
   }) => Promise<void>;
-  updateProfile: (patch: Partial<UserProfile>) => Promise<void>;
+  updateProfile: (patch: Partial<UserProfile> & { password?: string }) => Promise<void>;
   logout: () => void;
   cartCount: number;
   wishlistCount: number;
@@ -257,7 +257,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const updateProfile = useCallback(
-    async (patch: Partial<UserProfile>) => {
+    async (patch: Partial<UserProfile> & { password?: string }) => {
       const updated = await api.updateMe(patch, authToken || undefined);
       setUser(updated);
     },

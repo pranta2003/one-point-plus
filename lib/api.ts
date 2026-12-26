@@ -39,6 +39,8 @@ export interface UserProfile {
   email?: string;
   address?: string;
   district?: string;
+  avatar_url?: string | null;
+  provider?: "google" | "local" | string;
   is_admin?: boolean;
   created_at: string;
 }
@@ -642,6 +644,35 @@ export const api = {
     }
   },
 
+  async getMyOrders(token?: string, mobile?: string): Promise<Order[]> {
+    if (API_BASE) {
+      if (token) {
+        try {
+          return await requestJson<Order[]>("/orders/my", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        } catch {
+          // Fallback to mobile-scoped lookup if /orders/my is unavailable
+        }
+      }
+      if (mobile) {
+        try {
+          const normalized = normalizeBangladeshiMobile(mobile);
+          return await requestJson<Order[]>(
+            `/orders?mobile=${encodeURIComponent(normalized)}`
+          );
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    }
+    const list = readLocalStore<Order[]>(STORAGE_KEYS.orders, []);
+    if (!mobile) return list;
+    const tail = mobile.replace(/\D/g, "").slice(-10);
+    return tail ? list.filter((o) => o.mobile.includes(tail)) : [];
+  },
+
   async getAdminOrders(status?: OrderStatus, adminKey?: string): Promise<Order[]> {
     try {
       const qs = status ? `?status=${encodeURIComponent(status)}` : "";
@@ -819,23 +850,25 @@ export const api = {
     }
   },
 
-  async updateMe(patch: Partial<UserProfile>, token?: string): Promise<UserProfile> {
-    try {
+  async updateMe(
+    patch: Partial<UserProfile> & { password?: string },
+    token?: string
+  ): Promise<UserProfile> {
+    if (API_BASE) {
       return await requestJson<UserProfile>("/auth/me", {
         method: "PATCH",
         body: JSON.stringify(patch),
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
-    } catch {
-      const usersKey = "opp_users_v1";
-      const users = readLocalStore<UserProfile[]>(usersKey, []);
-      // update latest user or first user
-      if (users.length === 0) throw new Error("No user found");
-      const updated = { ...users[0], ...patch };
-      users[0] = updated;
-      writeLocalStore(usersKey, users);
-      return updated;
     }
+    const usersKey = "opp_users_v1";
+    const users = readLocalStore<UserProfile[]>(usersKey, []);
+    if (users.length === 0) throw new Error("No user found");
+    const { password: _ignored, ...safePatch } = patch;
+    const updated = { ...users[0], ...safePatch };
+    users[0] = updated;
+    writeLocalStore(usersKey, users);
+    return updated;
   },
 
   async createMessage(payload: {
