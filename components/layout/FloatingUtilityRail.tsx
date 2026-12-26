@@ -4,10 +4,12 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, ShoppingCart } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
+import { useSmoothScroll } from "@/components/layout/SmoothScrollProvider";
 import { BrandChatbot } from "@/components/chat/BrandChatbot";
 
 export function FloatingUtilityRail() {
   const { cartCount, setCartOpen, locale } = useStore();
+  const { scrollToTop } = useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -24,10 +26,6 @@ export function FloatingUtilityRail() {
   if (!mounted) return null;
 
   const canAnimate = !prefersReducedMotion;
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
 
   return (
     <aside

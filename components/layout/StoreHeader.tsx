@@ -35,14 +35,57 @@ export function StoreHeader() {
   } = useStore();
 
   const [mounted, setMounted] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
     null
   );
+  const openTimerRef = React.useRef<number | null>(null);
+  const closeTimerRef = React.useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
+    const onScroll = () => setIsScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
   }, []);
+
+  const scheduleOpenCategory = (item: NavCategoryItem) => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (hoveredCategory) {
+      setHoveredCategory(item);
+      return;
+    }
+    if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+    openTimerRef.current = window.setTimeout(() => {
+      setHoveredCategory(item);
+    }, 100);
+  };
+
+  const scheduleCloseCategory = () => {
+    if (openTimerRef.current) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      setHoveredCategory(null);
+    }, 160);
+  };
+
+  const closeImmediately = () => {
+    if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    setHoveredCategory(null);
+  };
 
   const canAnimate = mounted && !prefersReducedMotion;
   const displayCartCount = mounted ? cartCount : 0;
@@ -74,12 +117,26 @@ export function StoreHeader() {
 
   return (
     <header
-      className="sticky top-0 z-[var(--z-header)] bg-[var(--color-header)] text-[var(--color-header-text)] border-b border-[#2a3a35]"
-      onMouseLeave={() => setHoveredCategory(null)}
+      className={`sticky top-0 z-[var(--z-header)] text-[var(--color-header-text)] border-b border-[#2a3a35] transition-[background-color,box-shadow] duration-200 ease-out ${
+        isScrolled
+          ? "bg-[var(--color-header)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.22)]"
+          : "bg-[var(--color-header)]"
+      }`}
+      onMouseLeave={scheduleCloseCategory}
+      onMouseEnter={() => {
+        if (closeTimerRef.current) {
+          window.clearTimeout(closeTimerRef.current);
+          closeTimerRef.current = null;
+        }
+      }}
     >
       {/* Main Header: Deep Pine-Charcoal (#16221F) */}
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
-        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 py-2.5 lg:h-16">
+        <div
+          className={`flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 transition-[height,padding] duration-200 ease-out ${
+            isScrolled ? "py-2 lg:h-14" : "py-2.5 lg:h-16"
+          }`}
+        >
           {/* Left: Mobile Menu Button + BrandLogo */}
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -248,23 +305,25 @@ export function StoreHeader() {
               return (
                 <li
                   key={item.id}
-                  onMouseEnter={() => setHoveredCategory(item)}
+                  onMouseEnter={() => scheduleOpenCategory(item)}
                   className="relative shrink-0"
                 >
                   <Link
                     href={item.href}
-                    onFocus={() => setHoveredCategory(item)}
-                    onClick={() => setHoveredCategory(null)}
+                    onFocus={() => scheduleOpenCategory(item)}
+                    onClick={closeImmediately}
                     className={`inline-flex items-center gap-1 px-3 py-2.5 text-[13px] font-medium whitespace-nowrap transition-[background-color,color] duration-150 ease-out ${
                       isHovered
-                        ? "bg-[#2a3a35] text-[var(--color-accent)]"
-                        : "text-[var(--color-header-text)] hover:text-[var(--color-accent)]"
+                        ? "bg-[#2a3a35] text-[#E8C96A]"
+                        : "text-[var(--color-header-text)] hover:text-[#FAF8F5]"
                     }`}
                   >
                     <span>{locale === "bn" ? item.label_bn : item.label_en}</span>
                     {item.slug === "categories" && (
                       <ChevronDown
-                        className="h-4 w-4 shrink-0"
+                        className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out ${
+                          isHovered ? "rotate-180" : "rotate-0"
+                        }`}
                         strokeWidth={1.5}
                         aria-hidden="true"
                       />
@@ -294,7 +353,7 @@ export function StoreHeader() {
       {/* Desktop Hover Mega-Menu */}
       <MegaMenu
         activeCategory={hoveredCategory}
-        onClose={() => setHoveredCategory(null)}
+        onClose={closeImmediately}
       />
     </header>
   );

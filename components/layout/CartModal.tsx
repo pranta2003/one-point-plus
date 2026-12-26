@@ -66,7 +66,7 @@ export function CartModal() {
               </button>
             </Modal.Header>
 
-            <Modal.Body className="p-0">
+            <Modal.Body data-lenis-prevent className="p-0">
               {cart.length === 0 ? (
                 <div className="py-14 px-6 flex flex-col items-center justify-center text-center">
                   <ShoppingBag

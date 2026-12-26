@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreProvider";
+import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
 import { StoreHeader } from "@/components/layout/StoreHeader";
 import { StoreFooter } from "@/components/layout/StoreFooter";
 import { CartModal } from "@/components/layout/CartModal";
@@ -75,22 +76,24 @@ export default function RootLayout({
           }}
         />
         <StoreProvider>
-          <Suspense
-            fallback={
-              <div className="h-[104px] bg-[var(--color-bg)] border-b border-[var(--color-border)]" />
-            }
-          >
-            <StoreHeader />
-          </Suspense>
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <StoreFooter />
-          <FloatingUtilityRail />
-          <CartModal />
-          <MobileNavDrawer />
-          <QuickViewModal />
-          <CookieConsent />
+          <SmoothScrollProvider>
+            <Suspense
+              fallback={
+                <div className="h-[104px] bg-[var(--color-bg)] border-b border-[var(--color-border)]" />
+              }
+            >
+              <StoreHeader />
+            </Suspense>
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <StoreFooter />
+            <FloatingUtilityRail />
+            <CartModal />
+            <MobileNavDrawer />
+            <QuickViewModal />
+            <CookieConsent />
+          </SmoothScrollProvider>
         </StoreProvider>
       </body>
     </html>

@@ -68,6 +68,7 @@ export function CookieConsent() {
   return (
     <div
       role="region"
+      data-blocking-overlay="true"
       aria-label={locale === "bn" ? "কুকি সম্মতি" : "Cookie Consent"}
       className="fixed inset-x-0 bottom-0 z-50 p-4 sm:p-6 bg-gradient-to-t from-black/80 via-black/60 to-transparent pointer-events-none"
     >

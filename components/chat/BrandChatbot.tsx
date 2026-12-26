@@ -222,6 +222,7 @@ export function BrandChatbot() {
                 {/* Message Canvas */}
                 <div
                   ref={chatScrollRef}
+                  data-lenis-prevent
                   className="flex-1 bg-[#FAF8F5] p-4 overflow-y-auto space-y-3"
                 >
                   {messages.map((msg) => (
