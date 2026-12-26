@@ -164,7 +164,13 @@ export function HomeStorefrontView() {
           className="border-b border-[var(--opp-border)] bg-[var(--opp-surface)]"
         >
           <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <motion.div
+              initial={canAnimate ? { opacity: 0, y: 14 } : false}
+              whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+            >
               <div>
                 <span className={`inline-block mb-2 px-2.5 py-0.5 bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
                   {locale === "bn" ? "বিশেষ ছাড়" : "Limited Offers"}
@@ -191,7 +197,7 @@ export function HomeStorefrontView() {
                   aria-hidden="true"
                 />
               </Link>
-            </div>
+            </motion.div>
 
             <ProductGrid products={offeredProducts} priorityCount={5} />
           </div>
@@ -203,7 +209,13 @@ export function HomeStorefrontView() {
         aria-label={locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
         className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <motion.div
+          initial={canAnimate ? { opacity: 0, y: 14 } : false}
+          whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+        >
           <div>
             <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
               {locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
@@ -226,7 +238,7 @@ export function HomeStorefrontView() {
               aria-hidden="true"
             />
           </Link>
-        </div>
+        </motion.div>
 
         <div
           role="group"
@@ -275,7 +287,13 @@ export function HomeStorefrontView() {
         className="border-t border-[var(--color-border)] bg-[var(--color-ivory)]"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <motion.div
+            initial={canAnimate ? { opacity: 0, y: 14 } : false}
+            whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+          >
             <div>
               <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
                 {locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
@@ -301,7 +319,7 @@ export function HomeStorefrontView() {
                 aria-hidden="true"
               />
             </Link>
-          </div>
+          </motion.div>
 
           <ProductGrid products={babyProducts} priorityCount={5} />
         </div>
