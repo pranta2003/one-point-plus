@@ -239,16 +239,16 @@ export function StoreHeader() {
           }
         }}
       >
-        {/* Top Crimson Campaign Ribbon */}
+        {/* Top Yellow Campaign Ribbon */}
         <div
           ref={announcementRef}
           data-announcement-bar="true"
           data-collapsed={hideAnnouncement ? "true" : "false"}
-          className="bg-[#9E1118] text-[#FFE054] h-[44px] border-b border-[#7D0C12]/70 overflow-hidden"
+          className="bg-[#FED90B] text-[#141414] h-[44px] border-b border-[#141414]/15 overflow-hidden"
         >
           <Link
             href="/shop?filter=offers"
-            className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#8A0E14] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFE054]"
+            className="group/ribbon mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#f2ce05] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#141414]"
           >
             <span
               className={`block min-w-0 truncate lg:whitespace-nowrap font-semibold leading-none ${
@@ -266,7 +266,7 @@ export function StoreHeader() {
               ).replace(/\s*[·•-]\s*(এখনই দেখুন|Shop Special Offers)\s*$/i, "")}
             </span>
             <span
-              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#141414]/25 text-[#FFE054] border border-[#FFE054]/80 font-bold leading-none ${
+              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#141414] text-[#FED90B] border border-[#141414] group-hover/ribbon:bg-[#B5161D] group-hover/ribbon:text-[#F5F1EA] group-hover/ribbon:border-[#B5161D] transition-colors duration-150 font-bold leading-none ${
                 locale === "en"
                   ? "text-[10.5px] sm:text-[11px] tracking-[0.08em] uppercase font-brand"
                   : "text-[11px] sm:text-[12px]"
