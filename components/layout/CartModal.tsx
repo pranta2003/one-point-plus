@@ -48,10 +48,10 @@ export function CartModal() {
     <Modal isOpen={isCartOpen} onOpenChange={setCartOpen}>
       <Modal.Backdrop isDismissable>
         <Modal.Container size="lg" placement="center" className="p-3 sm:p-4">
-          <Modal.Dialog className="w-full max-w-3xl p-0 rounded-[4px] border border-[var(--color-border)] bg-[var(--color-bg)] overflow-hidden">
+          <Modal.Dialog className="w-full max-w-3xl p-0 rounded-[4px] border border-[var(--opp-border)] bg-[var(--opp-surface-elevated)] overflow-hidden">
             {/* Balanced Header: Left Title, Right Close Button */}
-            <Modal.Header className="w-full flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-              <Modal.Heading className="text-[17px] font-bold text-[var(--color-text)] tabular-nums">
+            <Modal.Header className="w-full flex items-center justify-between px-5 py-4 border-b border-[var(--opp-border)] bg-[var(--opp-bg)]">
+              <Modal.Heading className="text-[17px] font-bold text-[var(--opp-ink)] tabular-nums">
                 {locale === "bn"
                   ? `শপিং ব্যাগ (${cartCount})`
                   : `Shopping Bag (${cartCount})`}
@@ -60,7 +60,7 @@ export function CartModal() {
                 type="button"
                 onClick={close}
                 aria-label={locale === "bn" ? "ব্যাগ বন্ধ করুন" : "Close bag"}
-                className="h-9 w-9 inline-flex items-center justify-center border border-[var(--color-border)] rounded-[2px] text-[var(--color-text)] hover:border-[var(--color-pine)] hover:bg-[var(--color-ivory)]"
+                className="h-9 w-9 inline-flex items-center justify-center border border-[var(--opp-border)] bg-[var(--opp-surface-elevated)] rounded-[2px] text-[var(--opp-ink)] hover:border-[var(--opp-ink)] hover:bg-[var(--opp-surface)] transition-colors"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -87,7 +87,7 @@ export function CartModal() {
                   <Link
                     href="/shop"
                     onClick={close}
-                    className="inline-flex items-center justify-center h-11 px-6 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px]"
+                    className="inline-flex items-center justify-center h-11 px-6 bg-[var(--opp-header)] hover:bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[14px] font-semibold rounded-[2px] transition-colors"
                   >
                     {locale === "bn" ? "কালেকশন দেখুন" : "Browse Collection"}
                   </Link>
@@ -95,7 +95,7 @@ export function CartModal() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-12">
                   {/* Left Column: Scrollable Cart Items */}
-                  <div className="md:col-span-7 p-5 max-h-[420px] overflow-y-auto divide-y divide-[var(--color-border)]">
+                  <div className="md:col-span-7 p-5 max-h-[420px] overflow-y-auto bg-[var(--opp-surface-elevated)] divide-y divide-[var(--opp-border)]">
                     {cart.map((item) => (
                       <div
                         key={item.key}
@@ -206,10 +206,10 @@ export function CartModal() {
                   </div>
 
                   {/* Right Column: Delivery Zone, Summary, Checkout CTA */}
-                  <div className="md:col-span-5 p-5 bg-[var(--color-ivory)] border-t md:border-t-0 md:border-l border-[var(--color-border)] flex flex-col justify-between gap-4">
+                  <div className="md:col-span-5 p-5 bg-[var(--opp-surface)] border-t md:border-t-0 md:border-l border-[var(--opp-border)] flex flex-col justify-between gap-4">
                     <div className="space-y-4">
                       <div>
-                        <p className="text-[12px] font-semibold text-[var(--color-text-muted)] mb-2">
+                        <p className="text-[12px] font-semibold text-[var(--opp-muted)] mb-2">
                           {locale === "bn"
                             ? "ডেলিভারি জোন নির্বাচন করুন:"
                             : "Select Delivery Zone:"}
@@ -227,8 +227,8 @@ export function CartModal() {
                             aria-pressed={zone === "inside_dhaka"}
                             className={`h-9 px-3 text-[12px] font-semibold border rounded-[2px] text-left flex items-center justify-between transition-[background-color,border-color,color] duration-150 ease-out ${
                               zone === "inside_dhaka"
-                                ? "bg-[var(--color-pine)] text-[var(--color-primary-contrast)] border-[var(--color-pine)]"
-                                : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)]"
+                                ? "bg-[var(--opp-header)] text-[var(--opp-header-text)] border-[var(--opp-header)]"
+                                : "bg-[var(--opp-surface-elevated)] text-[var(--opp-ink)] border-[var(--opp-border)] hover:border-[var(--opp-ink)]"
                             }`}
                           >
                             <span>
@@ -236,7 +236,9 @@ export function CartModal() {
                                 ? "ঢাকার ভিতরে"
                                 : "Inside Dhaka"}
                             </span>
-                            <span className="tabular-nums">80 Tk</span>
+                            <span className="tabular-nums">
+                              {locale === "bn" ? "৮০ টাকা" : "80 Tk"}
+                            </span>
                           </button>
                           <button
                             type="button"
@@ -244,8 +246,8 @@ export function CartModal() {
                             aria-pressed={zone === "outside_dhaka"}
                             className={`h-9 px-3 text-[12px] font-semibold border rounded-[2px] text-left flex items-center justify-between transition-[background-color,border-color,color] duration-150 ease-out ${
                               zone === "outside_dhaka"
-                                ? "bg-[var(--color-pine)] text-[var(--color-primary-contrast)] border-[var(--color-pine)]"
-                                : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)]"
+                                ? "bg-[var(--opp-header)] text-[var(--opp-header-text)] border-[var(--opp-header)]"
+                                : "bg-[var(--opp-surface-elevated)] text-[var(--opp-ink)] border-[var(--opp-border)] hover:border-[var(--opp-ink)]"
                             }`}
                           >
                             <span>
@@ -253,7 +255,9 @@ export function CartModal() {
                                 ? "ঢাকার বাইরে (সারা দেশ)"
                                 : "Outside Dhaka"}
                             </span>
-                            <span className="tabular-nums">120 Tk</span>
+                            <span className="tabular-nums">
+                              {locale === "bn" ? "১২০ টাকা" : "120 Tk"}
+                            </span>
                           </button>
                         </div>
                       </div>
@@ -303,7 +307,7 @@ export function CartModal() {
                       <Link
                         href={`/checkout?zone=${zone}`}
                         onClick={close}
-                        className="h-11 w-full inline-flex items-center justify-center gap-2 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:opacity-90"
+                        className="h-11 w-full inline-flex items-center justify-center gap-2 bg-[var(--opp-header)] hover:bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[14px] font-semibold rounded-[2px] transition-colors"
                       >
                         <span>
                           {locale === "bn"
@@ -319,7 +323,7 @@ export function CartModal() {
                       <Link
                         href="/messages"
                         onClick={() => setCartOpen(false)}
-                        className="h-10 w-full inline-flex items-center justify-center gap-2 border border-[#16221F] text-[#16221F] text-[13px] font-semibold rounded-[2px] hover:bg-[#16221F] hover:text-[#FAF7F2] transition-[background-color,color] duration-150"
+                        className="h-10 w-full inline-flex items-center justify-center gap-2 border border-[#122536] text-[#122536] text-[13px] font-semibold rounded-[2px] hover:bg-[#122536] hover:text-[#EAF1F6] transition-[background-color,color] duration-150"
                       >
                         <MessageCircle
                           className="h-4 w-4"
