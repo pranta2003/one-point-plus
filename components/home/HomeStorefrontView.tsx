@@ -134,7 +134,7 @@ export function HomeStorefrontView() {
                 href={item.href}
                 className="group shrink-0 flex flex-col items-center text-center w-20 sm:w-24 gap-2"
               >
-                <span className="h-20 w-20 rounded-full overflow-hidden ring-1 ring-[#D8CEBD] bg-[#FFF3E6] flex items-center justify-center group-hover:ring-2 group-hover:ring-[#C8102E] transition-all duration-200 ease-out">
+                <span className="h-20 w-20 rounded-full overflow-hidden ring-1 ring-[#D8CEBD] bg-[#FFF3E6] flex items-center justify-center group-hover:ring-2 group-hover:ring-[#0F4C4B] transition-all duration-200 ease-out">
                   {item.img && (
                     <img
                       src={item.img}
@@ -173,7 +173,7 @@ export function HomeStorefrontView() {
             >
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className={`inline-block px-2.5 py-0.5 bg-[#C8102E] text-white text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
+                  <span className={`inline-block px-2.5 py-0.5 bg-[#0F4C4B] text-white text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
                     {locale === "bn" ? "বিশেষ ছাড়" : "Limited Offers"}
                   </span>
                   <span className="h-[2px] w-8 bg-[#FED90B]" aria-hidden="true" />
@@ -267,8 +267,8 @@ export function HomeStorefrontView() {
                 aria-pressed={active}
                 className={`h-9 px-3 text-[12px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
                   active
-                    ? "bg-[#141414] text-white border-[#141414]"
-                    : "bg-[#FFFFFF] text-[#141414] border-[#D8CEBD] hover:border-[#C8102E]"
+                    ? "bg-[#16221F] text-white border-[#16221F]"
+                    : "bg-[#FFFFFF] text-[#16221F] border-[#D8CEBD] hover:border-[#0F4C4B]"
                 }`}
               >
                 {locale === "bn" ? tab.bn : tab.en}

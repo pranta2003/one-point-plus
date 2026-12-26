@@ -36,7 +36,7 @@ export function FooterBrandColumn({
         </p>
         <a
           href={telHref}
-          className="inline-block font-display text-[28px] sm:text-[32px] font-bold tracking-[0.02em] text-[#141414] hover:text-[#C8102E] transition-colors duration-150 tabular-nums"
+          className="inline-block font-display text-[28px] sm:text-[32px] font-bold tracking-[0.02em] text-[#16221F] hover:text-[#0F4C4B] transition-colors duration-150 tabular-nums"
         >
           {displayPhone}
         </a>
@@ -51,14 +51,14 @@ export function FooterBrandColumn({
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-0.5">
           <Link
             href="/messages"
-            className="font-semibold text-[#141414] underline decoration-[#141414]/40 underline-offset-4 hover:text-[#C8102E] hover:decoration-[#C8102E] transition-colors duration-150"
+            className="font-semibold text-[#16221F] underline decoration-[#16221F]/40 underline-offset-4 hover:text-[#0F4C4B] hover:decoration-[#0F4C4B] transition-colors duration-150"
           >
             {locale === "bn" ? "সরাসরি মেসেজ" : "Direct Messages"}
           </Link>
           {email && (
             <a
               href={`mailto:${email}`}
-              className="text-[#403830] underline decoration-[#141414]/30 underline-offset-4 hover:text-[#C8102E] hover:decoration-[#C8102E] transition-colors duration-150"
+              className="text-[#403830] underline decoration-[#16221F]/30 underline-offset-4 hover:text-[#0F4C4B] hover:decoration-[#0F4C4B] transition-colors duration-150"
             >
               {email}
             </a>

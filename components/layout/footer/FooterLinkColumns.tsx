@@ -15,13 +15,13 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
     }
   };
 
-  const headingClass = `text-[13px] sm:text-[14px] font-bold uppercase tracking-[0.1em] text-[#141414] mb-4 ${
+  const headingClass = `text-[13px] sm:text-[14px] font-bold uppercase tracking-[0.1em] text-[#16221F] mb-4 ${
     locale === "en" ? "font-brand" : ""
   }`;
   const linkClass =
-    "inline-block text-[15.5px] sm:text-[16px] leading-[1.7] text-[#403830] hover:text-[#C8102E] underline decoration-transparent hover:decoration-[#C8102E] underline-offset-4 transition-colors duration-150";
+    "inline-block text-[15.5px] sm:text-[16px] leading-[1.7] text-[#403830] hover:text-[#0F4C4B] underline decoration-transparent hover:decoration-[#0F4C4B] underline-offset-4 transition-colors duration-150";
   const followLinkClass =
-    "inline-flex items-center gap-1.5 text-[15.5px] sm:text-[16px] leading-[1.7] text-[#141414] underline decoration-[#141414]/30 hover:text-[#C8102E] hover:decoration-[#C8102E] underline-offset-4 transition-colors duration-150";
+    "inline-flex items-center gap-1.5 text-[15.5px] sm:text-[16px] leading-[1.7] text-[#16221F] underline decoration-[#16221F]/30 hover:text-[#0F4C4B] hover:decoration-[#0F4C4B] underline-offset-4 transition-colors duration-150";
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 lg:gap-10">
