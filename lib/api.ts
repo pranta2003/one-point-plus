@@ -633,15 +633,18 @@ export const api = {
   },
 
   async getOrderByCode(orderCode: string): Promise<Order | null> {
-    try {
-      return await requestJson<Order>(`/orders/${encodeURIComponent(orderCode)}`);
-    } catch {
-      return (
-        getLocalOrders().find(
-          (o) => o.order_code.toLowerCase() === orderCode.toLowerCase()
-        ) ?? null
-      );
+    if (API_BASE) {
+      try {
+        return await requestJson<Order>(`/orders/${encodeURIComponent(orderCode)}`);
+      } catch {
+        return null;
+      }
     }
+    return (
+      getLocalOrders().find(
+        (o) => o.order_code.toLowerCase() === orderCode.toLowerCase()
+      ) ?? null
+    );
   },
 
   async getMyOrders(token?: string, mobile?: string): Promise<Order[]> {
