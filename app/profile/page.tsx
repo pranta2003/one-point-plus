@@ -1,24 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   CheckCircle2,
-  Edit3,
   Eye,
   EyeOff,
   Lock,
-  LogOut,
   Mail,
-  Package,
   User as UserIcon,
 } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
-import { api } from "@/lib/api";
-import { formatPriceTk, toBanglaDigits } from "@/lib/format";
-import type { Order } from "@/types";
+import { ProfileShell } from "@/components/profile/ProfileShell";
 
 function GoogleGlyph() {
   return (
@@ -44,7 +38,7 @@ function GoogleGlyph() {
 }
 
 export default function ProfilePage() {
-  const { user, mounted, login, loginWithGoogle, register, updateProfile, logout, locale } =
+  const { user, mounted, login, loginWithGoogle, register, locale } =
     useStore();
 
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
@@ -58,44 +52,10 @@ export default function ProfilePage() {
     password: "",
   });
 
-  const [editForm, setEditForm] = useState({
-    full_name: "",
-    mobile: "",
-    email: "",
-    address: "",
-    district: "",
-  });
-
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
-  const [orders, setOrders] = useState<Order[]>([]);
-
-  useEffect(() => {
-    if (user) {
-      setEditForm({
-        full_name: user.full_name || "",
-        mobile: user.mobile || "",
-        email: user.email || "",
-        address: user.address || "",
-        district: user.district || "",
-      });
-
-      api
-        .getAdminOrders()
-        .then((allOrders) => {
-          const mine = allOrders.filter(
-            (o) =>
-              (user.mobile && o.mobile.includes(user.mobile.slice(-10))) ||
-              (user.full_name &&
-                o.customer_name.toLowerCase().includes(user.full_name.toLowerCase()))
-          );
-          setOrders(mine.length > 0 ? mine : allOrders.slice(0, 3));
-        })
-        .catch(() => {});
-    }
-  }, [user]);
 
   if (!mounted) {
     return (
@@ -200,31 +160,6 @@ export default function ProfilePage() {
       );
     } finally {
       setGoogleLoading(false);
-    }
-  };
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMsg("");
-    setSuccessMsg("");
-    setLoading(true);
-    try {
-      await updateProfile(editForm);
-      setSuccessMsg(
-        locale === "bn"
-          ? "প্রোফাইল সফলভাবে আপডেট করা হয়েছে!"
-          : "Profile updated successfully!"
-      );
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "";
-      setErrorMsg(
-        msg ||
-          (locale === "bn"
-            ? "প্রোফাইল আপডেট করতে সমস্যা হয়েছে।"
-            : "Could not update profile.")
-      );
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -614,232 +549,6 @@ export default function ProfilePage() {
     );
   }
 
-  /* Logged In: Clean Profile Dashboard */
-  return (
-    <div className="mx-auto max-w-[1040px] px-4 sm:px-6 py-8 sm:py-12 space-y-8">
-      <div className="bg-[var(--color-pine)] text-[var(--color-primary-contrast)] p-6 sm:p-8 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-[#2a3a35]">
-        <div className="space-y-1">
-          <p className="text-[12px] font-semibold uppercase tracking-wider text-[#D9B44A]">
-            {locale === "bn" ? "গ্রাহক প্রোফাইল" : "Customer Account"}
-          </p>
-          <h1 className="text-[24px] sm:text-[28px] font-bold">
-            {locale === "bn" ? `স্বাগতম, ${user.full_name}` : `Welcome, ${user.full_name}`}
-          </h1>
-          <p className="text-[13px] text-[var(--color-header-text)]/80">
-            {locale === "bn"
-              ? "আপনার ডেলিভারি তথ্য ও অর্ডার ইতিহাস পরিচালনা করুন।"
-              : "Manage your delivery details and track your orders."}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={logout}
-          className="inline-flex items-center gap-2 h-10 px-4 bg-[var(--color-surface)] text-[var(--color-text)] rounded-xl text-[13px] font-semibold hover:bg-[var(--color-ivory)] transition-colors"
-        >
-          <LogOut className="h-4 w-4 text-[var(--color-accent)]" />
-          <span>{locale === "bn" ? "লগআউট" : "Sign Out"}</span>
-        </button>
-      </div>
-
-      {errorMsg && (
-        <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-[14px] flex items-center gap-2">
-          <AlertCircle className="h-5 w-5 shrink-0" />
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
-      {successMsg && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-[14px] flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 shrink-0" />
-          <span>{successMsg}</span>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Edit Profile Form */}
-        <div className="lg:col-span-1 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-6 space-y-5">
-          <div className="flex items-center gap-2 border-b border-[var(--color-border)] pb-3">
-            <Edit3 className="h-5 w-5 text-[var(--color-pine)]" />
-            <h2 className="text-[17px] font-bold text-[var(--color-text)]">
-              {locale === "bn" ? "প্রোফাইল তথ্য" : "Profile Details"}
-            </h2>
-          </div>
-
-          <form onSubmit={handleUpdateProfile} className="space-y-3.5">
-            <div className="space-y-1">
-              <label className="block text-[12px] font-semibold text-[var(--color-text-muted)]">
-                {locale === "bn" ? "পূর্ণ নাম" : "Full Name"}
-              </label>
-              <input
-                type="text"
-                value={editForm.full_name}
-                onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
-                required
-                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-[12px] font-semibold text-[var(--color-text-muted)]">
-                {locale === "bn" ? "মোবাইল নম্বর" : "Mobile Number"}
-              </label>
-              <input
-                type="tel"
-                value={editForm.mobile}
-                onChange={(e) => setEditForm({ ...editForm, mobile: e.target.value })}
-                placeholder="01712345678"
-                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-[12px] font-semibold text-[var(--color-text-muted)]">
-                {locale === "bn" ? "ইমেইল ঠিকানা" : "Email Address"}
-              </label>
-              <input
-                type="email"
-                value={editForm.email}
-                onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-[12px] font-semibold text-[var(--color-text-muted)]">
-                {locale === "bn" ? "জেলা" : "District"}
-              </label>
-              <input
-                type="text"
-                value={editForm.district}
-                onChange={(e) => setEditForm({ ...editForm, district: e.target.value })}
-                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="block text-[12px] font-semibold text-[var(--color-text-muted)]">
-                {locale === "bn" ? "ডেলিভারি ঠিকানা" : "Delivery Address"}
-              </label>
-              <textarea
-                value={editForm.address}
-                onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
-                rows={2}
-                className="w-full p-2.5 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-11 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] font-semibold rounded-xl text-[14px] hover:bg-[var(--color-accent)] transition-colors disabled:opacity-50"
-            >
-              {loading
-                ? locale === "bn"
-                  ? "সংরক্ষণ হচ্ছে..."
-                  : "Saving..."
-                : locale === "bn"
-                  ? "পরিবর্তন সংরক্ষণ করুন"
-                  : "Save Changes"}
-            </button>
-          </form>
-        </div>
-
-        {/* Order History */}
-        <div className="lg:col-span-2 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-            <div className="flex items-center gap-2">
-              <Package className="h-5 w-5 text-[var(--color-pine)]" />
-              <h2 className="text-[17px] font-bold text-[var(--color-text)]">
-                {locale === "bn" ? "অর্ডার ইতিহাস" : "Order History"}
-              </h2>
-            </div>
-            <span className="text-[13px] font-semibold text-[var(--color-text-muted)]">
-              {locale === "bn"
-                ? `${toBanglaDigits(orders.length)}টি অর্ডার`
-                : `${orders.length} orders`}
-            </span>
-          </div>
-
-          {orders.length === 0 ? (
-            <div className="text-center py-12 space-y-3">
-              <Package className="h-10 w-10 text-[var(--color-text-muted)] mx-auto" />
-              <p className="text-[15px] font-semibold text-[var(--color-text)]">
-                {locale === "bn" ? "কোনো অর্ডার পাওয়া যায়নি।" : "No orders found yet."}
-              </p>
-              <p className="text-[13px] text-[var(--color-text-muted)]">
-                {locale === "bn"
-                  ? "শপ থেকে আপনার পছন্দের পোশাক অর্ডার করুন।"
-                  : "Browse our collection to place your first order."}
-              </p>
-              <Link
-                href="/shop"
-                className="inline-flex items-center justify-center h-10 px-6 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] rounded-xl text-[13px] font-semibold hover:bg-[var(--color-accent)] transition-colors"
-              >
-                {locale === "bn" ? "শপ ভিজিট করুন" : "Browse Shop"}
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {orders.map((order) => (
-                <div
-                  key={order.id}
-                  className="bg-[var(--opp-surface)] border border-[var(--opp-border)] p-4 rounded-[2px] space-y-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-2 text-[13px]">
-                    <div>
-                      <span className="font-bold text-[var(--color-pine)]">
-                        {order.order_code}
-                      </span>
-                      <span className="text-[var(--color-text-muted)] ml-2">
-                        {new Date(order.created_at).toLocaleDateString(
-                          locale === "bn" ? "bn-BD" : "en-US"
-                        )}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 bg-[var(--color-ivory)] border border-[var(--color-border)] rounded text-[11px] font-semibold uppercase">
-                        {order.status}
-                      </span>
-                      <span className="font-bold text-[var(--color-text)] tabular-nums">
-                        {formatPriceTk(order.total_tk, locale)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    {order.items.map((item) => (
-                      <div
-                        key={item.id}
-                        className="flex justify-between text-[13px] text-[var(--color-text)]"
-                      >
-                        <span>
-                          {locale === "bn" ? item.product_name_bn : item.product_name_en} (
-                          {item.colour}, {item.size}) × {item.qty}
-                        </span>
-                        <span className="tabular-nums font-semibold">
-                          {item.unit_price_tk !== null
-                            ? formatPriceTk(item.unit_price_tk * item.qty, locale)
-                            : formatPriceTk(null, locale)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex justify-end pt-1">
-                    <Link
-                      href={`/order-confirmation/${order.order_code}`}
-                      className="text-[12px] font-semibold text-[var(--color-pine)] hover:text-[var(--color-accent)]"
-                    >
-                      {locale === "bn" ? "অর্ডার স্ট্যাটাস দেখুন" : "View Order Status"}
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+  /* Logged In: Modular Daraz/FB/IG Profile Shell */
+  return <ProfileShell user={user} />;
 }
