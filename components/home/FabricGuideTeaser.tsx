@@ -52,7 +52,7 @@ export function FabricGuideTeaser() {
   return (
     <section
       aria-label={locale === "bn" ? "ফ্যাব্রিক গাইড" : "Fabric Guide"}
-      className="bg-[#0F4C4B] text-white border-y border-[#0A3837]"
+      className="bg-[#0F4C4B] text-white border-t border-[#0A3837]"
     >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-10 sm:py-12">
         <div className="space-y-6">
@@ -71,7 +71,7 @@ export function FabricGuideTeaser() {
             </div>
             <Link
               href="/fabric-guide"
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#FED90B] underline underline-offset-4 hover:text-white shrink-0"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#FFFFFF] border-b border-white/60 pb-0.5 hover:border-white hover:text-[#E6F2F1] transition-colors shrink-0"
             >
               <span>
                 {locale === "bn"
@@ -102,8 +102,8 @@ export function FabricGuideTeaser() {
                   aria-pressed={isActive}
                   className={`h-10 px-4 text-[13px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
                     isActive
-                      ? "bg-[#FED90B] text-[#141414] border-[#FED90B]"
-                      : "bg-transparent text-white border-white/40 hover:border-[#FED90B]"
+                      ? "bg-[#FFFFFF] text-[#0F4C4B] border-[#FFFFFF]"
+                      : "bg-transparent text-[#EAF3F2] border-white/35 hover:border-white hover:bg-white/10"
                   }`}
                 >
                   {locale === "bn" ? row.name_bn : row.fabric}
@@ -121,7 +121,7 @@ export function FabricGuideTeaser() {
                     ? activeRow.name_bn
                     : FABRIC_EN_MAP[activeRow.fabric]?.name ?? activeRow.fabric}
                 </h3>
-                <span className="inline-block px-2.5 py-0.5 bg-[#FED90B] text-[#141414] text-[12px] font-bold rounded-[2px]">
+                <span className="inline-block px-2.5 py-0.5 bg-white/15 border border-white/30 text-[#FFFFFF] text-[12px] font-semibold rounded-[2px]">
                   {locale === "bn"
                     ? activeRow.season_bn
                     : FABRIC_EN_MAP[activeRow.fabric]?.season ?? "All-Season"}
@@ -135,7 +135,7 @@ export function FabricGuideTeaser() {
             </div>
             <Link
               href={`/shop?fabric=${encodeURIComponent(activeRow.fabric)}`}
-              className="inline-flex items-center justify-center h-11 px-5 bg-white text-[#0F4C4B] text-[13px] font-bold rounded-[var(--radius-sm)] hover:bg-[#FED90B] hover:text-[#141414] transition-colors duration-150 ease-out shrink-0"
+              className="inline-flex items-center justify-center h-11 px-5 bg-[#FFFFFF] text-[#0F4C4B] text-[13px] font-bold rounded-[var(--radius-sm)] hover:bg-[#E6F2F1] transition-colors duration-150 ease-out shrink-0"
             >
               {locale === "bn"
                 ? `${activeRow.fabric} পোশাক দেখুন`
