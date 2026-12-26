@@ -34,7 +34,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
             aria-hidden="true"
-            className="hidden lg:block fixed inset-x-0 bottom-0 top-[100px] bg-[#122536]/28 backdrop-blur-[2px] z-[calc(var(--z-overlay)-1)]"
+            className="hidden lg:block fixed inset-x-0 bottom-0 top-[100px] bg-[#141414]/32 backdrop-blur-[2px] z-[calc(var(--z-overlay)-1)]"
           />
 
           <motion.div
@@ -52,7 +52,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 : { opacity: 0, y: -4, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
             }
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-[var(--opp-bg)] text-[var(--opp-ink)] border-t border-[#D9B44A]/25 border-b border-[var(--opp-border)] shadow-[var(--shadow-overlay)] z-[var(--z-overlay)]"
+            className="hidden lg:block absolute left-0 right-0 top-full bg-[var(--opp-bg)] text-[var(--opp-ink)] border-t border-[#B5161D]/25 border-b border-[var(--opp-border)] shadow-[var(--shadow-overlay)] z-[var(--z-overlay)]"
             role="region"
             aria-label={
               locale === "bn"
