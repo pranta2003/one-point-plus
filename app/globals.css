@@ -1,22 +1,23 @@
 @import "@heroui/styles";
 
 :root {
-  /* Cashmere Sand, Obsidian & Crimson Design Tokens — Zero Stark White */
-  --opp-bg: #EAE3D8;
-  --opp-surface: #DDD4C5;
-  --opp-surface-elevated: #F2ECE1;
+  /* Muted Sage Mist, Obsidian & Crimson Design Tokens — Zero Stark White */
+  --opp-bg: #DCE0DA;
+  --opp-surface: #CCD2C9;
+  --opp-surface-elevated: #E8EBE6;
   --opp-header: #141414;
   --opp-header-elevated: #242424;
   --opp-header-text: #F5F1EA;
   --opp-header-hover: #F5F1EA;
   --opp-accent: #B5161D;
   --opp-accent-hover: #8F1016;
-  --opp-ribbon: #B5161D;
+  --opp-ribbon: #FED90B;
+  --opp-ribbon-text: #141414;
   --opp-ink: #141414;
-  --opp-muted: #4D473F;
-  --opp-border: #C5B9A7;
-  --opp-badge: #D6CCBC;
-  --opp-footer: #D6CCBC;
+  --opp-muted: #424940;
+  --opp-border: #B5BDB1;
+  --opp-badge: #CCD2C9;
+  --opp-footer: #CCD2C9;
 
   /* Semantic Aliases */
   --color-bg: var(--opp-bg);
@@ -92,6 +93,7 @@
   --color-opp-accent: var(--opp-accent);
   --color-opp-accent-hover: var(--opp-accent-hover);
   --color-opp-ribbon: var(--opp-ribbon);
+  --color-opp-ribbon-text: var(--opp-ribbon-text);
   --color-opp-ink: var(--opp-ink);
   --color-opp-muted: var(--opp-muted);
   --color-opp-border: var(--opp-border);
