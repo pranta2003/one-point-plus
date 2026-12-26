@@ -41,7 +41,7 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
     <div className="space-y-4">
       <div className="space-y-1.5">
         <p
-          className={`text-[12px] font-bold uppercase tracking-[0.12em] text-[#424940] ${
+          className={`text-[12px] font-bold uppercase tracking-[0.12em] text-[#574D43] ${
             locale === "en" ? "font-brand" : ""
           }`}
         >
@@ -59,7 +59,7 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
       </div>
 
       <form onSubmit={handleSubscribe} className="space-y-2.5 max-w-[560px]">
-        <div className="flex items-center border-b-2 border-[#141414] focus-within:border-[#B5161D] transition-colors duration-150">
+        <div className="flex items-center border-b-2 border-[#141414] focus-within:border-[#C8102E] transition-colors duration-150">
           <label htmlFor="newsletter-input" className="sr-only">
             {locale === "bn"
               ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার"
@@ -77,13 +77,13 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
                 ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার লিখুন"
                 : "Enter your email or WhatsApp number"
             }
-            className="min-w-0 flex-1 bg-transparent border-0 rounded-none px-0 py-3 text-[15px] text-[#141414] caret-[#B5161D] placeholder:text-[#424940]/75 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent border-0 rounded-none px-0 py-3 text-[15px] text-[#141414] caret-[#C8102E] placeholder:text-[#574D43]/75 focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
             aria-label={locale === "bn" ? "যুক্ত হোন" : "Join"}
-            className={`shrink-0 pl-4 py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-[#141414] hover:text-[#B5161D] transition-colors duration-150 disabled:opacity-50 ${
+            className={`shrink-0 pl-4 py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-[#141414] hover:text-[#C8102E] transition-colors duration-150 disabled:opacity-50 ${
               locale === "en" ? "font-brand" : ""
             }`}
           >
@@ -106,7 +106,7 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
         )}
 
         {errorMsg && (
-          <p className="text-[13px] text-[#B5161D] font-medium">{errorMsg}</p>
+          <p className="text-[13px] text-[#C8102E] font-medium">{errorMsg}</p>
         )}
       </form>
     </div>
