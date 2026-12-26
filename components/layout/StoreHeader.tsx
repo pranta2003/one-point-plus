@@ -38,7 +38,7 @@ export function StoreHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [hideAnnouncement, setHideAnnouncement] = useState(false);
   const [spacerHeight, setSpacerHeight] = useState<number | null>(null);
-  const [announcementHeight, setAnnouncementHeight] = useState(32);
+  const [announcementHeight, setAnnouncementHeight] = useState(44);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
@@ -212,7 +212,7 @@ export function StoreHeader() {
         aria-hidden="true"
         data-header-spacer="true"
         style={spacerHeight !== null ? { height: `${spacerHeight}px` } : undefined}
-        className={spacerHeight === null ? "h-[189px] lg:h-[137px]" : undefined}
+        className={spacerHeight === null ? "h-[201px] lg:h-[149px]" : undefined}
       />
 
       <header
@@ -226,7 +226,7 @@ export function StoreHeader() {
           prefersReducedMotion
             ? "duration-0"
             : "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        } text-[var(--color-header-text)] border-b border-[#2a3a35] ${
+        } text-[var(--color-header-text)] border-b border-[#1D354B] ${
           isScrolled
             ? "bg-[var(--color-header)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.22)]"
             : "bg-[var(--color-header)]"
@@ -244,23 +244,34 @@ export function StoreHeader() {
           ref={announcementRef}
           data-announcement-bar="true"
           data-collapsed={hideAnnouncement ? "true" : "false"}
-          className="bg-[#D9B44A] text-[#16221F] h-8 border-b border-[#c5a13b]/40 overflow-hidden"
+          className="bg-[#D9B44A] text-[#122536] h-[44px] border-b border-[#122536]/15 overflow-hidden"
         >
           <Link
             href="/shop?filter=offers"
-            className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center text-center hover:bg-[#cfa83e] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16221F]"
+            className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#cfa83e] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#122536]"
           >
             <span
-              className={`block min-w-0 truncate lg:whitespace-nowrap text-[11px] sm:text-[12px] font-semibold leading-none ${
-                locale === "en" ? "tracking-[0.06em] uppercase font-brand" : ""
+              className={`block min-w-0 truncate lg:whitespace-nowrap font-semibold leading-none ${
+                locale === "en"
+                  ? "text-[12.5px] sm:text-[13.5px] md:text-[14.5px] tracking-[0.06em] uppercase font-brand"
+                  : "text-[13px] sm:text-[15px] md:text-[16px] tracking-[0.02em]"
               }`}
             >
               {locale === "bn"
                 ? settings.announcement_bn ||
                   settings.announcement_bar_bn ||
-                  "ক্রিসমাস ও শীতকালীন অফার — সর্বোচ্চ ৪০% পর্যন্ত ছাড় · এখনই দেখুন"
+                  "ক্রিসমাস ও শীতকালীন অফার — সর্বোচ্চ ৪০% পর্যন্ত ছাড়"
                 : settings.announcement_en ||
-                  "Christmas & Winter Offer — Up to 40% Off · Shop Special Offers"}
+                  "Christmas & Winter Offer — Up to 40% Off"}
+            </span>
+            <span
+              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#122536] text-[#E5C158] border border-[#122536] font-bold leading-none ${
+                locale === "en"
+                  ? "text-[10.5px] sm:text-[11px] tracking-[0.08em] uppercase font-brand"
+                  : "text-[11px] sm:text-[12px]"
+              }`}
+            >
+              {locale === "bn" ? "এখনই দেখুন →" : "SHOP NOW →"}
             </span>
           </Link>
         </div>
@@ -291,7 +302,7 @@ export function StoreHeader() {
             className={`relative order-3 lg:order-2 w-full flex items-stretch border rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-surface)] transition-[max-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isSearchFocused
                 ? "lg:max-w-[510px] border-[#D9B44A]/70 shadow-[0_2px_12px_rgba(217,180,74,0.14)]"
-                : "lg:max-w-[440px] border-[#2a3a35]"
+                : "lg:max-w-[440px] border-[#1D354B]"
             }`}
           >
             <label htmlFor="header-search-input" className="sr-only">
@@ -333,7 +344,7 @@ export function StoreHeader() {
             <div
               role="group"
               aria-label={locale === "bn" ? "ভাষা পরিবর্তন" : "Switch language"}
-              className="inline-flex items-center border border-[#2a3a35] rounded-[var(--radius-sm)] overflow-hidden mr-1 bg-[var(--color-surface)]"
+              className="inline-flex items-center border border-[#1D354B] rounded-[var(--radius-sm)] overflow-hidden mr-1 bg-[var(--color-surface)]"
             >
               <button
                 type="button"
@@ -435,7 +446,7 @@ export function StoreHeader() {
       {/* Category Strip: Deep Pine-Charcoal (#16221F) with subtle divider */}
       <nav
         aria-label={locale === "bn" ? "প্রধান ক্যাটাগরি" : "Main Categories"}
-        className="border-t border-[#2a3a35] bg-[var(--color-header)] text-[var(--color-header-text)]"
+        className="border-t border-[#1D354B] bg-[var(--color-header)] text-[var(--color-header-text)]"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
           <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar">
@@ -483,7 +494,7 @@ export function StoreHeader() {
                       {canAnimate && (
                         <span
                           aria-hidden="true"
-                          className="hidden lg:block absolute inset-x-0 top-full text-[#E2C15A] transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:-translate-y-full"
+                          className="hidden lg:block absolute inset-x-0 top-full text-[#E5C158] transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:-translate-y-full"
                         >
                           {label}
                         </span>
