@@ -1,23 +1,28 @@
 @import "@heroui/styles";
 
 :root {
-  /* Muted Sage Mist, Obsidian & Crimson Design Tokens — Zero Stark White */
-  --opp-bg: #DCE0DA;
-  --opp-surface: #CCD2C9;
-  --opp-surface-elevated: #E8EBE6;
+  /* Sunlit Editorial & Joyful Color-Blocking Tokens */
+  --opp-bg: #FFFBF4;
+  --opp-surface: #FFF3E6;
+  --opp-surface-blush: #FFEFE8;
+  --opp-surface-peach: #FFF5EA;
+  --opp-surface-teal: #0F4C4B;
+  --opp-card-bg: #FFFFFF;
+  --opp-surface-elevated: #FFFFFF;
   --opp-header: #141414;
   --opp-header-elevated: #242424;
-  --opp-header-text: #F5F1EA;
-  --opp-header-hover: #F5F1EA;
-  --opp-accent: #B5161D;
-  --opp-accent-hover: #8F1016;
+  --opp-header-text: #FFFFFF;
+  --opp-header-hover: #FED90B;
+  --opp-accent: #C8102E;
+  --opp-accent-hover: #9E0C24;
   --opp-ribbon: #FED90B;
   --opp-ribbon-text: #141414;
   --opp-ink: #141414;
-  --opp-muted: #424940;
-  --opp-border: #B5BDB1;
-  --opp-badge: #CCD2C9;
-  --opp-footer: #CCD2C9;
+  --opp-muted: #574D43;
+  --opp-border: #D8CEBD;
+  --opp-border-strong: #C2B49F;
+  --opp-badge: #FFF0CC;
+  --opp-footer: #F6EFE4;
 
   /* Semantic Aliases */
   --color-bg: var(--opp-bg);
@@ -85,6 +90,10 @@
 @theme inline {
   --color-opp-bg: var(--opp-bg);
   --color-opp-surface: var(--opp-surface);
+  --color-opp-surface-blush: var(--opp-surface-blush);
+  --color-opp-surface-peach: var(--opp-surface-peach);
+  --color-opp-surface-teal: var(--opp-surface-teal);
+  --color-opp-card-bg: var(--opp-card-bg);
   --color-opp-surface-elevated: var(--opp-surface-elevated);
   --color-opp-header: var(--opp-header);
   --color-opp-header-elevated: var(--opp-header-elevated);
@@ -97,6 +106,7 @@
   --color-opp-ink: var(--opp-ink);
   --color-opp-muted: var(--opp-muted);
   --color-opp-border: var(--opp-border);
+  --color-opp-border-strong: var(--opp-border-strong);
   --color-opp-badge: var(--opp-badge);
   --color-opp-footer: var(--opp-footer);
   --color-canvas: var(--color-bg);
