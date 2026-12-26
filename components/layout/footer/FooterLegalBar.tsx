@@ -7,13 +7,13 @@ interface FooterLegalBarProps {
 }
 
 const BADGE_CLASS =
-  "bg-[#EAF1F6] border border-[#122536]/15 rounded-[3px] h-[32px] px-2.5 inline-flex items-center justify-center gap-1.5 shrink-0";
+  "bg-[#F2ECE1] border border-[#141414]/15 rounded-[3px] h-[32px] px-2.5 inline-flex items-center justify-center gap-1.5 shrink-0";
 
 export function FooterLegalBar({ locale }: FooterLegalBarProps) {
   return (
-    <div className="border-t border-[#A9BFD0]">
+    <div className="border-t border-[#C5B9A7]">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 pt-6 pb-24 lg:py-8 lg:pr-24 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-        <p className="text-[13.5px] sm:text-[14px] font-medium text-[#122536] leading-relaxed">
+        <p className="text-[13.5px] sm:text-[14px] font-medium text-[#141414] leading-relaxed">
           {locale === "bn"
             ? "© ২০২৬ One Point Plus। সর্বস্বত্ব সংরক্ষিত।"
             : "© 2026 One Point Plus. All rights reserved."}
@@ -76,7 +76,7 @@ export function FooterLegalBar({ locale }: FooterLegalBarProps) {
                 d="M12 2C15.5 5.5 17 10 16 15L12 19L8 15C7 10 8.5 5.5 12 2Z"
                 fill="#8C3494"
               />
-              <circle cx="12" cy="10" r="2" fill="#EAF1F6" />
+              <circle cx="12" cy="10" r="2" fill="#F2ECE1" />
               <path d="M8 14L4.5 17.5L8 17V14Z" fill="#8C3494" />
               <path d="M16 14L19.5 17.5L16 17V14Z" fill="#8C3494" />
             </svg>
@@ -160,7 +160,7 @@ export function FooterLegalBar({ locale }: FooterLegalBarProps) {
                 fill="#FF5F00"
               />
             </svg>
-            <span className="text-[11px] font-bold tracking-tight text-[#122536] leading-none">
+            <span className="text-[11px] font-bold tracking-tight text-[#141414] leading-none">
               Mastercard
             </span>
           </span>
@@ -180,20 +180,20 @@ export function FooterLegalBar({ locale }: FooterLegalBarProps) {
             >
               <path
                 d="M2 4H14V14H2V4Z"
-                stroke="#122536"
+                stroke="#141414"
                 strokeWidth="1.8"
                 strokeLinejoin="round"
               />
               <path
                 d="M14 7H18.5L22 10.5V14H14V7Z"
-                stroke="#122536"
+                stroke="#141414"
                 strokeWidth="1.8"
                 strokeLinejoin="round"
               />
-              <circle cx="6.5" cy="16.5" r="2" fill="#122536" />
-              <circle cx="18" cy="16.5" r="2" fill="#122536" />
+              <circle cx="6.5" cy="16.5" r="2" fill="#141414" />
+              <circle cx="18" cy="16.5" r="2" fill="#141414" />
             </svg>
-            <span className="text-[11.5px] font-bold tracking-[0.06em] text-[#122536] leading-none">
+            <span className="text-[11.5px] font-bold tracking-[0.06em] text-[#141414] leading-none">
               COD
             </span>
           </span>

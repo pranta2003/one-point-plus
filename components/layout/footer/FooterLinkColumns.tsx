@@ -15,13 +15,13 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
     }
   };
 
-  const headingClass = `text-[13px] sm:text-[14px] font-bold uppercase tracking-[0.1em] text-[#122536] mb-4 ${
+  const headingClass = `text-[13px] sm:text-[14px] font-bold uppercase tracking-[0.1em] text-[#141414] mb-4 ${
     locale === "en" ? "font-brand" : ""
   }`;
   const linkClass =
-    "inline-block text-[15.5px] sm:text-[16px] leading-[1.7] text-[#1F3447] hover:text-[#C45C26] underline decoration-transparent hover:decoration-[#C45C26] underline-offset-4 transition-colors duration-150";
+    "inline-block text-[15.5px] sm:text-[16px] leading-[1.7] text-[#2E2A25] hover:text-[#B5161D] underline decoration-transparent hover:decoration-[#B5161D] underline-offset-4 transition-colors duration-150";
   const followLinkClass =
-    "inline-flex items-center gap-1.5 text-[15.5px] sm:text-[16px] leading-[1.7] text-[#122536] underline decoration-[#122536]/30 hover:text-[#C45C26] hover:decoration-[#C45C26] underline-offset-4 transition-colors duration-150";
+    "inline-flex items-center gap-1.5 text-[15.5px] sm:text-[16px] leading-[1.7] text-[#141414] underline decoration-[#141414]/30 hover:text-[#B5161D] hover:decoration-[#B5161D] underline-offset-4 transition-colors duration-150";
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 lg:gap-10">
@@ -171,7 +171,7 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
             </Link>
           </li>
         </ul>
-        <p className="mt-5 text-[14px] text-[#3F5364]">
+        <p className="mt-5 text-[14px] text-[#4D473F]">
           {locale === "bn" ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}
         </p>
       </div>
