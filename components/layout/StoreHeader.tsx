@@ -244,11 +244,11 @@ export function StoreHeader() {
           ref={announcementRef}
           data-announcement-bar="true"
           data-collapsed={hideAnnouncement ? "true" : "false"}
-          className="bg-[#B5161D] text-[#F7F4EE] h-[44px] border-b border-[#8F1016]/60 overflow-hidden"
+          className="bg-[#9E1118] text-[#FFE054] h-[44px] border-b border-[#7D0C12]/70 overflow-hidden"
         >
           <Link
             href="/shop?filter=offers"
-            className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#8F1016] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#F7F4EE]"
+            className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#8A0E14] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFE054]"
           >
             <span
               className={`block min-w-0 truncate lg:whitespace-nowrap font-semibold leading-none ${
@@ -257,15 +257,16 @@ export function StoreHeader() {
                   : "text-[13px] sm:text-[15px] md:text-[16px] tracking-[0.02em]"
               }`}
             >
-              {locale === "bn"
+              {(locale === "bn"
                 ? settings.announcement_bn ||
                   settings.announcement_bar_bn ||
                   "ক্রিসমাস ও শীতকালীন অফার — সর্বোচ্চ ৪০% পর্যন্ত ছাড়"
                 : settings.announcement_en ||
-                  "Christmas & Winter Offer — Up to 40% Off"}
+                  "Christmas & Winter Offer — Up to 40% Off"
+              ).replace(/\s*[·•-]\s*(এখনই দেখুন|Shop Special Offers)\s*$/i, "")}
             </span>
             <span
-              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#141414] text-[#F7F4EE] border border-[#141414] font-bold leading-none ${
+              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#141414]/25 text-[#FFE054] border border-[#FFE054]/80 font-bold leading-none ${
                 locale === "en"
                   ? "text-[10.5px] sm:text-[11px] tracking-[0.08em] uppercase font-brand"
                   : "text-[11px] sm:text-[12px]"
