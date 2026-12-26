@@ -110,7 +110,8 @@
 
 html {
   color-scheme: light;
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+  overflow-x: clip;
 }
 
 body {
