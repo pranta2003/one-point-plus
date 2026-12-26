@@ -15,13 +15,13 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
     }
   };
 
-  const headingClass = `text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4E554F] mb-4 ${
+  const headingClass = `text-[13px] sm:text-[14px] font-bold uppercase tracking-[0.1em] text-[#122536] mb-4 ${
     locale === "en" ? "font-brand" : ""
   }`;
   const linkClass =
-    "inline-block text-[13.5px] text-[#16221F]/85 hover:text-[#8B3A2B] underline decoration-transparent hover:decoration-[#8B3A2B] underline-offset-4 transition-colors duration-150";
+    "inline-block text-[15.5px] sm:text-[16px] leading-[1.7] text-[#1F3447] hover:text-[#C45C26] underline decoration-transparent hover:decoration-[#C45C26] underline-offset-4 transition-colors duration-150";
   const followLinkClass =
-    "inline-flex items-center gap-1 text-[13.5px] text-[#16221F] underline decoration-[#16221F]/30 hover:text-[#8B3A2B] hover:decoration-[#8B3A2B] underline-offset-4 transition-colors duration-150";
+    "inline-flex items-center gap-1.5 text-[15.5px] sm:text-[16px] leading-[1.7] text-[#122536] underline decoration-[#122536]/30 hover:text-[#C45C26] hover:decoration-[#C45C26] underline-offset-4 transition-colors duration-150";
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 lg:gap-10">
@@ -64,10 +64,10 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
         </ul>
       </div>
 
-      {/* Column 2: Help */}
+      {/* Column 2: Customer Care */}
       <div>
         <h2 className={headingClass}>
-          {locale === "bn" ? "সহায়তা" : "Help"}
+          {locale === "bn" ? "গ্রাহক সেবা" : "Customer Care"}
         </h2>
         <ul className="space-y-2.5">
           <li>
@@ -103,10 +103,10 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
         </ul>
       </div>
 
-      {/* Column 3: House */}
+      {/* Column 3: Company & Policies */}
       <div>
         <h2 className={headingClass}>
-          {locale === "bn" ? "প্রতিষ্ঠান" : "House"}
+          {locale === "bn" ? "প্রতিষ্ঠান ও নীতিমালা" : "Company & Policies"}
         </h2>
         <ul className="space-y-2.5">
           <li>
@@ -136,10 +136,10 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
         </ul>
       </div>
 
-      {/* Column 4: Follow */}
+      {/* Column 4: Connect */}
       <div>
         <h2 className={headingClass}>
-          {locale === "bn" ? "সংযোগ" : "Follow"}
+          {locale === "bn" ? "সংযোগ" : "Connect"}
         </h2>
         <ul className="space-y-2.5">
           <li>
@@ -171,7 +171,7 @@ export function FooterLinkColumns({ locale, fbUrl }: FooterLinkColumnsProps) {
             </Link>
           </li>
         </ul>
-        <p className="mt-5 text-[12px] text-[#4E554F]">
+        <p className="mt-5 text-[14px] text-[#3F5364]">
           {locale === "bn" ? "ঢাকা, বাংলাদেশ" : "Dhaka, Bangladesh"}
         </p>
       </div>

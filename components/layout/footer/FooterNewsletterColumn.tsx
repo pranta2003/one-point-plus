@@ -41,15 +41,15 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
     <div className="space-y-4">
       <div className="space-y-1.5">
         <p
-          className={`text-[11px] uppercase tracking-[0.14em] text-[#4E554F] ${
+          className={`text-[12px] font-bold uppercase tracking-[0.12em] text-[#3F5364] ${
             locale === "en" ? "font-brand" : ""
           }`}
         >
           {locale === "bn" ? "নিউজলেটার" : "Dispatch"}
         </p>
         <h2
-          className={`text-[20px] sm:text-[24px] font-semibold leading-snug text-[#16221F] ${
-            locale === "en" ? "font-brand tracking-[-0.01em]" : ""
+          className={`text-[26px] sm:text-[30px] font-semibold leading-snug text-[#122536] ${
+            locale === "en" ? "font-display tracking-[-0.01em]" : ""
           }`}
         >
           {locale === "bn"
@@ -58,8 +58,8 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
         </h2>
       </div>
 
-      <form onSubmit={handleSubscribe} className="space-y-2.5 max-w-[540px]">
-        <div className="flex items-center border-b border-[#16221F] focus-within:border-[#8B3A2B] transition-colors duration-150">
+      <form onSubmit={handleSubscribe} className="space-y-2.5 max-w-[560px]">
+        <div className="flex items-center border-b-2 border-[#122536] focus-within:border-[#C45C26] transition-colors duration-150">
           <label htmlFor="newsletter-input" className="sr-only">
             {locale === "bn"
               ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার"
@@ -77,13 +77,13 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
                 ? "ইমেল বা হোয়াটসঅ্যাপ নাম্বার লিখুন"
                 : "Enter your email or WhatsApp number"
             }
-            className="min-w-0 flex-1 bg-transparent border-0 rounded-none px-0 py-2.5 text-[14px] text-[#16221F] caret-[#8B3A2B] placeholder:text-[#4E554F]/70 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent border-0 rounded-none px-0 py-3 text-[15px] text-[#122536] caret-[#C45C26] placeholder:text-[#3F5364]/75 focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
             aria-label={locale === "bn" ? "যুক্ত হোন" : "Join"}
-            className={`shrink-0 pl-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#16221F] hover:text-[#8B3A2B] transition-colors duration-150 disabled:opacity-50 ${
+            className={`shrink-0 pl-4 py-3 text-[13px] font-bold uppercase tracking-[0.12em] text-[#122536] hover:text-[#C45C26] transition-colors duration-150 disabled:opacity-50 ${
               locale === "en" ? "font-brand" : ""
             }`}
           >
@@ -98,7 +98,7 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
         </div>
 
         {subscribed && (
-          <p className="text-[12.5px] text-[#16221F] font-medium">
+          <p className="text-[13px] text-[#122536] font-medium">
             {locale === "bn"
               ? "ধন্যবাদ, আপনার তথ্য সংরক্ষিত হয়েছে।"
               : "Confirmed — you are on the list."}
@@ -106,7 +106,7 @@ export function FooterNewsletterColumn({ locale }: FooterNewsletterColumnProps) 
         )}
 
         {errorMsg && (
-          <p className="text-[12.5px] text-[#8B3A2B] font-medium">{errorMsg}</p>
+          <p className="text-[13px] text-[#C45C26] font-medium">{errorMsg}</p>
         )}
       </form>
     </div>
