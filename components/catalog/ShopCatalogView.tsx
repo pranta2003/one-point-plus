@@ -133,10 +133,9 @@ export function ShopCatalogView({
       list = list.filter(
         (p) =>
           (typeof p.discount_percent === "number" && p.discount_percent > 0) ||
-          (p.compare_at_price_tk !== null &&
-            p.compare_at_price_tk !== undefined &&
+          (typeof p.original_price_tk === "number" &&
             p.price_tk !== null &&
-            p.compare_at_price_tk > p.price_tk)
+            p.original_price_tk > p.price_tk)
       );
     }
 
