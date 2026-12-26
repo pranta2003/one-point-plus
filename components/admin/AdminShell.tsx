@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Package, ShoppingBag, BookOpen, Settings, Key, ArrowLeft, TrendingUp, MessageSquare } from "lucide-react";
 import { api } from "@/lib/api";
+import { useStore } from "@/context/StoreProvider";
 import { AdminProductsTab } from "./AdminProductsTab";
 import { AdminOrdersTab } from "./AdminOrdersTab";
 import { AdminPostsTab } from "./AdminPostsTab";
@@ -13,6 +14,8 @@ import { AdminMessagesTab } from "./AdminMessagesTab";
 type AdminTab = "products" | "orders" | "posts" | "messages" | "settings";
 
 export function AdminShell() {
+  const { locale } = useStore();
+  const isEn = locale === "en";
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
   const [adminKey, setAdminKey] = useState("");
   const [showKeyInput, setShowKeyInput] = useState(false);
@@ -63,7 +66,7 @@ export function AdminShell() {
               className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>স্টোরে ফিরে যান (Back to Store)</span>
+              <span>{isEn ? "Back to Store" : "স্টোরে ফিরে যান (Back to Store)"}</span>
             </Link>
           </div>
           <h1 className="text-[24px] sm:text-[28px] font-bold text-[var(--color-text)]">
@@ -145,7 +148,7 @@ export function AdminShell() {
           }`}
         >
           <Package className="h-4 w-4" />
-          <span>পণ্য (Products)</span>
+          <span>{isEn ? "Products" : "পণ্য (Products)"}</span>
         </button>
 
         <button
@@ -158,7 +161,7 @@ export function AdminShell() {
           }`}
         >
           <ShoppingBag className="h-4 w-4" />
-          <span>অর্ডার (Orders)</span>
+          <span>{isEn ? "Orders" : "অর্ডার (Orders)"}</span>
           {stats.pendingOrders > 0 && (
             <span className="ml-1 px-1.5 py-0.5 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] rounded-full text-[11px] tabular-nums">
               {stats.pendingOrders}
@@ -176,7 +179,7 @@ export function AdminShell() {
           }`}
         >
           <BookOpen className="h-4 w-4" />
-          <span>ফ্যাব্রিক গাইড ও পোস্ট (Posts)</span>
+          <span>{isEn ? "Fabric Guide & Posts" : "ফ্যাব্রিক গাইড ও পোস্ট (Posts)"}</span>
         </button>
 
         <button
@@ -189,7 +192,7 @@ export function AdminShell() {
           }`}
         >
           <MessageSquare className="h-4 w-4" />
-          <span>গ্রাহক বার্তা (Messages)</span>
+          <span>{isEn ? "Customer Messages" : "গ্রাহক বার্তা (Messages)"}</span>
         </button>
 
         <button
@@ -202,7 +205,7 @@ export function AdminShell() {
           }`}
         >
           <Settings className="h-4 w-4" />
-          <span>সেটিংস (Settings)</span>
+          <span>{isEn ? "Settings" : "সেটিংস (Settings)"}</span>
         </button>
       </div>
 

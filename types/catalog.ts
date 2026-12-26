@@ -49,6 +49,7 @@ export interface Product {
   discount_percent?: number;
   original_price_tk?: number;
   description_bn: string;
+  description_en?: string | null;
   is_featured: boolean;
   is_winter_focus: boolean;
   is_active: boolean;
@@ -70,6 +71,7 @@ export interface CreateProductPayload {
   fabric: FabricType;
   price_tk: number | null;
   description_bn: string;
+  description_en?: string | null;
   is_featured: boolean;
   is_winter_focus: boolean;
   is_active: boolean;

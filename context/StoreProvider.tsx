@@ -120,6 +120,55 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
+    document.documentElement.lang = locale;
+    if (locale !== "en") return;
+
+    const applyEnglishTitle = () => {
+      const path = window.location.pathname;
+      const enTitles: Record<string, string> = {
+        "/": "One Point Plus | Men's & Baby Clothing - Cash on Delivery Bangladesh",
+        "/shop": "Shop | One Point Plus",
+        "/checkout": "Checkout | One Point Plus",
+        "/contact": "Contact & Order Help | One Point Plus",
+        "/messages": "Customer Messages | One Point Plus",
+        "/profile": "Profile & Orders | One Point Plus",
+        "/admin": "Owner Admin Console | One Point Plus",
+        "/about": "About Us | One Point Plus",
+        "/delivery-cod": "Delivery & Cash on Delivery | One Point Plus",
+        "/fabric-guide": "Fabric Guide | One Point Plus",
+      };
+      const target = enTitles[path]
+        ? enTitles[path]
+        : /[\u0980-\u09FF]/.test(document.title)
+          ? `${(path.split("/").filter(Boolean).pop() || "Store")
+              .split("-")
+              .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+              .join(" ")} | One Point Plus`
+          : null;
+      if (target && document.title !== target) {
+        document.title = target;
+      }
+    };
+
+    applyEnglishTitle();
+    const titleEl = document.querySelector("title");
+    const observer = titleEl
+      ? new MutationObserver(() => applyEnglishTitle())
+      : null;
+    if (titleEl && observer) {
+      observer.observe(titleEl, { childList: true, characterData: true, subtree: true });
+    }
+    window.addEventListener("popstate", applyEnglishTitle);
+    const timer = window.setTimeout(applyEnglishTitle, 100);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("popstate", applyEnglishTitle);
+      window.clearTimeout(timer);
+    };
+  }, [locale, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     try {
       if (user) {
         window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));

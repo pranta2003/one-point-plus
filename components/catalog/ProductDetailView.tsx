@@ -466,7 +466,9 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
               {locale === "bn" ? "পণ্যের বিবরণ" : "Product Description"}
             </h2>
             <p className="text-[14px] leading-relaxed text-[var(--color-text-muted)] max-w-[60ch]">
-              {product.description_bn}
+              {locale === "bn"
+                ? product.description_bn
+                : product.description_en || product.description_bn}
             </p>
           </div>
 
