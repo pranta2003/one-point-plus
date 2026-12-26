@@ -35,6 +35,15 @@ export function CookieConsent() {
     } catch {
       setShowBanner(true);
     }
+
+    const handleOpenPrefs = () => {
+      setShowBanner(true);
+      setShowManage(true);
+    };
+    window.addEventListener("opp:open-cookie-preferences", handleOpenPrefs);
+    return () => {
+      window.removeEventListener("opp:open-cookie-preferences", handleOpenPrefs);
+    };
   }, []);
 
   if (!mounted || !showBanner) return null;
