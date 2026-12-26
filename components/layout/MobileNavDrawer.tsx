@@ -177,11 +177,10 @@ export function MobileNavDrawer() {
             </Drawer.Body>
 
             <Drawer.Footer className="p-4 border-t border-[var(--color-border)] bg-[var(--color-ivory)]">
-              <a
-                href={fbUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95"
+              <Link
+                href="/messages"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#8B3A2B] text-[#FAF7F2] text-[14px] font-semibold rounded-[2px] hover:bg-[#732F22] transition-[background-color] duration-150"
               >
                 <MessageCircle
                   className="h-4 w-4"
@@ -190,10 +189,10 @@ export function MobileNavDrawer() {
                 />
                 <span>
                   {locale === "bn"
-                    ? "অর্ডার করতে ফেসবুক ইনবক্স করুন"
-                    : "Order via Facebook Inbox"}
+                    ? "অর্ডার ও হেল্পের জন্য মেসেজ করুন"
+                    : "Message for Order & Help"}
                 </span>
-              </a>
+              </Link>
             </Drawer.Footer>
           </Drawer.Dialog>
         </Drawer.Content>

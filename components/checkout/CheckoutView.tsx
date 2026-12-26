@@ -220,7 +220,7 @@ export function CheckoutView() {
   const handleCopyMerchant = async () => {
     try {
       await navigator.clipboard.writeText(
-        settings.contact_phone || "One Point Plus Inbox (ID: 1571746892679063)"
+        settings.contact_phone || "One Point Plus Direct Support"
       );
       setCopiedMerchant(true);
       window.setTimeout(() => setCopiedMerchant(false), 1800);
@@ -766,11 +766,9 @@ export function CheckoutView() {
                     : "Confirm Order"}
             </button>
 
-            <a
-              href={fbUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full h-10 inline-flex items-center justify-center gap-2 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[2px] hover:opacity-95"
+            <Link
+              href="/messages"
+              className="w-full h-10 inline-flex items-center justify-center gap-2 border border-[#16221F] text-[#16221F] text-[13px] font-semibold rounded-[2px] hover:bg-[#16221F] hover:text-[#FAF7F2] transition-[background-color,color] duration-150"
             >
               <MessageCircle
                 className="h-4 w-4"
@@ -779,10 +777,10 @@ export function CheckoutView() {
               />
               <span>
                 {locale === "bn"
-                  ? "অথবা ফেসবুক ইনবক্সে অর্ডার করুন"
-                  : "Or Order via Facebook Inbox"}
+                  ? "অথবা ইন-অ্যাপ মেসেজিংয়ে অর্ডার করুন"
+                  : "Or Order via In-App Messaging"}
               </span>
-            </a>
+            </Link>
           </div>
 
           <div className="flex items-start gap-2 text-[12px] text-[var(--color-text-muted)] pt-1">

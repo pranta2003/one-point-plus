@@ -359,11 +359,10 @@ export function QuickViewModal() {
                       </button>
                     </div>
 
-                    <a
-                      href={fbUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full h-10 inline-flex items-center justify-center gap-2 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[2px] hover:opacity-95"
+                    <Link
+                      href="/messages"
+                      onClick={closeQuickView}
+                      className="w-full h-10 inline-flex items-center justify-center gap-2 border border-[#16221F] text-[#16221F] text-[13px] font-semibold rounded-[2px] hover:bg-[#16221F] hover:text-[#FAF7F2] transition-[background-color,color] duration-150"
                     >
                       <MessageCircle
                         className="h-4 w-4"
@@ -372,10 +371,10 @@ export function QuickViewModal() {
                       />
                       <span>
                         {locale === "bn"
-                          ? "ফেসবুক ইনবক্সে অর্ডার"
-                          : "Order via Facebook Inbox"}
+                          ? "ইন-অ্যাপ মেসেজিংয়ে অর্ডার"
+                          : "Order via In-App Messaging"}
                       </span>
-                    </a>
+                    </Link>
 
                     <Link
                       href={`/products/${quickViewProduct.slug}`}
