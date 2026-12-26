@@ -5,11 +5,11 @@ import { ContactView } from "@/components/content/ContactView";
 export const metadata: Metadata = {
   title: "যোগাযোগ ও অর্ডার হেল্প",
   description:
-    "One Point Plus ফেসবুক ইনবক্সে অর্ডার করুন। দ্রুত অর্ডার হেল্প FAQ: COD, ৮০/১২০ টাকা ডেলিভারি চার্জ ও ইনবক্সে দাম জানার পণ্য।",
+    "One Point Plus ডিরেক্ট সাপোর্ট ও ইন-অ্যাপ মেসেজিংয়ে যোগাযোগ করুন। দ্রুত অর্ডার হেল্প FAQ: COD, ৮০/১২০ টাকা ডেলিভারি চার্জ ও কাস্টম অর্ডার সহায়তা।",
   openGraph: {
     title: "যোগাযোগ ও অর্ডার হেল্প | One Point Plus",
     description:
-      "Order via Facebook Inbox — One Point Plus (Page ID: 1571746892679063)।",
+      "One Point Plus Direct Support & In-App Messaging — COD Order Help & Sizing.",
   },
 };
 

@@ -8,13 +8,11 @@ import {
   ExternalLink,
   MapPin,
   MessageCircle,
+  MessageSquare,
   Phone,
 } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
-import {
-  getFacebookPageUrl,
-  getMessengerInboxUrl,
-} from "@/lib/facebook";
+import { getFacebookPageUrl } from "@/lib/facebook";
 import { formatPriceTk } from "@/lib/format";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
@@ -29,7 +27,6 @@ interface ContactChannel {
 export function ContactView() {
   const { locale, settings } = useStore();
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
-  const messengerUrl = getMessengerInboxUrl(settings.facebook_page_id);
 
   const channels: ContactChannel[] = [
     {
@@ -59,11 +56,11 @@ export function ContactView() {
     {
       qBn: "নির্ধারিত দামের পণ্য কীভাবে অর্ডার করব?",
       qEn: "How do I order a fixed-price item?",
-      aBn: `ওয়েবসাইটে পণ্য বেছে কার্টে যোগ করে চেকআউট সম্পন্ন করুন (ক্যাশ অন ডেলিভারি), অথবা ফেসবুক ইনবক্সে মেসেজ করুন। ডেলিভারি চার্জ ঢাকার ভিতরে ${formatPriceTk(
+      aBn: `ওয়েবসাইটে পণ্য বেছে কার্টে যোগ করে চেকআউট সম্পন্ন করুন (ক্যাশ অন ডেলিভারি), অথবা ইন-অ্যাপ মেসেজিংয়ে মেসেজ করুন। ডেলিভারি চার্জ ঢাকার ভিতরে ${formatPriceTk(
         settings.delivery_inside_dhaka_tk,
         "bn"
       )}, বাইরে ${formatPriceTk(settings.delivery_outside_dhaka_tk, "bn")}।`,
-      aEn: `Add the item to cart and complete checkout on the website (Cash on Delivery), or message us on Facebook Inbox. Delivery is ${formatPriceTk(
+      aEn: `Add the item to cart and complete checkout on the website (Cash on Delivery), or message us via In-App Messaging. Delivery is ${formatPriceTk(
         settings.delivery_inside_dhaka_tk,
         "en"
       )} inside Dhaka and ${formatPriceTk(
@@ -72,10 +69,10 @@ export function ContactView() {
       )} outside.`,
     },
     {
-      qBn: "“ইনবক্সে দাম জানুন” লেখা পণ্যের দাম কীভাবে জানব?",
-      qEn: "How do I know the price of a “Price by Inbox” item?",
-      aBn: "ফেসবুক ইনবক্সে পণ্যের নাম, রঙ ও সাইজ জানিয়ে মেসেজ পাঠান—আমরা দাম নিশ্চিত করে জানাব, তারপর অর্ডার চূড়ান্ত করুন।",
-      aEn: "Send us a Facebook Inbox message with the product name, colour and size — we will confirm the price, then you can finalise the order.",
+      qBn: "“দাম জানতে মেসেজ করুন” লেখা পণ্যের দাম কীভাবে জানব?",
+      qEn: "How do I know the price of a “Price by Message” item?",
+      aBn: "ইন-অ্যাপ মেসেজিংয়ে পণ্যের নাম, রঙ ও সাইজ জানিয়ে বার্তা পাঠান—আমরা দাম নিশ্চিত করে জানাব, তারপর অর্ডার চূড়ান্ত করুন।",
+      aEn: "Send us an In-App message with the product name, colour and size — we will confirm the price, then you can finalise the order.",
     },
     {
       qBn: "ক্যাশ অন ডেলিভারি (COD) মানে কী?",
@@ -86,8 +83,8 @@ export function ContactView() {
     {
       qBn: "সাইজ বা রঙ নিয়ে দ্বিধা থাকলে কী করব?",
       qEn: "What if I am unsure about size or colour?",
-      aBn: "অর্ডারের আগে ফেসবুক ইনবক্সে মেসেজ করুন। কোন কাপড় কোন মৌসুমে ভালো তা জানতে আমাদের ফ্যাব্রিক গাইডও পড়তে পারেন।",
-      aEn: "Message us on Facebook Inbox before ordering. You can also read our Fabric Guide to pick the right cloth for the season.",
+      aBn: "অর্ডারের আগে ইন-অ্যাপ মেসেজিংয়ে মেসেজ করুন। কোন কাপড় কোন মৌসুমে ভালো তা জানতে আমাদের ফ্যাব্রিক গাইডও পড়তে পারেন।",
+      aEn: "Message us via In-App Messaging before ordering. You can also read our Fabric Guide to pick the right cloth for the season.",
     },
   ];
 
@@ -126,8 +123,8 @@ export function ContactView() {
         </h1>
         <p className="text-[15px] leading-[1.85] text-[var(--color-text-muted)] mt-2">
           {locale === "bn"
-            ? "অর্ডার, দাম বা সাইজ নিয়ে যেকোনো প্রশ্নে সবচেয়ে দ্রুত উপায় ফেসবুক ইনবক্সে মেসেজ করা। নিচে আমাদের অফিসিয়াল পেজ ও দ্রুত প্রশ্নের উত্তর দেওয়া আছে।"
-            : "For any question about ordering, price or sizing, the fastest way is a Facebook Inbox message. Our official page and quick answers are below."}
+            ? "অর্ডার, দাম বা সাইজ নিয়ে যেকোনো প্রশ্নে সবচেয়ে দ্রুত উপায় আমাদের ইন-অ্যাপ মেসেজিংয়ে বার্তা পাঠানো। নিচে সরাসরি সাপোর্ট ও দ্রুত প্রশ্নের উত্তর দেওয়া আছে।"
+            : "For any question about ordering, price or sizing, the fastest way is our In-App Messaging support. Direct support and quick answers are below."}
         </p>
       </div>
 
@@ -136,40 +133,39 @@ export function ContactView() {
           <section
             aria-label={
               locale === "bn"
-                ? "ফেসবুক ইনবক্সে অর্ডার"
-                : "Order via Facebook Inbox"
+                ? "ডিরেক্ট সাপোর্ট ও ইন-অ্যাপ মেসেজিং"
+                : "One Point Plus Direct Support"
             }
-            className="bg-[var(--color-pine)] text-[var(--color-primary-contrast)] p-6 sm:p-7 space-y-4"
+            className="bg-[#16221F] text-[#FAF7F2] border border-[#2A3A35] p-6 sm:p-7 space-y-4"
           >
             <div className="flex items-center gap-3">
-              <span className="bg-[var(--color-primary-contrast)] text-[var(--color-pine)] px-2 py-1 inline-flex">
+              <span className="bg-[#FAF7F2] text-[#16221F] px-2 py-1 inline-flex rounded-[2px]">
                 <BrandLogo />
               </span>
               <div>
-                <h2 className="text-[18px] font-bold leading-tight">
+                <h2 className="text-[18px] font-bold leading-tight text-[#FAF7F2]">
                   {locale === "bn"
-                    ? "Order via Facebook Inbox"
-                    : "Order via Facebook Inbox"}
+                    ? "ডিরেক্ট সাপোর্ট ও ইন-অ্যাপ মেসেজিং"
+                    : "One Point Plus Direct Support"}
                 </h2>
-                <p className="text-[12px] opacity-80 mt-0.5">
-                  {locale === "bn" ? "Facebook Page ID:" : "Facebook Page ID:"}{" "}
-                  <span className="font-brand tabular-nums">
-                    {settings.facebook_page_id}
-                  </span>
+                <p className="text-[12px] text-[#D9B44A] mt-0.5 font-medium">
+                  {locale === "bn"
+                    ? "সরাসরি টিমের সাথে কথা বলুন · দ্রুত অর্ডার ও সাইজ সহায়তা"
+                    : "Direct team chat · Fast order & sizing assistance"}
                 </p>
               </div>
             </div>
-            <p className="text-[14px] leading-relaxed opacity-90 max-w-[60ch]">
+            <p className="text-[14px] leading-relaxed text-[#FAF7F2]/90 max-w-[60ch]">
               {locale === "bn"
-                ? "One Point Plus এর অফিসিয়াল ফেসবুক পেজে ইনবক্স করুন—পণ্যের নাম, রঙ ও সাইজ জানিয়ে দিলেই আমরা দাম ও অর্ডার সম্পর্কে নিশ্চিত করব।"
-                : "Message the official One Point Plus Facebook Page — share the product name, colour and size and we will confirm the price and your order."}
+                ? "One Point Plus ইন-অ্যাপ মেসেজিংয়ে বার্তা পাঠান—পণ্যের নাম, রঙ ও সাইজ জানিয়ে দিলেই আমাদের টিম দাম, স্টক ও অর্ডার সম্পর্কে নিশ্চিত করবে।"
+                : "Message the One Point Plus team directly in-app — share the product name, colour and size and we will confirm price, stock and your order."}
             </p>
-            <ul className="space-y-1.5 text-[13px]">
+            <ul className="space-y-1.5 text-[13px] text-[#FAF7F2]/90">
               {(locale === "bn" ? messageChecklistBn : messageChecklistEn).map(
                 (item, index) => (
                   <li key={item} className="flex items-center gap-2">
                     <ClipboardList
-                      className="h-4 w-4 shrink-0 opacity-80"
+                      className="h-4 w-4 shrink-0 text-[#D9B44A]"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
@@ -184,39 +180,37 @@ export function ContactView() {
                 )
               )}
             </ul>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <a
-                href={messengerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95 transition-[opacity] duration-150 ease-out"
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/messages"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#8B3A2B] text-[#FAF7F2] text-[13px] font-semibold rounded-[2px] hover:bg-[#732F22] transition-[background-color] duration-150 ease-out"
               >
-                <MessageCircle
+                <MessageSquare
                   className="h-4 w-4"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
                 <span>
                   {locale === "bn"
-                    ? "মেসেঞ্জারে মেসেজ করুন"
-                    : "Message on Messenger"}
+                    ? "ইন-অ্যাপ মেসেজ করুন"
+                    : "Open In-App Messaging"}
                 </span>
-                <ExternalLink
+                <ArrowRight
                   className="h-3.5 w-3.5"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-              </a>
+              </Link>
               <a
                 href={fbUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--color-primary-contrast)] text-[var(--color-pine)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90 transition-[opacity] duration-150 ease-out"
+                className="inline-flex items-center justify-center gap-1.5 h-11 px-4 border border-[#FAF7F2]/25 text-[#FAF7F2]/85 text-[13px] font-medium rounded-[2px] hover:border-[#D9B44A] hover:text-[#D9B44A] transition-[border-color,color] duration-150 ease-out"
               >
                 <span>
                   {locale === "bn"
-                    ? "ফেসবুক পেজ দেখুন"
-                    : "Visit Facebook Page"}
+                    ? "ফেসবুক পেজ"
+                    : "Facebook Page"}
                 </span>
                 <ExternalLink
                   className="h-3.5 w-3.5"
@@ -355,8 +349,8 @@ export function ContactView() {
                     </span>
                     <span className="block text-[13px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
                       {locale === "bn"
-                        ? "এই তথ্য এখনো প্রকাশ হয়নি—শীঘ্রই জানানো হবে। আপাতত ফেসবুক ইনবক্সে মেসেজ করুন।"
-                        : "Not published yet — coming soon (TBD). For now, please use Facebook Inbox."}
+                        ? "এই তথ্য এখনো প্রকাশ হয়নি—শীঘ্রই জানানো হবে। আপাতত ইন-অ্যাপ মেসেজিংয়ে বার্তা পাঠান।"
+                        : "Not published yet — coming soon (TBD). For now, please use In-App Messaging."}
                     </span>
                   </span>
                 </div>
