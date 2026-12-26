@@ -3,11 +3,7 @@
 import React from "react";
 import {
   CheckCircle2,
-  Clock,
-  Heart,
   LogOut,
-  MapPin,
-  Package,
   ShieldCheck,
 } from "lucide-react";
 import type { Order } from "@/types";
@@ -27,16 +23,10 @@ interface ProfileHeaderProps {
 export function ProfileHeader({
   user,
   locale,
-  orders,
-  wishlistCount,
   onSaveAvatar,
   onLogout,
 }: ProfileHeaderProps) {
   const isGoogle = user.provider === "google";
-  const activeOrdersCount = orders.filter(
-    (o) => o.status === "new" || o.status === "confirmed" || o.status === "shipped"
-  ).length;
-  const hasAddress = Boolean(user.address && user.district);
 
   const memberSince = user.created_at
     ? new Date(user.created_at).toLocaleDateString(
@@ -44,39 +34,6 @@ export function ProfileHeader({
         { month: "short", year: "numeric" }
       )
     : "2026";
-
-  const kpis = [
-    {
-      key: "total",
-      icon: Package,
-      label: locale === "bn" ? "মোট অর্ডার" : "Total Orders",
-      value: String(orders.length),
-    },
-    {
-      key: "active",
-      icon: Clock,
-      label: locale === "bn" ? "চলমান অর্ডার" : "Active / Pending",
-      value: String(activeOrdersCount),
-    },
-    {
-      key: "wishlist",
-      icon: Heart,
-      label: locale === "bn" ? "উইশলিস্ট" : "Wishlist Items",
-      value: String(wishlistCount),
-    },
-    {
-      key: "address",
-      icon: MapPin,
-      label: locale === "bn" ? "ডেলিভারি ঠিকানা" : "Address Status",
-      value: hasAddress
-        ? locale === "bn"
-          ? "সংরক্ষিত"
-          : "Saved"
-        : locale === "bn"
-        ? "অসম্পূর্ণ"
-        : "Incomplete",
-    },
-  ];
 
   return (
     <section className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[2px] overflow-hidden">
@@ -153,31 +110,6 @@ export function ProfileHeader({
               </p>
             </div>
           </div>
-        </div>
-
-        {/* 4 Compact KPI Stat Tiles */}
-        <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {kpis.map((kpi) => {
-            const Icon = kpi.icon;
-            return (
-              <div
-                key={kpi.key}
-                className="border border-[#A9BFD0] bg-[#D6E3EC] rounded-[2px] px-3.5 py-2.5 flex items-center gap-3"
-              >
-                <span className="h-8 w-8 rounded-[2px] bg-[#BDD0DE] text-[#122536] inline-flex items-center justify-center shrink-0">
-                  <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[11px] text-[#3F5364] truncate">
-                    {kpi.label}
-                  </p>
-                  <p className="text-[14px] font-bold text-[#122536] tabular-nums truncate">
-                    {kpi.value}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
     </section>
