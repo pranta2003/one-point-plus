@@ -123,14 +123,15 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
     setActiveIndex((prev) => (prev + 1) % campaigns.length);
   };
 
-  const headlineClassName =
-    "text-[32px] sm:text-[44px] lg:text-[52px] font-bold leading-[1.12] tracking-[-0.02em] text-balance";
+  const headlineClassName = `text-[30px] sm:text-[42px] lg:text-[50px] font-bold tracking-[-0.02em] text-balance ${
+    locale === "bn" ? "leading-[1.24]" : "leading-[1.12]"
+  }`;
 
   return (
     <section
       ref={heroRef}
       aria-label={locale === "bn" ? "মৌসুমি ক্যাম্পেইন ব্যানার" : "Seasonal Campaign Banner"}
-      className="relative w-full min-h-[460px] lg:min-h-[540px] bg-[var(--color-pine)] overflow-hidden"
+      className="relative w-full min-h-[500px] lg:min-h-[560px] bg-[var(--color-pine)] overflow-hidden"
     >
       {/* Continuous glide track: every slide stays mounted so the outgoing
           slide glides out while the incoming slide glides seamlessly in —
@@ -149,7 +150,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
             <div
               key={slide.id}
               aria-hidden={!isActive}
-              className="relative w-full min-w-full shrink-0 min-h-[460px] lg:min-h-[540px] flex items-center"
+              className="relative w-full min-w-full shrink-0 min-h-[500px] lg:min-h-[560px] flex items-center"
             >
               {/* Full-bleed background editorial photography (all preloaded eager) */}
               <motion.div
@@ -181,7 +182,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
 
               {/* Editorial Overlay Content — staggered reveal on the active slide */}
               <div
-                className={`relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 pt-14 pb-24 lg:pt-20 lg:pb-24 ${
+                className={`relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 pt-16 pb-24 lg:pt-24 lg:pb-24 ${
                   isActive ? "" : "pointer-events-none"
                 }`}
               >
