@@ -36,8 +36,8 @@ export function BrandLogo({ className = "" }: BrandLogoProps) {
         />
       </motion.span>
       <span className="font-brand text-[17px] sm:text-[20px] font-bold tracking-[0.04em] whitespace-nowrap">
-        <span className="text-[#FAF8F5]">ONE POINT </span>
-        <span className="text-[#D4AF37]">PLUS</span>
+        <span className="text-[#EAF1F6]">ONE POINT </span>
+        <span className="text-[#E5C158]">PLUS</span>
       </span>
     </span>
   );

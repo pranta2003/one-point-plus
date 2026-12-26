@@ -5,9 +5,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   ClipboardList,
+  Clock,
   ExternalLink,
   MapPin,
-  MessageCircle,
   MessageSquare,
   Phone,
 } from "lucide-react";
@@ -16,41 +16,22 @@ import { getFacebookPageUrl } from "@/lib/facebook";
 import { formatPriceTk } from "@/lib/format";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 
-interface ContactChannel {
-  key: "phone" | "whatsapp" | "address";
-  icon: typeof Phone;
-  labelBn: string;
-  labelEn: string;
-  value: string | null;
-}
-
 export function ContactView() {
   const { locale, settings } = useStore();
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
-
-  const channels: ContactChannel[] = [
-    {
-      key: "phone",
-      icon: Phone,
-      labelBn: "ফোন নম্বর",
-      labelEn: "Phone Number",
-      value: settings.contact_phone,
-    },
-    {
-      key: "whatsapp",
-      icon: MessageCircle,
-      labelBn: "হোয়াটসঅ্যাপ নম্বর",
-      labelEn: "WhatsApp Number",
-      value: settings.whatsapp_number,
-    },
-    {
-      key: "address",
-      icon: MapPin,
-      labelBn: "আউটলেটের ঠিকানা",
-      labelEn: "Outlet Address",
-      value: settings.shop_address,
-    },
-  ];
+  const rawPhone =
+    settings.support_phone || settings.contact_phone || "01793725875";
+  const digits = rawPhone.replace(/\D/g, "");
+  const displayPhone =
+    digits === "01793725875" ? "01793-725875" : rawPhone;
+  const intlPhone =
+    digits.startsWith("01") && digits.length === 11
+      ? `+880 ${digits.slice(1, 5)}-${digits.slice(5)}`
+      : rawPhone;
+  const telHref =
+    digits.startsWith("01") && digits.length === 11
+      ? `tel:+88${digits}`
+      : `tel:${rawPhone}`;
 
   const faqs = [
     {
@@ -104,7 +85,7 @@ export function ContactView() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-6 sm:py-8 space-y-10">
+    <div className="mx-auto max-w-[1440px] px-3 sm:px-6 pt-8 md:pt-10 pb-10 sm:pb-12 space-y-10">
       <div className="border-b border-[var(--color-border)] pb-5 max-w-[68ch]">
         <nav
           aria-label="Breadcrumb"
@@ -136,14 +117,12 @@ export function ContactView() {
                 ? "ডিরেক্ট সাপোর্ট ও ইন-অ্যাপ মেসেজিং"
                 : "One Point Plus Direct Support"
             }
-            className="bg-[#16221F] text-[#FAF7F2] border border-[#2A3A35] p-6 sm:p-7 space-y-4"
+            className="bg-[#122536] text-[#EAF1F6] border border-[#1D354B] rounded-[3px] p-6 sm:p-7 space-y-4"
           >
-            <div className="flex items-center gap-3">
-              <span className="bg-[#FAF7F2] text-[#16221F] px-2 py-1 inline-flex rounded-[2px]">
-                <BrandLogo />
-              </span>
+            <div className="flex flex-wrap items-center gap-3.5">
+              <BrandLogo />
               <div>
-                <h2 className="text-[18px] font-bold leading-tight text-[#FAF7F2]">
+                <h2 className="text-[18px] font-bold leading-tight text-[#EAF1F6]">
                   {locale === "bn"
                     ? "ডিরেক্ট সাপোর্ট ও ইন-অ্যাপ মেসেজিং"
                     : "One Point Plus Direct Support"}
@@ -155,12 +134,12 @@ export function ContactView() {
                 </p>
               </div>
             </div>
-            <p className="text-[14px] leading-relaxed text-[#FAF7F2]/90 max-w-[60ch]">
+            <p className="text-[14px] leading-relaxed text-[#EAF1F6]/90 max-w-[60ch]">
               {locale === "bn"
                 ? "One Point Plus ইন-অ্যাপ মেসেজিংয়ে বার্তা পাঠান—পণ্যের নাম, রঙ ও সাইজ জানিয়ে দিলেই আমাদের টিম দাম, স্টক ও অর্ডার সম্পর্কে নিশ্চিত করবে।"
                 : "Message the One Point Plus team directly in-app — share the product name, colour and size and we will confirm price, stock and your order."}
             </p>
-            <ul className="space-y-1.5 text-[13px] text-[#FAF7F2]/90">
+            <ul className="space-y-1.5 text-[13px] text-[#EAF1F6]/90">
               {(locale === "bn" ? messageChecklistBn : messageChecklistEn).map(
                 (item, index) => (
                   <li key={item} className="flex items-center gap-2">
@@ -183,7 +162,7 @@ export function ContactView() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/messages"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#8B3A2B] text-[#FAF7F2] text-[13px] font-semibold rounded-[2px] hover:bg-[#732F22] transition-[background-color] duration-150 ease-out"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#C45C26] text-[#EAF1F6] text-[13px] font-semibold rounded-[2px] hover:bg-[#A6491A] transition-[background-color] duration-150 ease-out"
               >
                 <MessageSquare
                   className="h-4 w-4"
@@ -205,7 +184,7 @@ export function ContactView() {
                 href={fbUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 h-11 px-4 border border-[#FAF7F2]/25 text-[#FAF7F2]/85 text-[13px] font-medium rounded-[2px] hover:border-[#D9B44A] hover:text-[#D9B44A] transition-[border-color,color] duration-150 ease-out"
+                className="inline-flex items-center justify-center gap-1.5 h-11 px-4 border border-[#EAF1F6]/25 text-[#EAF1F6]/85 text-[13px] font-medium rounded-[2px] hover:border-[#D9B44A] hover:text-[#D9B44A] transition-[border-color,color] duration-150 ease-out"
               >
                 <span>
                   {locale === "bn"
@@ -229,7 +208,7 @@ export function ContactView() {
             <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)] mb-3">
               {locale === "bn" ? "দ্রুত অর্ডার হেল্প" : "Quick Order Help"}
             </h2>
-            <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] bg-[var(--color-bg)]">
+            <div className="divide-y divide-[#A9BFD0] border border-[#A9BFD0] rounded-[3px] bg-[#DFEAF1]">
               {faqs.map((faq) => (
                 <div key={faq.qBn} className="px-5 py-4">
                   <h3 className="text-[15px] font-semibold text-[var(--color-text)]">
@@ -272,90 +251,101 @@ export function ContactView() {
           </section>
         </div>
 
-        <aside className="lg:col-span-2 space-y-5">
+        <aside className="lg:col-span-2 space-y-4">
           <section
             aria-label={
-              locale === "bn" ? "অন্যান্য যোগাযোগ মাধ্যম" : "Other Contact Channels"
+              locale === "bn" ? "সরাসরি যোগাযোগ ও সাপোর্ট" : "Direct Contact Channels"
             }
-            className="space-y-3"
+            className="space-y-3.5"
           >
-            <h2 className="text-[15px] font-bold text-[var(--color-text)]">
-              {locale === "bn" ? "অন্যান্য যোগাযোগ মাধ্যম" : "Other Contact Channels"}
+            <h2 className="text-[15px] font-bold uppercase tracking-[0.06em] text-[#122536]">
+              {locale === "bn" ? "সরাসরি যোগাযোগ ও সাপোর্ট" : "Direct Contact Channels"}
             </h2>
-            {channels.map((channel) => {
-              const Icon = channel.icon;
-              const label = locale === "bn" ? channel.labelBn : channel.labelEn;
-              if (channel.value) {
-                const href =
-                  channel.key === "address"
-                    ? undefined
-                    : channel.key === "phone"
-                      ? `tel:${channel.value.replace(/[\s-]/g, "")}`
-                      : `https://wa.me/${channel.value.replace(/[^0-9]/g, "")}`;
-                const inner = (
-                  <>
-                    <Icon
-                      className="h-5 w-5 shrink-0 text-[var(--color-pine)] mt-0.5"
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <span className="block text-[13px] font-semibold text-[var(--color-text-muted)]">
-                        {label}
-                      </span>
-                      <span className="block text-[15px] font-semibold text-[var(--color-text)] mt-0.5 break-words">
-                        {channel.value}
-                      </span>
-                    </span>
-                  </>
-                );
-                return href ? (
-                  <a
-                    key={channel.key}
-                    href={href}
-                    {...(href.startsWith("http")
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                    className="border border-[var(--color-border)] bg-[var(--color-bg)] p-4 flex gap-3 hover:border-[var(--color-pine)] transition-[border-color] duration-150 ease-out"
-                  >
-                    {inner}
-                  </a>
-                ) : (
-                  <div
-                    key={channel.key}
-                    className="border border-[var(--color-border)] bg-[var(--color-bg)] p-4 flex gap-3"
-                  >
-                    {inner}
-                  </div>
-                );
-              }
-              return (
-                <div
-                  key={channel.key}
-                  role="note"
-                  className="border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 flex gap-3"
-                >
-                  <Icon
-                    className="h-5 w-5 shrink-0 text-[var(--color-text-muted)] mt-0.5"
-                    strokeWidth={1.5}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <span className="block text-[13px] font-semibold text-[var(--color-text)]">
-                      {label}{" "}
-                      <span className="inline-block align-middle px-2 py-0.5 ml-1 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[11px] font-bold tracking-wide">
-                        TBD
-                      </span>
-                    </span>
-                    <span className="block text-[13px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
-                      {locale === "bn"
-                        ? "এই তথ্য এখনো প্রকাশ হয়নি—শীঘ্রই জানানো হবে। আপাতত ইন-অ্যাপ মেসেজিংয়ে বার্তা পাঠান।"
-                        : "Not published yet — coming soon (TBD). For now, please use In-App Messaging."}
-                    </span>
-                  </span>
+
+            {/* Card 1: Call Hotline */}
+            <div className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[3px] p-5 space-y-3">
+              <div className="flex items-start gap-3">
+                <Phone
+                  className="h-5 w-5 shrink-0 text-[#C45C26] mt-0.5"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#3F5364]">
+                    {locale === "bn" ? "কল হটলাইন" : "Call Hotline"}
+                  </p>
+                  <p className="text-[20px] font-bold text-[#122536] tabular-nums mt-0.5">
+                    {displayPhone}
+                  </p>
+                  <p className="text-[12.5px] text-[#3F5364] tabular-nums">
+                    {intlPhone}
+                  </p>
                 </div>
-              );
-            })}
+              </div>
+              <a
+                href={telHref}
+                className="inline-flex items-center justify-center gap-2 h-10 w-full px-4 bg-[#122536] text-[#EAF1F6] text-[13px] font-semibold rounded-[2px] hover:bg-[#C45C26] transition-colors"
+              >
+                <Phone className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                <span>{locale === "bn" ? "কল করুন" : "Call Now"}</span>
+              </a>
+            </div>
+
+            {/* Card 2: In-App Support Hours */}
+            <div className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[3px] p-5 space-y-3">
+              <div className="flex items-start gap-3">
+                <Clock
+                  className="h-5 w-5 shrink-0 text-[#C45C26] mt-0.5"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#3F5364]">
+                    {locale === "bn" ? "ইন-অ্যাপ সাপোর্ট সময়" : "In-App Support Hours"}
+                  </p>
+                  <p className="text-[15px] font-bold text-[#122536] mt-0.5">
+                    {locale === "bn"
+                      ? "প্রতিদিন সকাল ১০টা – রাত ১০টা"
+                      : "Daily, 10:00 AM – 10:00 PM"}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/messages"
+                className="inline-flex items-center justify-center gap-2 h-10 w-full px-4 border border-[#122536] text-[#122536] text-[13px] font-semibold rounded-[2px] hover:bg-[#122536] hover:text-[#EAF1F6] transition-colors"
+              >
+                <MessageSquare className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                <span>
+                  {locale === "bn" ? "সরাসরি মেসেজ পাঠান" : "Message Support Desk"}
+                </span>
+              </Link>
+            </div>
+
+            {/* Card 3: Service Area */}
+            <div className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[3px] p-5">
+              <div className="flex items-start gap-3">
+                <MapPin
+                  className="h-5 w-5 shrink-0 text-[#C45C26] mt-0.5"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#3F5364]">
+                    {locale === "bn" ? "সার্ভিস এরিয়া" : "Service Area"}
+                  </p>
+                  <p className="text-[15px] font-bold text-[#122536] mt-0.5">
+                    {locale === "bn"
+                      ? "অনলাইন ফ্ল্যাগশিপ · ঢাকা, বাংলাদেশ"
+                      : "Online Flagship · Dhaka, Bangladesh"}
+                  </p>
+                  <p className="text-[13px] text-[#3F5364] mt-1 leading-relaxed">
+                    {locale === "bn"
+                      ? "সারা দেশে ক্যাশ অন ডেলিভারি (ঢাকা ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা)"
+                      : "Nationwide Cash on Delivery (Dhaka 80 Tk · Outside Dhaka 120 Tk)"}
+                  </p>
+                </div>
+              </div>
+            </div>
           </section>
         </aside>
       </div>
