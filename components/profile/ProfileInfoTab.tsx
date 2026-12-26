@@ -63,15 +63,15 @@ export function ProfileInfoTab({
   };
 
   const inputClass =
-    "w-full h-10 px-3 bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]";
+    "w-full h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-5 sm:p-6 space-y-5"
+      className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-5 sm:p-6 space-y-5"
     >
-      <div className="border-b border-[#B5BDB1] pb-3 flex items-center gap-2">
-        <Edit3 className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
+      <div className="border-b border-[#D8CEBD] pb-3 flex items-center gap-2">
+        <Edit3 className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
         <h2 className="text-[16px] font-bold text-[#141414]">
           {locale === "bn" ? "অ্যাকাউন্ট ও ডেলিভারি তথ্য" : "Account & Delivery Info"}
         </h2>
@@ -155,7 +155,7 @@ export function ProfileInfoTab({
                 ? "বাসা/হোল্ডিং নম্বর, রোড, এলাকা..."
                 : "House/Road, Area, Landmark..."
             }
-            className="w-full p-3 bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]"
+            className="w-full p-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#141414] placeholder:text-[#737373] focus:outline-none focus:border-[#141414]"
           />
         </div>
       </div>
@@ -164,7 +164,7 @@ export function ProfileInfoTab({
         <button
           type="submit"
           disabled={saving}
-          className="h-10 px-6 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#B5161D] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
+          className="h-10 px-6 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#C8102E] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{locale === "bn" ? "পরিবর্তন সেভ করুন" : "Save Changes"}</span>

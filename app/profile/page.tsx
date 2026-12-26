@@ -164,12 +164,12 @@ export default function ProfilePage() {
   };
 
   const inputClass =
-    "w-full h-11 bg-[#E8EBE6] border border-[#B5BDB1] rounded-xl text-[14px] text-[#141414] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#141414] focus:ring-2 focus:ring-[#141414]/10";
+    "w-full h-11 bg-[#FFFFFF] border border-[#D8CEBD] rounded-xl text-[14px] text-[#141414] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#141414] focus:ring-2 focus:ring-[#141414]/10";
 
   if (!user) {
     return (
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6 py-10 sm:py-16">
-        <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
+        <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
           {/* Left Panel (Desktop Only): Editorial Menswear Photo */}
           <div className="hidden md:flex md:col-span-5 relative bg-[#141414] overflow-hidden flex-col justify-between p-8 text-[#F5F1EA]">
             <img
@@ -365,7 +365,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#B5161D]"
+                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#C8102E]"
                       >
                         {locale === "bn" ? "নতুন অ্যাকাউন্ট খুলুন" : "Create account"}
                       </button>
@@ -538,7 +538,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#B5161D]"
+                        className="font-semibold text-[#141414] underline underline-offset-4 hover:text-[#C8102E]"
                       >
                         {locale === "bn" ? "লগইন করুন" : "Sign in"}
                       </button>

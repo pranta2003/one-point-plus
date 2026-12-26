@@ -72,18 +72,18 @@ export function ProfileSecurityTab({
   };
 
   return (
-    <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-5 sm:p-6 space-y-6">
-      <div className="border-b border-[#B5BDB1] pb-3 flex items-center gap-2">
-        <ShieldCheck className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
+    <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-5 sm:p-6 space-y-6">
+      <div className="border-b border-[#D8CEBD] pb-3 flex items-center gap-2">
+        <ShieldCheck className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
         <h2 className="text-[16px] font-bold text-[#141414]">
           {locale === "bn" ? "নিরাপত্তা ও লগইন" : "Security & Sign In"}
         </h2>
       </div>
 
       {/* Sign-in Provider Card */}
-      <div className="bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-[12px] text-[#424940]">
+          <p className="text-[12px] text-[#574D43]">
             {locale === "bn" ? "সংযুক্ত অ্যাকাউন্ট মাধ্যম" : "Connected Sign-In Provider"}
           </p>
           <p className="text-[14px] font-bold text-[#141414] mt-0.5">
@@ -100,7 +100,7 @@ export function ProfileSecurityTab({
         <button
           type="button"
           onClick={onLogout}
-          className="h-9 px-4 border border-[#B5BDB1] bg-[#E8EBE6] text-[#B91C1C] text-[12.5px] font-semibold rounded-[2px] hover:border-[#B91C1C] inline-flex items-center gap-1.5 self-start sm:self-auto"
+          className="h-9 px-4 border border-[#D8CEBD] bg-[#FFFFFF] text-[#B91C1C] text-[12.5px] font-semibold rounded-[2px] hover:border-[#B91C1C] inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{locale === "bn" ? "সাইন আউট" : "Sign Out"}</span>
@@ -110,7 +110,7 @@ export function ProfileSecurityTab({
       {/* Optional Password Update */}
       <form onSubmit={handlePasswordSubmit} className="space-y-4 max-w-[440px]">
         <h3 className="text-[14px] font-bold text-[#141414] flex items-center gap-2">
-          <Lock className="h-4 w-4 text-[#424940]" aria-hidden="true" />
+          <Lock className="h-4 w-4 text-[#574D43]" aria-hidden="true" />
           <span>
             {locale === "bn"
               ? "পাসওয়ার্ড পরিবর্তন / সেট করুন"
@@ -140,13 +140,13 @@ export function ProfileSecurityTab({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full h-10 pl-3 pr-10 bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] text-[13.5px] text-[#141414] focus:outline-none focus:border-[#141414]"
+              className="w-full h-10 pl-3 pr-10 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#141414] focus:outline-none focus:border-[#141414]"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#424940] hover:text-[#141414]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#574D43] hover:text-[#141414]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -162,14 +162,14 @@ export function ProfileSecurityTab({
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full h-10 px-3 bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] text-[13.5px] text-[#141414] focus:outline-none focus:border-[#141414]"
+            className="w-full h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] text-[13.5px] text-[#141414] focus:outline-none focus:border-[#141414]"
           />
         </div>
 
         <button
           type="submit"
           disabled={saving}
-          className="h-10 px-5 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#B5161D] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
+          className="h-10 px-5 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#C8102E] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{locale === "bn" ? "পাসওয়ার্ড সেভ করুন" : "Update Password"}</span>

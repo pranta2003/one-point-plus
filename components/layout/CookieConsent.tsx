@@ -83,7 +83,7 @@ export function CookieConsent() {
     >
       <div className="mx-auto max-w-4xl pointer-events-auto bg-[#141414] border border-[#242424] text-[#F5F1EA] rounded-xl shadow-2xl p-5 sm:p-6 backdrop-blur-md">
         <div className="flex items-start gap-4">
-          <div className="p-2.5 rounded-lg bg-[#B5161D]/20 text-[#B5161D] shrink-0">
+          <div className="p-2.5 rounded-lg bg-[#C8102E]/20 text-[#C8102E] shrink-0">
             <ShieldCheck className="h-6 w-6" strokeWidth={2} />
           </div>
           <div className="flex-1 space-y-2">
@@ -92,7 +92,7 @@ export function CookieConsent() {
                 ? "One Point Plus ও প্রাইভেসি সম্মতি"
                 : "One Point Plus & Privacy Consent"}
             </h2>
-            <p className="text-[13px] leading-relaxed text-[#CCD2C9]">
+            <p className="text-[13px] leading-relaxed text-[#FFF3E6]">
               {locale === "bn"
                 ? "নিরাপদ শপিং, কার্ট সংরক্ষণ এবং ক্যাশ অন ডেলিভারি চেকআউটের জন্য আমরা প্রয়োজনীয় কুকি ব্যবহার করি। আপনার সম্মতিতে সাইটের মানোন্নয়নের জন্য অ্যানালিটিক্স কুকিও ব্যবহার করা হয়।"
                 : "We use essential cookies to power secure shopping, cart persistence, and cash on delivery checkout. With your consent, we also use analytics and personalization cookies to improve your browsing experience."}
@@ -100,7 +100,7 @@ export function CookieConsent() {
 
             {showManage && (
               <div className="mt-4 pt-4 border-t border-[#242424] space-y-3 bg-[#242424] p-4 rounded-lg">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#B5161D]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#C8102E]">
                   {locale === "bn" ? "কুকি পছন্দসমূহ" : "Manage Cookie Preferences"}
                 </h3>
                 <div className="space-y-3 text-[13px]">
@@ -109,7 +109,7 @@ export function CookieConsent() {
                       <p className="font-semibold text-[#F5F1EA]">
                         {locale === "bn" ? "প্রয়োজনীয় ও নিরাপত্তা" : "Essential & Security"}
                       </p>
-                      <p className="text-[11px] text-[#CCD2C9]">
+                      <p className="text-[11px] text-[#FFF3E6]">
                         {locale === "bn"
                           ? "কার্ট, চেকআউট ও সেশন নিরাপত্তার জন্য আবশ্যক।"
                           : "Required for cart, checkout, and session security."}
@@ -120,7 +120,7 @@ export function CookieConsent() {
                       checked={true}
                       disabled
                       aria-label={locale === "bn" ? "প্রয়োজনীয় কুকি" : "Essential Cookies"}
-                      className="h-4 w-4 accent-[#B5161D] cursor-not-allowed opacity-80"
+                      className="h-4 w-4 accent-[#C8102E] cursor-not-allowed opacity-80"
                     />
                   </div>
 
@@ -129,7 +129,7 @@ export function CookieConsent() {
                       <p className="font-semibold text-[#F5F1EA]">
                         {locale === "bn" ? "অ্যানালিটিক্স ও পারফরম্যান্স" : "Analytics & Performance"}
                       </p>
-                      <p className="text-[11px] text-[#CCD2C9]">
+                      <p className="text-[11px] text-[#FFF3E6]">
                         {locale === "bn"
                           ? "ভিজিটর অভিজ্ঞতা এবং সাইটের মান উন্নত করতে সহায়তা করে।"
                           : "Helps us analyze traffic and improve site experience."}
@@ -140,7 +140,7 @@ export function CookieConsent() {
                       checked={prefs.analytics}
                       onChange={(e) => setPrefs({ ...prefs, analytics: e.target.checked })}
                       aria-label={locale === "bn" ? "অ্যানালিটিক্স কুকি" : "Analytics Cookies"}
-                      className="h-4 w-4 accent-[#B5161D] cursor-pointer"
+                      className="h-4 w-4 accent-[#C8102E] cursor-pointer"
                     />
                   </div>
 
@@ -149,7 +149,7 @@ export function CookieConsent() {
                       <p className="font-semibold text-[#F5F1EA]">
                         {locale === "bn" ? "মার্কেটিং ও পার্সোনালাইজেশন" : "Marketing & Personalization"}
                       </p>
-                      <p className="text-[11px] text-[#CCD2C9]">
+                      <p className="text-[11px] text-[#FFF3E6]">
                         {locale === "bn"
                           ? "নতুন কালেকশন এবং বিশেষ অফারের তথ্য দেখায়।"
                           : "Tailored offers and seasonal drop highlights."}
@@ -160,7 +160,7 @@ export function CookieConsent() {
                       checked={prefs.marketing}
                       onChange={(e) => setPrefs({ ...prefs, marketing: e.target.checked })}
                       aria-label={locale === "bn" ? "মার্কেটিং কুকি" : "Marketing Cookies"}
-                      className="h-4 w-4 accent-[#B5161D] cursor-pointer"
+                      className="h-4 w-4 accent-[#C8102E] cursor-pointer"
                     />
                   </div>
                 </div>
@@ -169,7 +169,7 @@ export function CookieConsent() {
                   <button
                     type="button"
                     onClick={() => saveConsent(prefs)}
-                    className="px-4 py-2 bg-[#B5161D] text-[#141414] font-semibold text-[13px] rounded-lg hover:opacity-90 transition-opacity"
+                    className="px-4 py-2 bg-[#C8102E] text-[#141414] font-semibold text-[13px] rounded-lg hover:opacity-90 transition-opacity"
                   >
                     {locale === "bn" ? "পছন্দ সংরক্ষণ করুন" : "Save Preferences"}
                   </button>
@@ -192,7 +192,7 @@ export function CookieConsent() {
             <button
               type="button"
               onClick={() => saveConsent({ essential: true, analytics: true, marketing: true })}
-              className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#B5161D] hover:opacity-90 text-[#141414] text-[13px] font-bold rounded-lg transition-opacity"
+              className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#C8102E] hover:opacity-90 text-[#141414] text-[13px] font-bold rounded-lg transition-opacity"
             >
               <Check className="h-4 w-4" />
               {locale === "bn" ? "সব কুকি গ্রহণ করুন" : "Accept All Cookies"}

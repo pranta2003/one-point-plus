@@ -127,7 +127,7 @@ export function ContactView() {
                     ? "ডিরেক্ট সাপোর্ট ও ইন-অ্যাপ মেসেজিং"
                     : "One Point Plus Direct Support"}
                 </h2>
-                <p className="text-[12px] text-[#B5161D] mt-0.5 font-medium">
+                <p className="text-[12px] text-[#C8102E] mt-0.5 font-medium">
                   {locale === "bn"
                     ? "সরাসরি টিমের সাথে কথা বলুন · দ্রুত অর্ডার ও সাইজ সহায়তা"
                     : "Direct team chat · Fast order & sizing assistance"}
@@ -144,7 +144,7 @@ export function ContactView() {
                 (item, index) => (
                   <li key={item} className="flex items-center gap-2">
                     <ClipboardList
-                      className="h-4 w-4 shrink-0 text-[#B5161D]"
+                      className="h-4 w-4 shrink-0 text-[#C8102E]"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
@@ -162,7 +162,7 @@ export function ContactView() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/messages"
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#B5161D] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#8F1016] transition-[background-color] duration-150 ease-out"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#C8102E] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#9E0C24] transition-[background-color] duration-150 ease-out"
               >
                 <MessageSquare
                   className="h-4 w-4"
@@ -184,7 +184,7 @@ export function ContactView() {
                 href={fbUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 h-11 px-4 border border-[#F5F1EA]/25 text-[#F5F1EA]/85 text-[13px] font-medium rounded-[2px] hover:border-[#B5161D] hover:text-[#B5161D] transition-[border-color,color] duration-150 ease-out"
+                className="inline-flex items-center justify-center gap-1.5 h-11 px-4 border border-[#F5F1EA]/25 text-[#F5F1EA]/85 text-[13px] font-medium rounded-[2px] hover:border-[#C8102E] hover:text-[#C8102E] transition-[border-color,color] duration-150 ease-out"
               >
                 <span>
                   {locale === "bn"
@@ -208,7 +208,7 @@ export function ContactView() {
             <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)] mb-3">
               {locale === "bn" ? "দ্রুত অর্ডার হেল্প" : "Quick Order Help"}
             </h2>
-            <div className="divide-y divide-[#B5BDB1] border border-[#B5BDB1] rounded-[3px] bg-[#E8EBE6]">
+            <div className="divide-y divide-[#D8CEBD] border border-[#D8CEBD] rounded-[3px] bg-[#FFFFFF]">
               {faqs.map((faq) => (
                 <div key={faq.qBn} className="px-5 py-4">
                   <h3 className="text-[15px] font-semibold text-[var(--color-text)]">
@@ -263,28 +263,28 @@ export function ContactView() {
             </h2>
 
             {/* Card 1: Call Hotline */}
-            <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[3px] p-5 space-y-3">
+            <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[3px] p-5 space-y-3">
               <div className="flex items-start gap-3">
                 <Phone
-                  className="h-5 w-5 shrink-0 text-[#B5161D] mt-0.5"
+                  className="h-5 w-5 shrink-0 text-[#C8102E] mt-0.5"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#424940]">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#574D43]">
                     {locale === "bn" ? "কল হটলাইন" : "Call Hotline"}
                   </p>
                   <p className="text-[20px] font-bold text-[#141414] tabular-nums mt-0.5">
                     {displayPhone}
                   </p>
-                  <p className="text-[12.5px] text-[#424940] tabular-nums">
+                  <p className="text-[12.5px] text-[#574D43] tabular-nums">
                     {intlPhone}
                   </p>
                 </div>
               </div>
               <a
                 href={telHref}
-                className="inline-flex items-center justify-center gap-2 h-10 w-full px-4 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#B5161D] transition-colors"
+                className="inline-flex items-center justify-center gap-2 h-10 w-full px-4 bg-[#141414] text-[#F5F1EA] text-[13px] font-semibold rounded-[2px] hover:bg-[#C8102E] transition-colors"
               >
                 <Phone className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                 <span>{locale === "bn" ? "কল করুন" : "Call Now"}</span>
@@ -292,15 +292,15 @@ export function ContactView() {
             </div>
 
             {/* Card 2: In-App Support Hours */}
-            <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[3px] p-5 space-y-3">
+            <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[3px] p-5 space-y-3">
               <div className="flex items-start gap-3">
                 <Clock
-                  className="h-5 w-5 shrink-0 text-[#B5161D] mt-0.5"
+                  className="h-5 w-5 shrink-0 text-[#C8102E] mt-0.5"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#424940]">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#574D43]">
                     {locale === "bn" ? "ইন-অ্যাপ সাপোর্ট সময়" : "In-App Support Hours"}
                   </p>
                   <p className="text-[15px] font-bold text-[#141414] mt-0.5">
@@ -322,15 +322,15 @@ export function ContactView() {
             </div>
 
             {/* Card 3: Service Area */}
-            <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[3px] p-5">
+            <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[3px] p-5">
               <div className="flex items-start gap-3">
                 <MapPin
-                  className="h-5 w-5 shrink-0 text-[#B5161D] mt-0.5"
+                  className="h-5 w-5 shrink-0 text-[#C8102E] mt-0.5"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#424940]">
+                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#574D43]">
                     {locale === "bn" ? "সার্ভিস এরিয়া" : "Service Area"}
                   </p>
                   <p className="text-[15px] font-bold text-[#141414] mt-0.5">
@@ -338,7 +338,7 @@ export function ContactView() {
                       ? "অনলাইন ফ্ল্যাগশিপ · ঢাকা, বাংলাদেশ"
                       : "Online Flagship · Dhaka, Bangladesh"}
                   </p>
-                  <p className="text-[13px] text-[#424940] mt-1 leading-relaxed">
+                  <p className="text-[13px] text-[#574D43] mt-1 leading-relaxed">
                     {locale === "bn"
                       ? "সারা দেশে ক্যাশ অন ডেলিভারি (ঢাকা ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা)"
                       : "Nationwide Cash on Delivery (Dhaka 80 Tk · Outside Dhaka 120 Tk)"}

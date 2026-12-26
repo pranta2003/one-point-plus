@@ -36,7 +36,7 @@ export function ProfileHeader({
     : "2026";
 
   return (
-    <section className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] overflow-hidden">
+    <section className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] overflow-hidden">
       {/* Heritage Cover Banner */}
       <div className="relative h-[120px] sm:h-[136px] bg-[#141414] overflow-hidden">
         <div
@@ -45,16 +45,16 @@ export function ProfileHeader({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#B5161D]/20 via-[#B5161D] to-[#B5161D]/20"
+          className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#C8102E]/20 via-[#C8102E] to-[#C8102E]/20"
         />
         <div className="relative z-10 h-full px-5 sm:px-7 py-4 flex items-start justify-between">
-          <span className="font-brand text-[10.5px] uppercase tracking-[0.2em] text-[#B5161D]/90 font-semibold">
+          <span className="font-brand text-[10.5px] uppercase tracking-[0.2em] text-[#C8102E]/90 font-semibold">
             One Point Plus · Member Account
           </span>
           <button
             type="button"
             onClick={onLogout}
-            className="h-8 px-3 rounded-[2px] border border-[#F5F1EA]/25 bg-[#141414]/70 text-[#F5F1EA] text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#B5161D] hover:text-[#D42029] transition-colors"
+            className="h-8 px-3 rounded-[2px] border border-[#F5F1EA]/25 bg-[#141414]/70 text-[#F5F1EA] text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#C8102E] hover:text-[#D42029] transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{locale === "bn" ? "সাইন আউট" : "Sign Out"}</span>
@@ -78,11 +78,11 @@ export function ProfileHeader({
                 <h1 className="text-[20px] sm:text-[24px] font-bold text-[#141414] leading-tight">
                   {user.full_name}
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#CCD2C9] border border-[#B5BDB1] text-[11px] font-semibold text-[#141414]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#FFF3E6] border border-[#D8CEBD] text-[11px] font-semibold text-[#141414]">
                   {isGoogle ? (
                     <CheckCircle2 className="h-3 w-3 text-[#15803D]" aria-hidden="true" />
                   ) : (
-                    <ShieldCheck className="h-3 w-3 text-[#B5161D]" aria-hidden="true" />
+                    <ShieldCheck className="h-3 w-3 text-[#C8102E]" aria-hidden="true" />
                   )}
                   <span>
                     {isGoogle
@@ -96,7 +96,7 @@ export function ProfileHeader({
                 </span>
               </div>
 
-              <p className="text-[12.5px] text-[#424940] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="text-[12.5px] text-[#574D43] flex flex-wrap items-center gap-x-3 gap-y-1">
                 {(user.mobile || user.email) && (
                   <span className="tabular-nums font-medium text-[#141414]">
                     {user.mobile || user.email}

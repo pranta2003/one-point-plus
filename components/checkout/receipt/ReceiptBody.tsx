@@ -31,28 +31,28 @@ export function ReceiptBody({ order, locale }: ReceiptBodyProps) {
   return (
     <div className="space-y-4">
       {/* 2-Column Compact Info Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12.5px] bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] p-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12.5px] bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] p-3.5">
         <div className="space-y-0.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#424940]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#574D43]">
             {locale === "bn" ? "গ্রাহক ও ডেলিভারি ঠিকানা" : "Customer & Delivery"}
           </p>
           <p className="font-bold text-[#141414]">{order.customer_name}</p>
           <p className="text-[#141414] tabular-nums">{order.mobile}</p>
-          <p className="text-[#424940] leading-snug">
+          <p className="text-[#574D43] leading-snug">
             {order.address}, {order.district}
           </p>
         </div>
 
         <div className="space-y-0.5 sm:text-right">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#424940]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#574D43]">
             {locale === "bn" ? "পেমেন্ট ও ডেলিভারি জোন" : "Payment & Zone"}
           </p>
           <p className="font-bold text-[#141414]">{paymentMethodLabel}</p>
-          <p className="text-[#424940]">
-            <span className="inline-block px-1.5 py-0.5 bg-[#E8EBE6] border border-[#B5BDB1] text-[11px] font-semibold text-[#141414] rounded-[2px]">
+          <p className="text-[#574D43]">
+            <span className="inline-block px-1.5 py-0.5 bg-[#FFFFFF] border border-[#D8CEBD] text-[11px] font-semibold text-[#141414] rounded-[2px]">
               {paymentStatusLabel}
             </span>
-            <span className="mx-1.5 text-[#B5BDB1]">·</span>
+            <span className="mx-1.5 text-[#D8CEBD]">·</span>
             <span>
               {order.delivery_zone === "inside_dhaka"
                 ? locale === "bn"
@@ -64,7 +64,7 @@ export function ReceiptBody({ order, locale }: ReceiptBodyProps) {
             </span>
           </p>
           {trxRef && (
-            <p className="text-[11.5px] text-[#424940] tabular-nums">
+            <p className="text-[11.5px] text-[#574D43] tabular-nums">
               TrxID: <strong className="text-[#141414]">{trxRef}</strong>
             </p>
           )}
@@ -72,9 +72,9 @@ export function ReceiptBody({ order, locale }: ReceiptBodyProps) {
       </div>
 
       {/* Compact Item Table */}
-      <div className="border border-[#B5BDB1] rounded-[2px] overflow-hidden bg-[#E8EBE6]">
+      <div className="border border-[#D8CEBD] rounded-[2px] overflow-hidden bg-[#FFFFFF]">
         <table className="w-full text-left text-[12.5px]">
-          <thead className="bg-[#CCD2C9] border-b border-[#B5BDB1] text-[#141414]">
+          <thead className="bg-[#FFF3E6] border-b border-[#D8CEBD] text-[#141414]">
             <tr>
               <th className="py-2 px-3 font-semibold">
                 {locale === "bn" ? "পণ্য" : "Product"}
@@ -90,7 +90,7 @@ export function ReceiptBody({ order, locale }: ReceiptBodyProps) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#B5BDB1]/70">
+          <tbody className="divide-y divide-[#D8CEBD]/70">
             {order.items.map((item) => {
               const lineTotal =
                 typeof item.unit_price_tk === "number" &&
@@ -102,7 +102,7 @@ export function ReceiptBody({ order, locale }: ReceiptBodyProps) {
                   <td className="py-2 px-3 font-medium text-[#141414]">
                     {locale === "bn" ? item.product_name_bn : item.product_name_en}
                   </td>
-                  <td className="py-2 px-2.5 text-[#424940]">
+                  <td className="py-2 px-2.5 text-[#574D43]">
                     {item.colour} · {item.size}
                   </td>
                   <td className="py-2 px-2.5 text-right tabular-nums">
@@ -118,20 +118,20 @@ export function ReceiptBody({ order, locale }: ReceiptBodyProps) {
         </table>
 
         {/* Subtotal / Delivery / Total Block */}
-        <div className="border-t border-[#B5BDB1] bg-[#DCE0DA] px-3 py-2.5 space-y-1 text-[12.5px]">
-          <div className="flex justify-between text-[#424940]">
+        <div className="border-t border-[#D8CEBD] bg-[#FFFBF4] px-3 py-2.5 space-y-1 text-[12.5px]">
+          <div className="flex justify-between text-[#574D43]">
             <span>{locale === "bn" ? "সাবটোটাল" : "Subtotal"}</span>
             <span className="tabular-nums font-medium text-[#141414]">
               {formatPriceTk(order.subtotal_tk, locale)}
             </span>
           </div>
-          <div className="flex justify-between text-[#424940]">
+          <div className="flex justify-between text-[#574D43]">
             <span>{locale === "bn" ? "ডেলিভারি চার্জ" : "Delivery Charge"}</span>
             <span className="tabular-nums font-medium text-[#141414]">
               {formatPriceTk(order.delivery_charge_tk, locale)}
             </span>
           </div>
-          <div className="flex justify-between text-[14.5px] font-bold text-[#141414] pt-1.5 border-t border-[#B5BDB1]">
+          <div className="flex justify-between text-[14.5px] font-bold text-[#141414] pt-1.5 border-t border-[#D8CEBD]">
             <span>{locale === "bn" ? "সর্বমোট" : "Total"}</span>
             <span className="tabular-nums">
               {formatPriceTk(order.total_tk, locale)}

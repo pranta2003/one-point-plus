@@ -38,11 +38,11 @@ export function ProfileOverviewTab({
   return (
     <div className="space-y-5">
       {/* Profile Completion Strip */}
-      <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5 flex-1">
           <div className="flex items-center justify-between text-[13px]">
             <span className="font-bold text-[#141414] inline-flex items-center gap-1.5">
-              <UserCheck className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
+              <UserCheck className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
               <span>
                 {locale === "bn" ? "প্রোফাইল সম্পূর্ণতা" : "Profile Completion"}
               </span>
@@ -51,13 +51,13 @@ export function ProfileOverviewTab({
               {completionPct}%
             </span>
           </div>
-          <div className="h-1.5 w-full bg-[#CCD2C9] rounded-full overflow-hidden">
+          <div className="h-1.5 w-full bg-[#FFF3E6] rounded-full overflow-hidden">
             <div
               className="h-full bg-[#141414] transition-all duration-300"
               style={{ width: `${completionPct}%` }}
             />
           </div>
-          <p className="text-[12px] text-[#424940]">
+          <p className="text-[12px] text-[#574D43]">
             {completionPct === 100
               ? locale === "bn"
                 ? "আপনার প্রোফাইল সম্পূর্ণ — দ্রুত চেকআউট ও রসিদ প্রস্তুত।"
@@ -78,16 +78,16 @@ export function ProfileOverviewTab({
       </div>
 
       {/* Recent Order Card */}
-      <div className="bg-[#E8EBE6] border border-[#B5BDB1] rounded-[2px] p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between border-b border-[#B5BDB1] pb-3">
+      <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3">
           <h2 className="text-[15px] font-bold text-[#141414] flex items-center gap-2">
-            <Package className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
+            <Package className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
             <span>{locale === "bn" ? "সর্বশেষ অর্ডার" : "Recent Order"}</span>
           </h2>
           <button
             type="button"
             onClick={() => onNavigateTab("orders")}
-            className="text-[12.5px] font-semibold text-[#B5161D] hover:underline inline-flex items-center gap-1"
+            className="text-[12.5px] font-semibold text-[#C8102E] hover:underline inline-flex items-center gap-1"
           >
             <span>{locale === "bn" ? "সব অর্ডার" : "All Orders"}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -95,21 +95,21 @@ export function ProfileOverviewTab({
         </div>
 
         {ordersLoading ? (
-          <p className="text-[13px] text-[#424940] py-4">
+          <p className="text-[13px] text-[#574D43] py-4">
             {locale === "bn" ? "অর্ডার লোড হচ্ছে..." : "Loading recent orders..."}
           </p>
         ) : latestOrder ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#DCE0DA] border border-[#B5BDB1] rounded-[2px] p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded-[2px] p-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-brand text-[14px] font-bold text-[#141414]">
                   {latestOrder.order_code}
                 </span>
-                <span className="px-2 py-0.5 text-[11px] font-semibold uppercase rounded-[2px] bg-[#CCD2C9] text-[#141414]">
+                <span className="px-2 py-0.5 text-[11px] font-semibold uppercase rounded-[2px] bg-[#FFF3E6] text-[#141414]">
                   {latestOrder.status}
                 </span>
               </div>
-              <p className="text-[12.5px] text-[#424940]">
+              <p className="text-[12.5px] text-[#574D43]">
                 {latestOrder.items
                   .map((i) =>
                     locale === "bn" ? i.product_name_bn : i.product_name_en
@@ -126,7 +126,7 @@ export function ProfileOverviewTab({
                 href={`/order-confirmation/${encodeURIComponent(
                   latestOrder.order_code
                 )}`}
-                className="h-9 px-3.5 bg-[#141414] text-[#F5F1EA] text-[12px] font-semibold rounded-[2px] inline-flex items-center hover:bg-[#B5161D] transition-colors"
+                className="h-9 px-3.5 bg-[#141414] text-[#F5F1EA] text-[12px] font-semibold rounded-[2px] inline-flex items-center hover:bg-[#C8102E] transition-colors"
               >
                 {locale === "bn" ? "রসিদ দেখুন" : "View Receipt"}
               </Link>
@@ -134,15 +134,15 @@ export function ProfileOverviewTab({
           </div>
         ) : (
           <div className="py-5 text-center space-y-2">
-            <ShoppingBag className="h-6 w-6 text-[#424940] mx-auto" strokeWidth={1.5} />
-            <p className="text-[13px] text-[#424940]">
+            <ShoppingBag className="h-6 w-6 text-[#574D43] mx-auto" strokeWidth={1.5} />
+            <p className="text-[13px] text-[#574D43]">
               {locale === "bn"
                 ? "আপনি এখনো কোনো অর্ডার করেননি।"
                 : "You haven't placed any orders yet."}
             </p>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#B5161D] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#C8102E] hover:underline"
             >
               <span>{locale === "bn" ? "কালেকশন দেখুন" : "Browse Collection"}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -156,13 +156,13 @@ export function ProfileOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateTab("info")}
-          className="text-left bg-[#E8EBE6] border border-[#B5BDB1] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1"
         >
-          <MapPin className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
+          <MapPin className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
           <p className="text-[13.5px] font-bold text-[#141414]">
             {locale === "bn" ? "ডেলিভারি ঠিকানা" : "Delivery Address"}
           </p>
-          <p className="text-[12px] text-[#424940] truncate">
+          <p className="text-[12px] text-[#574D43] truncate">
             {user.address
               ? `${user.address}${user.district ? `, ${user.district}` : ""}`
               : locale === "bn"
@@ -174,13 +174,13 @@ export function ProfileOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateTab("wishlist")}
-          className="text-left bg-[#E8EBE6] border border-[#B5BDB1] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1"
         >
-          <Heart className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
+          <Heart className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
           <p className="text-[13.5px] font-bold text-[#141414]">
             {locale === "bn" ? "সংরক্ষিত পণ্য" : "Saved Wishlist"}
           </p>
-          <p className="text-[12px] text-[#424940]">
+          <p className="text-[12px] text-[#574D43]">
             {locale === "bn"
               ? "পছন্দের পোশাকগুলো দেখুন"
               : "Review your saved garments"}
@@ -189,13 +189,13 @@ export function ProfileOverviewTab({
 
         <Link
           href="/messages"
-          className="text-left bg-[#E8EBE6] border border-[#B5BDB1] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1 block"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#141414] rounded-[2px] p-4 transition-colors space-y-1 block"
         >
-          <MessageSquare className="h-4 w-4 text-[#B5161D]" aria-hidden="true" />
+          <MessageSquare className="h-4 w-4 text-[#C8102E]" aria-hidden="true" />
           <p className="text-[13.5px] font-bold text-[#141414]">
             {locale === "bn" ? "ডাইরেক্ট সাপোর্ট" : "Direct Support"}
           </p>
-          <p className="text-[12px] text-[#424940] inline-flex items-center gap-1">
+          <p className="text-[12px] text-[#574D43] inline-flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3 text-[#15803D]" aria-hidden="true" />
             <span>
               {locale === "bn" ? "ইন-অ্যাপ মেসেজ খুলুন" : "Open In-App Messages"}
