@@ -640,7 +640,7 @@ export const api = {
 
   async subscribe(identifier: string): Promise<{ success: boolean; message: string }> {
     try {
-      return await requestJson<{ success: boolean; message: string }>("/api/subscribers", {
+      return await requestJson<{ success: boolean; message: string }>("/subscribers", {
         method: "POST",
         body: JSON.stringify({ identifier }),
       });
@@ -663,7 +663,7 @@ export const api = {
     district?: string;
   }): Promise<{ user: UserProfile; token: string }> {
     try {
-      return await requestJson<{ user: UserProfile; token: string }>("/api/auth/register", {
+      return await requestJson<{ user: UserProfile; token: string }>("/auth/register", {
         method: "POST",
         body: JSON.stringify(payload),
       });
@@ -694,7 +694,7 @@ export const api = {
 
   async login(payload: { identifier: string; password?: string }): Promise<{ user: UserProfile; token: string }> {
     try {
-      return await requestJson<{ user: UserProfile; token: string }>("/api/auth/login", {
+      return await requestJson<{ user: UserProfile; token: string }>("/auth/login", {
         method: "POST",
         body: JSON.stringify(payload),
       });
@@ -729,7 +729,7 @@ export const api = {
     profileHint?: { full_name?: string | null; email?: string | null }
   ): Promise<{ user: UserProfile; token: string }> {
     try {
-      return await requestJson<{ user: UserProfile; token: string }>("/api/auth/firebase", {
+      return await requestJson<{ user: UserProfile; token: string }>("/auth/firebase", {
         method: "POST",
         body: JSON.stringify({ idToken }),
       });
@@ -755,7 +755,7 @@ export const api = {
 
   async getMe(token?: string): Promise<UserProfile> {
     try {
-      return await requestJson<UserProfile>("/api/auth/me", {
+      return await requestJson<UserProfile>("/auth/me", {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
     } catch {
@@ -765,7 +765,7 @@ export const api = {
 
   async updateMe(patch: Partial<UserProfile>, token?: string): Promise<UserProfile> {
     try {
-      return await requestJson<UserProfile>("/api/auth/me", {
+      return await requestJson<UserProfile>("/auth/me", {
         method: "PATCH",
         body: JSON.stringify(patch),
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
@@ -789,7 +789,7 @@ export const api = {
     message: string;
   }): Promise<CustomerMessage> {
     try {
-      return await requestJson<CustomerMessage>("/api/messages", {
+      return await requestJson<CustomerMessage>("/messages", {
         method: "POST",
         body: JSON.stringify(payload),
       });
@@ -816,7 +816,7 @@ export const api = {
   async getMyMessages(contact?: string): Promise<CustomerMessage[]> {
     try {
       const qs = contact ? `?contact=${encodeURIComponent(contact)}` : "";
-      return await requestJson<CustomerMessage[]>(`/api/messages/my${qs}`);
+      return await requestJson<CustomerMessage[]>(`/messages/my${qs}`);
     } catch {
       const key = "opp_messages_v1";
       const list = readLocalStore<CustomerMessage[]>(key, []);
@@ -862,7 +862,7 @@ export const api = {
 
   async sendChat(message: string, history?: Array<{ role: string; content: string }>): Promise<{ reply: string }> {
     try {
-      return await requestJson<{ reply: string }>("/api/chat", {
+      return await requestJson<{ reply: string }>("/chat", {
         method: "POST",
         body: JSON.stringify({ message, history }),
       });
