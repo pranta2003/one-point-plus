@@ -121,7 +121,7 @@ export function FabricGuideTeaser() {
                     ? activeRow.name_bn
                     : FABRIC_EN_MAP[activeRow.fabric]?.name ?? activeRow.fabric}
                 </h3>
-                <span className="inline-block px-2.5 py-0.5 bg-[var(--color-ivory)] border border-[var(--color-border)] text-[12px] font-semibold text-[var(--color-pine)]">
+                <span className="inline-block px-2.5 py-0.5 bg-[var(--opp-badge)] border border-[var(--opp-border)] text-[12px] font-semibold text-[var(--opp-header)] rounded-[2px]">
                   {locale === "bn"
                     ? activeRow.season_bn
                     : FABRIC_EN_MAP[activeRow.fabric]?.season ?? "All-Season"}

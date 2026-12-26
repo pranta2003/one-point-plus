@@ -273,7 +273,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Right Panel: Sign In First -> Create Account Swap */}
-          <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-white">
+          <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-[var(--opp-bg)]">
             <div className="max-w-[380px] w-full mx-auto space-y-6">
               {errorMsg && (
                 <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-[13px] flex items-center gap-2">
@@ -403,7 +403,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={handleGoogleSignIn}
                       disabled={loading || googleLoading}
-                      className="w-full h-11 bg-white border border-[#DDD7CC] text-[#141414] font-semibold rounded-xl text-[14px] flex items-center justify-center gap-2.5 hover:bg-[#FAF8F5] active:scale-[0.99] transition-all disabled:opacity-50"
+                      className="w-full h-11 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] text-[var(--opp-ink)] font-semibold rounded-[2px] text-[14px] flex items-center justify-center gap-2.5 hover:bg-[var(--opp-surface)] active:scale-[0.99] transition-all disabled:opacity-50"
                     >
                       <GoogleGlyph />
                       <span>
@@ -576,7 +576,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={handleGoogleSignIn}
                       disabled={loading || googleLoading}
-                      className="w-full h-11 bg-white border border-[#DDD7CC] text-[#141414] font-semibold rounded-xl text-[14px] flex items-center justify-center gap-2.5 hover:bg-[#FAF8F5] active:scale-[0.99] transition-all disabled:opacity-50"
+                      className="w-full h-11 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] text-[var(--opp-ink)] font-semibold rounded-[2px] text-[14px] flex items-center justify-center gap-2.5 hover:bg-[var(--opp-surface)] active:scale-[0.99] transition-all disabled:opacity-50"
                     >
                       <GoogleGlyph />
                       <span>
@@ -676,7 +676,7 @@ export default function ProfilePage() {
                 value={editForm.full_name}
                 onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
                 required
-                className="w-full h-10 px-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
               />
             </div>
 
@@ -689,7 +689,7 @@ export default function ProfilePage() {
                 value={editForm.mobile}
                 onChange={(e) => setEditForm({ ...editForm, mobile: e.target.value })}
                 placeholder="01712345678"
-                className="w-full h-10 px-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
               />
             </div>
 
@@ -701,7 +701,7 @@ export default function ProfilePage() {
                 type="email"
                 value={editForm.email}
                 onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                className="w-full h-10 px-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
               />
             </div>
 
@@ -713,7 +713,7 @@ export default function ProfilePage() {
                 type="text"
                 value={editForm.district}
                 onChange={(e) => setEditForm({ ...editForm, district: e.target.value })}
-                className="w-full h-10 px-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
               />
             </div>
 
@@ -725,7 +725,7 @@ export default function ProfilePage() {
                 value={editForm.address}
                 onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
                 rows={2}
-                className="w-full p-2.5 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full p-2.5 bg-[var(--opp-surface-elevated)] border border-[var(--opp-border)] rounded-[2px] text-[14px]"
               />
             </div>
 
@@ -784,7 +784,7 @@ export default function ProfilePage() {
               {orders.map((order) => (
                 <div
                   key={order.id}
-                  className="bg-white border border-[var(--color-border)] p-4 rounded-xl space-y-3"
+                  className="bg-[var(--opp-surface)] border border-[var(--opp-border)] p-4 rounded-[2px] space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] pb-2 text-[13px]">
                     <div>

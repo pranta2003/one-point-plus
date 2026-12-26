@@ -161,11 +161,14 @@ export function HomeStorefrontView() {
           aria-label={
             locale === "bn" ? "বিশেষ অফার কালেকশন" : "Special Offers"
           }
-          className="border-b border-[var(--color-border)] bg-[var(--color-ivory)]"
+          className="border-b border-[var(--opp-border)] bg-[var(--opp-surface)]"
         >
           <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
               <div>
+                <span className={`inline-block mb-2 px-2.5 py-0.5 bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
+                  {locale === "bn" ? "বিশেষ ছাড়" : "Limited Offers"}
+                </span>
                 <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
                   {locale === "bn"
                     ? "বিশেষ অফার কালেকশন"
@@ -325,15 +328,15 @@ export function HomeStorefrontView() {
         }
         className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
       >
-        <div className="border border-[var(--color-border)] bg-[var(--color-ivory)] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="bg-[var(--opp-header)] text-[var(--opp-header-text)] rounded-[2px] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 text-[14px]">
             <div className="flex items-center gap-2.5">
               <Truck
-                className="h-5 w-5 text-[var(--color-pine)] shrink-0"
+                className="h-5 w-5 text-[var(--opp-gold)] shrink-0"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <span className="font-medium text-[var(--color-text)]">
+              <span className="font-medium text-[var(--opp-header-text)]">
                 {locale === "bn"
                   ? "সারা দেশে ক্যাশ অন ডেলিভারি: পণ্য হাতে পেয়ে পেমেন্ট"
                   : "Nationwide Cash on Delivery: Pay on hand"}
@@ -342,11 +345,11 @@ export function HomeStorefrontView() {
 
             <div className="flex items-center gap-2.5">
               <CheckCircle2
-                className="h-5 w-5 text-[var(--color-pine)] shrink-0"
+                className="h-5 w-5 text-[var(--opp-gold)] shrink-0"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <span className="font-medium text-[var(--color-text)]">
+              <span className="font-medium text-[var(--opp-header-text)]">
                 {locale === "bn"
                   ? "পাঠানোর আগে প্রতিটি পোশাক কোয়ালিটি চেক"
                   : "Every piece quality checked before dispatch"}
@@ -357,13 +360,13 @@ export function HomeStorefrontView() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/delivery-cod"
-              className="inline-flex items-center justify-center h-11 px-5 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-90 transition-[opacity] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 px-5 bg-[var(--opp-gold)] text-[var(--opp-header)] text-[13px] font-bold rounded-[2px] hover:opacity-90 transition-[opacity] duration-150 ease-out"
             >
               {locale === "bn" ? "ডেলিভারি নীতি জানুন" : "Delivery & COD Policy"}
             </Link>
             <Link
               href="/messages"
-              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--color-accent)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95 transition-[opacity] duration-150 ease-out"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[13px] font-semibold rounded-[2px] hover:bg-[var(--opp-accent-hover)] transition-colors duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"

@@ -130,6 +130,21 @@ export function StoreHeader() {
         }
       }}
     >
+      {/* Top Gold Campaign Ribbon */}
+      <div className="bg-[var(--opp-gold)] text-[var(--opp-header)] border-b border-[#c5a13b]/40">
+        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 h-8 flex items-center justify-center text-center">
+          <p
+            className={`text-[11px] sm:text-[12px] font-semibold truncate ${
+              locale === "en" ? "tracking-[0.06em] uppercase font-brand" : ""
+            }`}
+          >
+            {locale === "bn"
+              ? "সারা দেশে ক্যাশ অন ডেলিভারি — ঢাকার ভিতরে ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা"
+              : "Nationwide Cash on Delivery — Inside Dhaka 80 Tk · Outside Dhaka 120 Tk"}
+          </p>
+        </div>
+      </div>
+
       {/* Main Header: Deep Pine-Charcoal (#16221F) */}
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
         <div
@@ -312,10 +327,14 @@ export function StoreHeader() {
                     href={item.href}
                     onFocus={() => scheduleOpenCategory(item)}
                     onClick={closeImmediately}
-                    className={`inline-flex items-center gap-1 px-3 py-2.5 text-[13px] font-medium whitespace-nowrap transition-[background-color,color] duration-150 ease-out ${
+                    className={`inline-flex items-center gap-1 px-3 py-2.5 font-medium whitespace-nowrap transition-[background-color,color] duration-150 ease-out ${
+                      locale === "en"
+                        ? "text-[12px] uppercase tracking-[0.06em] font-brand"
+                        : "text-[13px]"
+                    } ${
                       isHovered
-                        ? "bg-[#2a3a35] text-[#E8C96A]"
-                        : "text-[var(--color-header-text)] hover:text-[#FAF8F5]"
+                        ? "bg-[var(--opp-header-elevated)] text-[var(--opp-header-hover)]"
+                        : "text-[var(--opp-header-text)] hover:text-[var(--opp-header-hover)]"
                     }`}
                   >
                     <span>{locale === "bn" ? item.label_bn : item.label_en}</span>
@@ -339,7 +358,7 @@ export function StoreHeader() {
                           ? { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                           : { duration: 0 }
                       }
-                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--color-accent)] pointer-events-none"
+                      className="hidden lg:block absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--opp-header-hover)] pointer-events-none"
                       aria-hidden="true"
                     />
                   )}

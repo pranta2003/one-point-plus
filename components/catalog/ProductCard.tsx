@@ -49,11 +49,11 @@ export function ProductCard({
         delay: canAnimate ? Math.min(index, 9) * 0.025 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group flex flex-col min-w-0 bg-[var(--color-surface)] border border-[var(--color-border)] p-2.5 rounded-[var(--radius-sm)] hover:-translate-y-1.5 hover:border-[var(--color-pine)]/40 transition-[transform,border-color] duration-200"
+      className="group flex flex-col min-w-0 transition-transform duration-200 hover:-translate-y-1"
     >
-      {/* Strict 3:4 Portrait Container: Same-garment detail crossfade + slide-up Quick View + top-right Wishlist */}
+      {/* Strict 3:4 Portrait Container: Borderless editorial frame + detail crossfade + slide-up Quick View + top-right Wishlist */}
       <div
-        className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)]"
+        className="relative aspect-[3/4] w-full overflow-hidden bg-[var(--opp-surface)] rounded-[2px]"
         onMouseEnter={() => setIsCardHovered(true)}
         onMouseLeave={() => setIsCardHovered(false)}
       >
@@ -100,7 +100,7 @@ export function ProductCard({
         {/* Offer Percentage Badge — top-left, opposite the wishlist heart */}
         {typeof product.discount_percent === "number" &&
           product.discount_percent > 0 && (
-            <span className="absolute top-2.5 left-2.5 z-10 bg-[#B85D3B] text-white text-[11px] font-bold px-2 py-1 rounded-[2px] tabular-nums pointer-events-none">
+            <span className="absolute top-2.5 left-2.5 z-10 bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[11px] font-bold px-2 py-1 rounded-[2px] tabular-nums pointer-events-none">
               {locale === "bn"
                 ? `${toBanglaDigits(product.discount_percent)}% ছাড়`
                 : `${product.discount_percent}% OFF`}
@@ -196,7 +196,7 @@ export function ProductCard({
                 ? `${title} কুইক ভিউ ও অর্ডার`
                 : `Quick view and buy ${title}`
             }
-            className="h-7 px-2.5 shrink-0 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-pine)] text-[var(--color-primary-contrast)] inline-flex items-center justify-center hover:bg-[var(--color-accent)] hover:border-[var(--color-accent)] transition-[border-color,background-color] duration-150 ease-out"
+            className="h-7 px-2.5 shrink-0 rounded-[2px] bg-[var(--opp-header)] text-[var(--opp-header-text)] inline-flex items-center justify-center hover:bg-[var(--opp-accent)] transition-colors duration-150 ease-out"
           >
             <ShoppingCart
               className="h-4 w-4"

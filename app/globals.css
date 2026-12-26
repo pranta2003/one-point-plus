@@ -1,31 +1,47 @@
 @import "@heroui/styles";
 
 :root {
-  /* Brand & Retail Tokens (Warm Linen #EFECE6, Warm Ivory #FAF8F5, Deep Pine-Charcoal #16221F, Muted Terracotta #B85D3B) */
-  --color-bg: #efece6;
-  --color-ivory: #faf8f5;
-  --color-surface: #faf8f5;
-  --color-surface-raised: #faf8f5;
-  --color-pine: #16221f;
-  --color-header: #16221f;
-  --color-header-text: #faf8f5;
-  --color-text: #141414;
-  --color-text-muted: #525252;
-  --color-border: #ddd7cc;
-  --color-border-strong: #16221f;
-  --color-primary: #16221f;
-  --color-primary-contrast: #faf8f5;
-  --color-accent: #b85d3b;
-  --color-accent-ink: #b85d3b;
+  /* Option B — Heritage Quiet Luxury Design Tokens */
+  --opp-bg: #faf7f2;
+  --opp-surface: #f3efe6;
+  --opp-surface-elevated: #fffdf9;
+  --opp-header: #16221f;
+  --opp-header-elevated: #23342e;
+  --opp-header-text: #faf7f2;
+  --opp-header-hover: #e2c15a;
+  --opp-accent: #8b3a2b;
+  --opp-accent-hover: #6e2c20;
+  --opp-gold: #d9b44a;
+  --opp-ink: #1e2421;
+  --opp-muted: #555c56;
+  --opp-border: #dfd8ca;
+  --opp-badge: #efe7d6;
+
+  /* Semantic Aliases */
+  --color-bg: var(--opp-bg);
+  --color-ivory: var(--opp-surface);
+  --color-surface: var(--opp-surface);
+  --color-surface-raised: var(--opp-surface-elevated);
+  --color-pine: var(--opp-header);
+  --color-header: var(--opp-header);
+  --color-header-text: var(--opp-header-text);
+  --color-text: var(--opp-ink);
+  --color-text-muted: var(--opp-muted);
+  --color-border: var(--opp-border);
+  --color-border-strong: var(--opp-header);
+  --color-primary: var(--opp-header);
+  --color-primary-contrast: var(--opp-header-text);
+  --color-accent: var(--opp-accent);
+  --color-accent-ink: var(--opp-accent);
   --color-fb: #1877f2;
   --color-bkash: #e2136e;
   --color-nagad: #f15a24;
   --color-rocket: #8c3494;
-  --color-hero-scrim: rgba(22, 34, 31, 0.78);
+  --color-hero-scrim: rgba(22, 34, 31, 0.8);
   --color-danger: #b91c1c;
   --color-success: #15803d;
 
-  /* Sharp Retail Radii (max 3 steps) */
+  /* Sharp Editorial Radii */
   --radius-none: 0px;
   --radius-sm: 2px;
   --radius-pill: 9999px;
@@ -40,30 +56,44 @@
   --font-sans: var(--font-hind), var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-en: var(--font-inter), system-ui, -apple-system, sans-serif;
 
-  /* HeroUI v3 Flat Retail Overrides */
+  /* HeroUI v3 Flat Editorial Overrides */
   --radius: 0.125rem;
   --field-radius: 0.125rem;
   --field-border-width: 1px;
-  --field-border: #ddd7cc;
-  --field-background: #faf8f5;
-  --field-foreground: #141414;
-  --background: #efece6;
-  --foreground: #141414;
-  --surface: #faf8f5;
-  --surface-foreground: #141414;
-  --overlay: #faf8f5;
-  --overlay-foreground: #141414;
-  --accent: #b85d3b;
-  --accent-foreground: #faf8f5;
-  --focus: #16221f;
-  --border: #ddd7cc;
-  --separator: #ddd7cc;
+  --field-border: var(--opp-border);
+  --field-background: var(--opp-surface-elevated);
+  --field-foreground: var(--opp-ink);
+  --background: var(--opp-bg);
+  --foreground: var(--opp-ink);
+  --surface: var(--opp-surface);
+  --surface-foreground: var(--opp-ink);
+  --overlay: var(--opp-surface-elevated);
+  --overlay-foreground: var(--opp-ink);
+  --accent: var(--opp-accent);
+  --accent-foreground: var(--opp-header-text);
+  --focus: var(--opp-header);
+  --border: var(--opp-border);
+  --separator: var(--opp-border);
   --surface-shadow: none;
   --field-shadow: none;
   --overlay-shadow: var(--shadow-overlay);
 }
 
 @theme inline {
+  --color-opp-bg: var(--opp-bg);
+  --color-opp-surface: var(--opp-surface);
+  --color-opp-surface-elevated: var(--opp-surface-elevated);
+  --color-opp-header: var(--opp-header);
+  --color-opp-header-elevated: var(--opp-header-elevated);
+  --color-opp-header-text: var(--opp-header-text);
+  --color-opp-header-hover: var(--opp-header-hover);
+  --color-opp-accent: var(--opp-accent);
+  --color-opp-accent-hover: var(--opp-accent-hover);
+  --color-opp-gold: var(--opp-gold);
+  --color-opp-ink: var(--opp-ink);
+  --color-opp-muted: var(--opp-muted);
+  --color-opp-border: var(--opp-border);
+  --color-opp-badge: var(--opp-badge);
   --color-canvas: var(--color-bg);
   --color-ivory: var(--color-ivory);
   --color-surface-step: var(--color-surface);
