@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import Lenis from "lenis";
+import "lenis/dist/lenis.css";
 import { useStore } from "@/context/StoreProvider";
 
 interface SmoothScrollContextValue {
@@ -23,8 +24,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (typeof window === "undefined") return;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      document.documentElement.setAttribute("data-lenis-status", "reduced-motion");
+      return;
+    }
 
+    document.documentElement.setAttribute("data-lenis-status", "active");
     const lenis = new Lenis({
       lerp: 0.09,
       smoothWheel: true,
@@ -44,6 +49,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       window.cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
+      document.documentElement.removeAttribute("data-lenis-status");
     };
   }, []);
 
