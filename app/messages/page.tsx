@@ -89,7 +89,7 @@ export default function MessagesPage() {
   return (
     <div className="mx-auto max-w-[960px] px-3 sm:px-6 py-8 sm:py-12 space-y-8">
       {/* Banner */}
-      <div className="bg-[var(--color-pine)] text-[var(--color-primary-contrast)] p-6 sm:p-8 rounded-2xl flex items-center justify-between gap-4 border border-[#2a3a35]">
+      <div className="bg-[var(--color-pine)] text-[var(--color-primary-contrast)] p-6 sm:p-8 rounded-2xl flex items-center justify-between gap-4 border border-[#1D354B]">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 bg-[var(--color-accent)] text-[var(--color-primary-contrast)] px-2.5 py-0.5 rounded text-[12px] font-semibold">
             <MessageSquare className="h-4 w-4" />
@@ -145,7 +145,7 @@ export default function MessagesPage() {
                 onChange={(e) => setForm({ ...form, sender_name: e.target.value })}
                 placeholder={locale === "bn" ? "পূর্ণ নাম" : "Full name"}
                 required
-                className="w-full h-10 px-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--color-border)] rounded-xl text-[14px]"
               />
             </div>
 
@@ -159,7 +159,7 @@ export default function MessagesPage() {
                 onChange={(e) => setForm({ ...form, sender_contact: e.target.value })}
                 placeholder="01712345678"
                 required
-                className="w-full h-10 px-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--color-border)] rounded-xl text-[14px]"
               />
             </div>
 
@@ -176,7 +176,7 @@ export default function MessagesPage() {
                     ? "যেমন: পোলো টি-শার্ট সাইজ সম্পর্কে"
                     : "e.g., Polo T-Shirt sizing question"
                 }
-                className="w-full h-10 px-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full h-10 px-3 bg-[var(--opp-surface-elevated)] border border-[var(--color-border)] rounded-xl text-[14px]"
               />
             </div>
 
@@ -194,7 +194,7 @@ export default function MessagesPage() {
                 }
                 rows={4}
                 required
-                className="w-full p-3 bg-white border border-[var(--color-border)] rounded-xl text-[14px]"
+                className="w-full p-3 bg-[var(--opp-surface-elevated)] border border-[var(--color-border)] rounded-xl text-[14px]"
               />
             </div>
 
@@ -249,7 +249,7 @@ export default function MessagesPage() {
               {messages.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white border border-[var(--color-border)] p-5 rounded-xl space-y-3"
+                  className="bg-[var(--opp-surface-elevated)] border border-[var(--color-border)] p-5 rounded-xl space-y-3"
                 >
                   <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2 text-[13px]">
                     <div className="font-bold text-[var(--color-pine)] flex items-center gap-2">

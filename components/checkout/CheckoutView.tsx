@@ -768,7 +768,7 @@ export function CheckoutView() {
 
             <Link
               href="/messages"
-              className="w-full h-10 inline-flex items-center justify-center gap-2 border border-[#16221F] text-[#16221F] text-[13px] font-semibold rounded-[2px] hover:bg-[#16221F] hover:text-[#FAF7F2] transition-[background-color,color] duration-150"
+              className="w-full h-10 inline-flex items-center justify-center gap-2 border border-[#122536] text-[#122536] text-[13px] font-semibold rounded-[2px] hover:bg-[#122536] hover:text-[#EAF1F6] transition-[background-color,color] duration-150"
             >
               <MessageCircle
                 className="h-4 w-4"

@@ -79,12 +79,12 @@ export function ProfileHeader({
   ];
 
   return (
-    <section className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] overflow-hidden">
+    <section className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[2px] overflow-hidden">
       {/* Heritage Cover Banner */}
-      <div className="relative h-[120px] sm:h-[136px] bg-[#16221F] overflow-hidden">
+      <div className="relative h-[120px] sm:h-[136px] bg-[#122536] overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,180,74,0.18),transparent_55%),linear-gradient(120deg,#16221F_0%,#1F302B_55%,#131E1B_100%)]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,180,74,0.18),transparent_55%),linear-gradient(120deg,#122536_0%,#1F302B_55%,#131E1B_100%)]"
         />
         <div
           aria-hidden="true"
@@ -97,7 +97,7 @@ export function ProfileHeader({
           <button
             type="button"
             onClick={onLogout}
-            className="h-8 px-3 rounded-[2px] border border-[#FAF7F2]/25 bg-[#16221F]/70 text-[#FAF7F2] text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#D9B44A] hover:text-[#E2C15A] transition-colors"
+            className="h-8 px-3 rounded-[2px] border border-[#EAF1F6]/25 bg-[#122536]/70 text-[#EAF1F6] text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#D9B44A] hover:text-[#E2C15A] transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{locale === "bn" ? "সাইন আউট" : "Sign Out"}</span>
@@ -118,14 +118,14 @@ export function ProfileHeader({
 
             <div className="space-y-1 pt-1 sm:pb-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[20px] sm:text-[24px] font-bold text-[#1E2421] leading-tight">
+                <h1 className="text-[20px] sm:text-[24px] font-bold text-[#122536] leading-tight">
                   {user.full_name}
                 </h1>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#EFE7D6] border border-[#DFD8CA] text-[11px] font-semibold text-[#16221F]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#BDD0DE] border border-[#A9BFD0] text-[11px] font-semibold text-[#122536]">
                   {isGoogle ? (
                     <CheckCircle2 className="h-3 w-3 text-[#15803D]" aria-hidden="true" />
                   ) : (
-                    <ShieldCheck className="h-3 w-3 text-[#8B3A2B]" aria-hidden="true" />
+                    <ShieldCheck className="h-3 w-3 text-[#C45C26]" aria-hidden="true" />
                   )}
                   <span>
                     {isGoogle
@@ -139,9 +139,9 @@ export function ProfileHeader({
                 </span>
               </div>
 
-              <p className="text-[12.5px] text-[#555C56] flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="text-[12.5px] text-[#3F5364] flex flex-wrap items-center gap-x-3 gap-y-1">
                 {(user.mobile || user.email) && (
-                  <span className="tabular-nums font-medium text-[#1E2421]">
+                  <span className="tabular-nums font-medium text-[#122536]">
                     {user.mobile || user.email}
                   </span>
                 )}
@@ -162,16 +162,16 @@ export function ProfileHeader({
             return (
               <div
                 key={kpi.key}
-                className="border border-[#DFD8CA] bg-[#FAF7F2] rounded-[2px] px-3.5 py-2.5 flex items-center gap-3"
+                className="border border-[#A9BFD0] bg-[#D6E3EC] rounded-[2px] px-3.5 py-2.5 flex items-center gap-3"
               >
-                <span className="h-8 w-8 rounded-[2px] bg-[#EFE7D6] text-[#16221F] inline-flex items-center justify-center shrink-0">
+                <span className="h-8 w-8 rounded-[2px] bg-[#BDD0DE] text-[#122536] inline-flex items-center justify-center shrink-0">
                   <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-[#555C56] truncate">
+                  <p className="text-[11px] text-[#3F5364] truncate">
                     {kpi.label}
                   </p>
-                  <p className="text-[14px] font-bold text-[#1E2421] tabular-nums truncate">
+                  <p className="text-[14px] font-bold text-[#122536] tabular-nums truncate">
                     {kpi.value}
                   </p>
                 </div>

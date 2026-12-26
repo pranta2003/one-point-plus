@@ -34,7 +34,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
             aria-hidden="true"
-            className="hidden lg:block fixed inset-x-0 bottom-0 top-[100px] bg-[#16221F]/28 backdrop-blur-[2px] z-[calc(var(--z-overlay)-1)]"
+            className="hidden lg:block fixed inset-x-0 bottom-0 top-[100px] bg-[#122536]/28 backdrop-blur-[2px] z-[calc(var(--z-overlay)-1)]"
           />
 
           <motion.div

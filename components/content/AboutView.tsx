@@ -216,7 +216,7 @@ export function AboutView() {
             </div>
             <Link
               href="/messages"
-              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[#8B3A2B] text-[#FAF7F2] text-[13px] font-semibold rounded-[2px] hover:bg-[#732F22] transition-[background-color] duration-150 ease-out"
+              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[#C45C26] text-[#EAF1F6] text-[13px] font-semibold rounded-[2px] hover:bg-[#A6491A] transition-[background-color] duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"

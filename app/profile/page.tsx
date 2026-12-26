@@ -164,14 +164,14 @@ export default function ProfilePage() {
   };
 
   const inputClass =
-    "w-full h-11 bg-[#FAF8F5] border border-[#DDD7CC] rounded-xl text-[14px] text-[#141414] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#16221F] focus:ring-2 focus:ring-[#16221F]/10";
+    "w-full h-11 bg-[#DFEAF1] border border-[#A9BFD0] rounded-xl text-[14px] text-[#141414] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#122536] focus:ring-2 focus:ring-[#122536]/10";
 
   if (!user) {
     return (
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6 py-10 sm:py-16">
-        <div className="bg-[#FAF8F5] border border-[#DDD7CC] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
+        <div className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
           {/* Left Panel (Desktop Only): Editorial Menswear Photo */}
-          <div className="hidden md:flex md:col-span-5 relative bg-[#16221F] overflow-hidden flex-col justify-between p-8 text-[#FAF8F5]">
+          <div className="hidden md:flex md:col-span-5 relative bg-[#122536] overflow-hidden flex-col justify-between p-8 text-[#EAF1F6]">
             <img
               src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80"
               alt="One Point Plus Editorial Menswear"
@@ -179,10 +179,10 @@ export default function ProfilePage() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#16221F]/95 via-[#16221F]/45 to-[#16221F]/30"
+              className="absolute inset-0 bg-gradient-to-t from-[#122536]/95 via-[#122536]/45 to-[#122536]/30"
             />
             <div className="relative z-10 flex items-center gap-2.5">
-              <span className="h-9 w-9 rounded-xl bg-[#D9B44A] text-[#16221F] font-brand font-bold text-[14px] flex items-center justify-center">
+              <span className="h-9 w-9 rounded-xl bg-[#D9B44A] text-[#122536] font-brand font-bold text-[14px] flex items-center justify-center">
                 1P+
               </span>
               <span className="font-brand text-[16px] font-bold tracking-tight text-white">
@@ -314,7 +314,7 @@ export default function ProfilePage() {
                       <button
                         type="submit"
                         disabled={loading || googleLoading}
-                        className="w-full h-11 bg-[#16221F] text-[#FAF8F5] font-semibold rounded-xl text-[14px] hover:bg-[#1f2f2b] active:scale-[0.99] transition-all disabled:opacity-50"
+                        className="w-full h-11 bg-[#122536] text-[#EAF1F6] font-semibold rounded-xl text-[14px] hover:bg-[#1D354B] active:scale-[0.99] transition-all disabled:opacity-50"
                       >
                         {loading
                           ? locale === "bn"
@@ -361,7 +361,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#16221F] underline underline-offset-4 hover:text-[#B85D3B]"
+                        className="font-semibold text-[#122536] underline underline-offset-4 hover:text-[#C45C26]"
                       >
                         {locale === "bn" ? "নতুন অ্যাকাউন্ট খুলুন" : "Create account"}
                       </button>
@@ -487,7 +487,7 @@ export default function ProfilePage() {
                       <button
                         type="submit"
                         disabled={loading || googleLoading}
-                        className="w-full h-11 bg-[#16221F] text-[#FAF8F5] font-semibold rounded-xl text-[14px] hover:bg-[#1f2f2b] active:scale-[0.99] transition-all disabled:opacity-50"
+                        className="w-full h-11 bg-[#122536] text-[#EAF1F6] font-semibold rounded-xl text-[14px] hover:bg-[#1D354B] active:scale-[0.99] transition-all disabled:opacity-50"
                       >
                         {loading
                           ? locale === "bn"
@@ -534,7 +534,7 @@ export default function ProfilePage() {
                           setErrorMsg("");
                           setSuccessMsg("");
                         }}
-                        className="font-semibold text-[#16221F] underline underline-offset-4 hover:text-[#B85D3B]"
+                        className="font-semibold text-[#122536] underline underline-offset-4 hover:text-[#C45C26]"
                       >
                         {locale === "bn" ? "লগইন করুন" : "Sign in"}
                       </button>

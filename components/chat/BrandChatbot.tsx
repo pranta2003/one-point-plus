@@ -118,14 +118,14 @@ export function BrandChatbot() {
                 <div className="h-full w-full border border-white/25 rounded-2xl p-5 flex flex-col justify-between">
                   {/* Top Row: Monogram + Close */}
                   <div className="flex items-center justify-between">
-                    <div className="h-10 w-10 rounded-xl bg-[#16221F] text-[#D9B44A] flex items-center justify-center font-brand font-bold text-[15px] tracking-tight shadow-sm">
+                    <div className="h-10 w-10 rounded-xl bg-[#122536] text-[#D9B44A] flex items-center justify-center font-brand font-bold text-[15px] tracking-tight shadow-sm">
                       1P+
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsOpen(false)}
                       aria-label={locale === "bn" ? "চ্যাট বন্ধ করুন" : "Close chat"}
-                      className="h-8 w-8 rounded-full bg-[#16221F]/10 hover:bg-[#16221F]/20 text-[#16221F] flex items-center justify-center transition-colors"
+                      className="h-8 w-8 rounded-full bg-[#122536]/10 hover:bg-[#122536]/20 text-[#122536] flex items-center justify-center transition-colors"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -133,10 +133,10 @@ export function BrandChatbot() {
 
                   {/* Center-left Greeting */}
                   <div className="my-auto py-4 space-y-2">
-                    <p className="text-[12px] font-semibold uppercase tracking-widest text-[#16221F]/75">
+                    <p className="text-[12px] font-semibold uppercase tracking-widest text-[#122536]/75">
                       {locale === "bn" ? "গ্রাহক সহায়তা" : "Concierge Desk"}
                     </p>
-                    <h3 className="text-[28px] leading-[1.15] font-bold text-[#16221F] tracking-tight">
+                    <h3 className="text-[28px] leading-[1.15] font-bold text-[#122536] tracking-tight">
                       {locale === "bn"
                         ? "One Point Plus-এ স্বাগতম"
                         : "Welcome to One Point Plus"}
@@ -149,33 +149,33 @@ export function BrandChatbot() {
                       <button
                         type="button"
                         onClick={() => setViewState("chat")}
-                        className="w-full text-left bg-white/85 hover:bg-white rounded-2xl px-4 py-3 flex items-center justify-between gap-3 transition-colors shadow-sm"
+                        className="w-full text-left bg-[#DFEAF1]/90 hover:bg-[#DFEAF1] rounded-2xl px-4 py-3 flex items-center justify-between gap-3 transition-colors shadow-sm"
                       >
                         <div className="min-w-0">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#16221F]/65">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#122536]/65">
                             {locale === "bn" ? "সাম্প্রতিক কথোপকথন" : "Recent conversation"}
                           </p>
-                          <p className="text-[13px] font-medium text-[#16221F] truncate mt-0.5">
+                          <p className="text-[13px] font-medium text-[#122536] truncate mt-0.5">
                             {lastMessage.content}
                           </p>
                         </div>
-                        <ChevronRight className="h-4 w-4 text-[#16221F]/70 shrink-0" />
+                        <ChevronRight className="h-4 w-4 text-[#122536]/70 shrink-0" />
                       </button>
                     )}
 
                     <button
                       type="button"
                       onClick={handleOpenChat}
-                      className="w-full text-left bg-[#16221F] hover:bg-[#1f2f2b] text-white rounded-2xl p-4 flex items-center gap-3.5 transition-colors shadow-md"
+                      className="w-full text-left bg-[#122536] hover:bg-[#1D354B] text-[#EAF1F6] rounded-2xl p-4 flex items-center gap-3.5 transition-colors shadow-md"
                     >
-                      <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                      <div className="h-10 w-10 rounded-xl bg-[#EAF1F6]/10 flex items-center justify-center shrink-0">
                         <MessageCircle className="h-5 w-5 text-[#D9B44A]" strokeWidth={1.75} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[14px] font-bold text-white">
+                        <p className="text-[14px] font-bold text-[#EAF1F6]">
                           {locale === "bn" ? "কথোপকথন শুরু করুন" : "Start Conversation"}
                         </p>
-                        <p className="text-[12px] text-white/75 truncate mt-0.5">
+                        <p className="text-[12px] text-[#EAF1F6]/75 truncate mt-0.5">
                           {locale === "bn"
                             ? "সাইজ, ফ্যাব্রিক বা ডেলিভারি নিয়ে জানুন"
                             : "Ask about sizes, fabrics, or delivery"}
@@ -188,20 +188,20 @@ export function BrandChatbot() {
               </div>
             ) : (
               /* Active Chat View */
-              <div className="h-full w-full bg-[#FAF8F5] border border-[#2a3a35]/20 flex flex-col">
+              <div className="h-full w-full bg-[#D6E3EC] border border-[#1D354B]/25 flex flex-col">
                 {/* Header */}
-                <div className="bg-[#16221F] text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+                <div className="bg-[#122536] text-[#EAF1F6] px-4 py-3.5 flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => setViewState("welcome")}
                       aria-label={locale === "bn" ? "পিছনে যান" : "Back"}
-                      className="h-8 w-8 rounded-full hover:bg-white/10 text-white flex items-center justify-center transition-colors"
+                      className="h-8 w-8 rounded-full hover:bg-[#EAF1F6]/10 text-[#EAF1F6] flex items-center justify-center transition-colors"
                     >
                       <ArrowLeft className="h-4 w-4" />
                     </button>
                     <div>
-                      <h3 className="text-[14px] font-bold text-white leading-tight">
+                      <h3 className="text-[14px] font-bold text-[#EAF1F6] leading-tight">
                         One Point Plus
                       </h3>
                       <p className="text-[11px] text-[#D9B44A]">
@@ -213,7 +213,7 @@ export function BrandChatbot() {
                     type="button"
                     onClick={() => setIsOpen(false)}
                     aria-label={locale === "bn" ? "চ্যাট বন্ধ করুন" : "Close chat"}
-                    className="h-8 w-8 rounded-full hover:bg-white/10 text-white flex items-center justify-center transition-colors"
+                    className="h-8 w-8 rounded-full hover:bg-[#EAF1F6]/10 text-[#EAF1F6] flex items-center justify-center transition-colors"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -223,7 +223,7 @@ export function BrandChatbot() {
                 <div
                   ref={chatScrollRef}
                   data-lenis-prevent
-                  className="flex-1 bg-[#FAF8F5] p-4 overflow-y-auto space-y-3"
+                  className="flex-1 bg-[#D6E3EC] p-4 overflow-y-auto space-y-3"
                 >
                   {messages.map((msg) => (
                     <div
@@ -233,8 +233,8 @@ export function BrandChatbot() {
                       <div
                         className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-[13.5px] leading-relaxed ${
                           msg.role === "user"
-                            ? "bg-[#B85D3B] text-white rounded-br-sm font-medium"
-                            : "bg-white text-[#16221F] border border-[#E5E0D8] rounded-bl-sm shadow-2xs"
+                            ? "bg-[#C45C26] text-[#EAF1F6] rounded-br-sm font-medium"
+                            : "bg-[#DFEAF1] text-[#122536] border border-[#A9BFD0] rounded-bl-sm shadow-2xs"
                         }`}
                       >
                         {msg.content}
@@ -244,10 +244,10 @@ export function BrandChatbot() {
 
                   {loading && (
                     <div className="flex justify-start">
-                      <div className="bg-white border border-[#E5E0D8] px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-[12px] text-[#6B7280] flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#16221F]/50 animate-bounce" />
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#16221F]/50 animate-bounce [animation-delay:0.15s]" />
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#16221F]/50 animate-bounce [animation-delay:0.3s]" />
+                      <div className="bg-[#DFEAF1] border border-[#A9BFD0] px-3.5 py-2.5 rounded-2xl rounded-bl-sm text-[12px] text-[#3F5364] flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#122536]/50 animate-bounce" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#122536]/50 animate-bounce [animation-delay:0.15s]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#122536]/50 animate-bounce [animation-delay:0.3s]" />
                       </div>
                     </div>
                   )}
@@ -256,7 +256,7 @@ export function BrandChatbot() {
                 {/* Minimal Input Pill */}
                 <form
                   onSubmit={handleSendMessage}
-                  className="p-3 bg-white border-t border-[#E5E0D8] flex items-center gap-2 shrink-0"
+                  className="p-3 bg-[#C5D6E3] border-t border-[#A9BFD0] flex items-center gap-2 shrink-0"
                 >
                   <input
                     type="text"
@@ -265,13 +265,13 @@ export function BrandChatbot() {
                     placeholder={
                       locale === "bn" ? "আপনার প্রশ্ন লিখুন..." : "Write a message..."
                     }
-                    className="flex-1 h-10 px-4 bg-[#FAF8F5] border border-[#E5E0D8] rounded-full text-[13.5px] text-[#16221F] placeholder:text-[#6B7280] focus:outline-none focus:border-[#16221F]"
+                    className="flex-1 h-10 px-4 bg-[#DFEAF1] border border-[#A9BFD0] rounded-full text-[13.5px] text-[#122536] placeholder:text-[#3F5364] focus:outline-none focus:border-[#122536]"
                   />
                   <button
                     type="submit"
                     disabled={loading || !input.trim()}
                     aria-label={locale === "bn" ? "পাঠান" : "Send"}
-                    className="h-10 w-10 shrink-0 rounded-full bg-[#16221F] text-[#D9B44A] flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-40"
+                    className="h-10 w-10 shrink-0 rounded-full bg-[#122536] text-[#D9B44A] flex items-center justify-center hover:opacity-90 transition-opacity disabled:opacity-40"
                   >
                     <Send className="h-4 w-4" />
                   </button>
@@ -296,7 +296,7 @@ export function BrandChatbot() {
               ? "কথোপকথন খুলুন"
               : "Open chat"
         }
-        className="h-12 w-12 rounded-full bg-gradient-to-br from-[#D9B44A] via-[#CFA338] to-[#B98D26] text-[#16221F] shadow-lg border border-white/40 flex items-center justify-center hover:brightness-105 transition-all"
+        className="h-12 w-12 rounded-full bg-gradient-to-br from-[#D9B44A] via-[#CFA338] to-[#B98D26] text-[#122536] shadow-lg border border-[#EAF1F6]/40 flex items-center justify-center hover:brightness-105 transition-all"
       >
         {isOpen ? (
           <ChevronDown className="h-5 w-5" strokeWidth={2} aria-hidden="true" />

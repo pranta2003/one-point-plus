@@ -63,16 +63,16 @@ export function ProfileInfoTab({
   };
 
   const inputClass =
-    "w-full h-10 px-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[13.5px] text-[#1E2421] placeholder:text-[#737373] focus:outline-none focus:border-[#16221F]";
+    "w-full h-10 px-3 bg-[#D6E3EC] border border-[#A9BFD0] rounded-[2px] text-[13.5px] text-[#122536] placeholder:text-[#737373] focus:outline-none focus:border-[#122536]";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-5 sm:p-6 space-y-5"
+      className="bg-[#DFEAF1] border border-[#A9BFD0] rounded-[2px] p-5 sm:p-6 space-y-5"
     >
-      <div className="border-b border-[#DFD8CA] pb-3 flex items-center gap-2">
-        <Edit3 className="h-4 w-4 text-[#8B3A2B]" aria-hidden="true" />
-        <h2 className="text-[16px] font-bold text-[#1E2421]">
+      <div className="border-b border-[#A9BFD0] pb-3 flex items-center gap-2">
+        <Edit3 className="h-4 w-4 text-[#C45C26]" aria-hidden="true" />
+        <h2 className="text-[16px] font-bold text-[#122536]">
           {locale === "bn" ? "অ্যাকাউন্ট ও ডেলিভারি তথ্য" : "Account & Delivery Info"}
         </h2>
       </div>
@@ -91,7 +91,7 @@ export function ProfileInfoTab({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="block text-[12.5px] font-semibold text-[#1E2421]">
+          <label className="block text-[12.5px] font-semibold text-[#122536]">
             {locale === "bn" ? "পূর্ণ নাম" : "Full Name"}
           </label>
           <input
@@ -104,7 +104,7 @@ export function ProfileInfoTab({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[12.5px] font-semibold text-[#1E2421]">
+          <label className="block text-[12.5px] font-semibold text-[#122536]">
             {locale === "bn" ? "মোবাইল নম্বর" : "Mobile Number"}
           </label>
           <input
@@ -117,7 +117,7 @@ export function ProfileInfoTab({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[12.5px] font-semibold text-[#1E2421]">
+          <label className="block text-[12.5px] font-semibold text-[#122536]">
             {locale === "bn" ? "ইমেল ঠিকানা" : "Email Address"}
           </label>
           <input
@@ -130,7 +130,7 @@ export function ProfileInfoTab({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[12.5px] font-semibold text-[#1E2421]">
+          <label className="block text-[12.5px] font-semibold text-[#122536]">
             {locale === "bn" ? "জেলা" : "District"}
           </label>
           <input
@@ -143,7 +143,7 @@ export function ProfileInfoTab({
         </div>
 
         <div className="sm:col-span-2 space-y-1.5">
-          <label className="block text-[12.5px] font-semibold text-[#1E2421]">
+          <label className="block text-[12.5px] font-semibold text-[#122536]">
             {locale === "bn" ? "বিস্তারিত ডেলিভারি ঠিকানা" : "Delivery Address"}
           </label>
           <textarea
@@ -155,7 +155,7 @@ export function ProfileInfoTab({
                 ? "বাসা/হোল্ডিং নম্বর, রোড, এলাকা..."
                 : "House/Road, Area, Landmark..."
             }
-            className="w-full p-3 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[13.5px] text-[#1E2421] placeholder:text-[#737373] focus:outline-none focus:border-[#16221F]"
+            className="w-full p-3 bg-[#D6E3EC] border border-[#A9BFD0] rounded-[2px] text-[13.5px] text-[#122536] placeholder:text-[#737373] focus:outline-none focus:border-[#122536]"
           />
         </div>
       </div>
@@ -164,7 +164,7 @@ export function ProfileInfoTab({
         <button
           type="submit"
           disabled={saving}
-          className="h-10 px-6 bg-[#16221F] text-[#FAF7F2] text-[13px] font-semibold rounded-[2px] hover:bg-[#8B3A2B] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
+          className="h-10 px-6 bg-[#122536] text-[#EAF1F6] text-[13px] font-semibold rounded-[2px] hover:bg-[#C45C26] inline-flex items-center gap-2 transition-colors disabled:opacity-50"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{locale === "bn" ? "পরিবর্তন সেভ করুন" : "Save Changes"}</span>
