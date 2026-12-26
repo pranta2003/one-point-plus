@@ -169,7 +169,7 @@ export function HomeStorefrontView() {
               whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+              className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
             >
               <div>
                 <span className={`inline-block mb-2 px-2.5 py-0.5 bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
@@ -214,7 +214,7 @@ export function HomeStorefrontView() {
           whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
         >
           <div>
             <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
@@ -292,7 +292,7 @@ export function HomeStorefrontView() {
             whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+            className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
           >
             <div>
               <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
