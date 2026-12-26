@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
@@ -36,6 +36,13 @@ const HERO_SLIDE_IMAGES = [
 
 export function LookbookHero({ slides }: LookbookHeroProps) {
   const { locale } = useStore();
+  const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const parallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
   const [mounted, setMounted] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -121,6 +128,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
 
   return (
     <section
+      ref={heroRef}
       aria-label={locale === "bn" ? "মৌসুমি ক্যাম্পেইন ব্যানার" : "Seasonal Campaign Banner"}
       className="relative w-full min-h-[460px] lg:min-h-[540px] bg-[var(--color-pine)] overflow-hidden"
     >
@@ -144,17 +152,26 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
               className="relative w-full min-w-full shrink-0 min-h-[460px] lg:min-h-[540px] flex items-center"
             >
               {/* Full-bleed background editorial photography (all preloaded eager) */}
-              <img
-                src={slide.imageUrl}
-                alt={
-                  locale === "bn" ? slide.headline_bn : slide.headline_en
+              <motion.div
+                style={
+                  mounted && !prefersReducedMotion
+                    ? { y: parallaxY }
+                    : undefined
                 }
-                width={1920}
-                height={1080}
-                loading="eager"
-                style={{ transform: isActive ? "scale(1.06)" : "scale(1)" }}
-                className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-[1200ms] ease-out"
-              />
+                className="absolute inset-0 h-full w-full will-change-transform"
+              >
+                <img
+                  src={slide.imageUrl}
+                  alt={
+                    locale === "bn" ? slide.headline_bn : slide.headline_en
+                  }
+                  width={1920}
+                  height={1080}
+                  loading="eager"
+                  style={{ transform: isActive ? "scale(1.06)" : "scale(1)" }}
+                  className="h-full w-full object-cover object-top transition-transform duration-[1200ms] ease-out"
+                />
+              </motion.div>
 
               {/* Left dark scrim band for guaranteed WCAG contrast on white editorial type */}
               <div
