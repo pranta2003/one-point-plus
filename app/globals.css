@@ -1,22 +1,22 @@
 @import "@heroui/styles";
 
 :root {
-  /* Editorial Mid-Sky Design Tokens — Zero Stark White */
-  --opp-bg: #D6E3EC;
-  --opp-surface: #C5D6E3;
-  --opp-surface-elevated: #DFEAF1;
-  --opp-header: #122536;
-  --opp-header-elevated: #1D354B;
-  --opp-header-text: #EAF1F6;
-  --opp-header-hover: #E5C158;
-  --opp-accent: #C45C26;
-  --opp-accent-hover: #A6491A;
-  --opp-gold: #D9B44A;
-  --opp-ink: #122536;
-  --opp-muted: #3F5364;
-  --opp-border: #A9BFD0;
-  --opp-badge: #BDD0DE;
-  --opp-footer: #C4D6E3;
+  /* Cashmere Sand, Obsidian & Crimson Design Tokens — Zero Stark White */
+  --opp-bg: #EAE3D8;
+  --opp-surface: #DDD4C5;
+  --opp-surface-elevated: #F2ECE1;
+  --opp-header: #141414;
+  --opp-header-elevated: #242424;
+  --opp-header-text: #F5F1EA;
+  --opp-header-hover: #F5F1EA;
+  --opp-accent: #B5161D;
+  --opp-accent-hover: #8F1016;
+  --opp-ribbon: #B5161D;
+  --opp-ink: #141414;
+  --opp-muted: #4D473F;
+  --opp-border: #C5B9A7;
+  --opp-badge: #D6CCBC;
+  --opp-footer: #D6CCBC;
 
   /* Semantic Aliases */
   --color-bg: var(--opp-bg);
@@ -38,7 +38,7 @@
   --color-bkash: #e2136e;
   --color-nagad: #f15a24;
   --color-rocket: #8c3494;
-  --color-hero-scrim: rgba(18, 37, 54, 0.8);
+  --color-hero-scrim: rgba(20, 20, 20, 0.8);
   --color-danger: #b91c1c;
   --color-success: #15803d;
 
@@ -48,7 +48,7 @@
   --radius-pill: 9999px;
 
   /* Shadows reserved strictly for floating layers */
-  --shadow-overlay: 0 4px 16px rgba(18, 37, 54, 0.14);
+  --shadow-overlay: 0 4px 16px rgba(20, 20, 20, 0.14);
   --z-header: 30;
   --z-overlay: 50;
   --z-toast: 60;
@@ -91,7 +91,7 @@
   --color-opp-header-hover: var(--opp-header-hover);
   --color-opp-accent: var(--opp-accent);
   --color-opp-accent-hover: var(--opp-accent-hover);
-  --color-opp-gold: var(--opp-gold);
+  --color-opp-ribbon: var(--opp-ribbon);
   --color-opp-ink: var(--opp-ink);
   --color-opp-muted: var(--opp-muted);
   --color-opp-border: var(--opp-border);
