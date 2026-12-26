@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import {
   ChevronDown,
   HelpCircle,
@@ -42,6 +42,13 @@ export function StoreHeader() {
   );
   const openTimerRef = React.useRef<number | null>(null);
   const closeTimerRef = React.useRef<number | null>(null);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     setMounted(true);
@@ -376,6 +383,17 @@ export function StoreHeader() {
       <MegaMenu
         activeCategory={hoveredCategory}
         onClose={closeImmediately}
+      />
+
+      {/* Scroll-linked Antique Gold Reading Progress Hairline */}
+      <motion.div
+        aria-hidden="true"
+        data-scroll-progress="true"
+        style={{
+          scaleX: canAnimate ? smoothProgress : scrollYProgress,
+          transformOrigin: "0% 50%",
+        }}
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#D9B44A] z-20"
       />
     </header>
   );
