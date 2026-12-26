@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2, MessageCircle, Truck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Product } from "@/types";
 import { api } from "@/lib/api";
 import { SEED_CATEGORIES, SEED_PRODUCTS } from "@/lib/mock-data";
@@ -328,79 +328,16 @@ export function HomeStorefrontView() {
         </div>
       </section>
 
-      {/* 6. Interactive Fabric Guide Teaser */}
+      {/* 6. Interactive Fabric Guide Teaser — meets #store-footer cleanly */}
       <motion.div
         initial={canAnimate ? { opacity: 0, y: 16 } : false}
         whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="-mb-16"
       >
         <FabricGuideTeaser />
       </motion.div>
-
-      {/* 7. COD & Quality Check Summary Bar */}
-      <motion.section
-        initial={canAnimate ? { opacity: 0, y: 16 } : false}
-        whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        aria-label={
-          locale === "bn" ? "ক্যাশ অন ডেলিভারি নিশ্চয়তা" : "COD Promise"
-        }
-        className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
-      >
-        <div className="bg-[var(--opp-header)] text-[var(--opp-header-text)] rounded-[2px] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 text-[14px]">
-            <div className="flex items-center gap-2.5">
-              <Truck
-                className="h-5 w-5 text-[#FED90B] shrink-0"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <span className="font-medium text-white">
-                {locale === "bn"
-                  ? "সারা দেশে ক্যাশ অন ডেলিভারি: পণ্য হাতে পেয়ে পেমেন্ট"
-                  : "Nationwide Cash on Delivery: Pay on hand"}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2
-                className="h-5 w-5 text-[#FED90B] shrink-0"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <span className="font-medium text-white">
-                {locale === "bn"
-                  ? "পাঠানোর আগে প্রতিটি পোশাক কোয়ালিটি চেক"
-                  : "Every piece quality checked before dispatch"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link
-              href="/delivery-cod"
-              className="inline-flex items-center justify-center h-11 px-5 bg-[#FED90B] text-[#141414] text-[13px] font-bold rounded-[2px] hover:opacity-90 transition-[opacity] duration-150 ease-out"
-            >
-              {locale === "bn" ? "ডেলিভারি নীতি জানুন" : "Delivery & COD Policy"}
-            </Link>
-            <Link
-              href="/messages"
-              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#C8102E] text-white text-[13px] font-semibold rounded-[2px] hover:bg-[#9E0C24] transition-colors duration-150 ease-out"
-            >
-              <MessageCircle
-                className="h-4 w-4"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <span>
-                {locale === "bn" ? "সরাসরি মেসেজ করুন" : "Message Us"}
-              </span>
-            </Link>
-          </div>
-        </div>
-      </motion.section>
     </div>
   );
 }
