@@ -37,14 +37,20 @@ export function StoreHeader() {
   const [mounted, setMounted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [hideAnnouncement, setHideAnnouncement] = useState(false);
+  const [spacerHeight, setSpacerHeight] = useState<number | null>(null);
+  const [announcementHeight, setAnnouncementHeight] = useState(32);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
     null
   );
+  const headerRef = React.useRef<HTMLElement | null>(null);
+  const announcementRef = React.useRef<HTMLDivElement | null>(null);
   const openTimerRef = React.useRef<number | null>(null);
   const closeTimerRef = React.useRef<number | null>(null);
   const lastScrollYRef = React.useRef(0);
+  const hideAnnouncementRef = React.useRef(false);
+  const cooldownUntilRef = React.useRef(0);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -55,22 +61,85 @@ export function StoreHeader() {
 
   useEffect(() => {
     setMounted(true);
-    const onScroll = () => {
-      const currentY = window.scrollY;
-      setIsScrolled(currentY > 40);
-      if (currentY <= 120) {
-        setHideAnnouncement(false);
-      } else if (currentY > lastScrollYRef.current + 4) {
-        setHideAnnouncement(true);
-      } else if (currentY < lastScrollYRef.current - 4) {
-        setHideAnnouncement(false);
+
+    const syncHeights = () => {
+      if (headerRef.current) {
+        const nextH = headerRef.current.offsetHeight;
+        if (nextH > 0) {
+          setSpacerHeight((prev) => (prev === nextH ? prev : nextH));
+        }
       }
+      if (announcementRef.current) {
+        const nextAnnH = announcementRef.current.offsetHeight;
+        if (nextAnnH > 0) {
+          setAnnouncementHeight((prev) => (prev === nextAnnH ? prev : nextAnnH));
+        }
+      }
+    };
+
+    syncHeights();
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncHeights)
+        : null;
+    if (ro && headerRef.current) {
+      ro.observe(headerRef.current);
+    }
+
+    const evaluateScroll = () => {
+      const now = performance.now();
+      const currentY = Math.max(0, window.scrollY);
+      setIsScrolled(currentY > 40);
+
+      const scrollableDistance =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollableDistance < 320) {
+        if (hideAnnouncementRef.current) {
+          hideAnnouncementRef.current = false;
+          setHideAnnouncement(false);
+        }
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      if (now < cooldownUntilRef.current) {
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      if (Math.abs(delta) < 8) {
+        return;
+      }
+
+      if (!hideAnnouncementRef.current && currentY > 180 && delta >= 16) {
+        hideAnnouncementRef.current = true;
+        setHideAnnouncement(true);
+        cooldownUntilRef.current = now + 300;
+      } else if (hideAnnouncementRef.current && currentY < 40) {
+        hideAnnouncementRef.current = false;
+        setHideAnnouncement(false);
+        cooldownUntilRef.current = now + 300;
+      }
+
       lastScrollYRef.current = currentY;
     };
-    onScroll();
+
+    let rafId: number | null = null;
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        evaluateScroll();
+      });
+    };
+
+    evaluateScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
       if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
       if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     };
@@ -137,53 +206,65 @@ export function StoreHeader() {
   };
 
   return (
-    <header
-      className={`sticky top-0 z-[var(--z-header)] text-[var(--color-header-text)] border-b border-[#2a3a35] transition-[background-color,box-shadow] duration-200 ease-out ${
-        isScrolled
-          ? "bg-[var(--color-header)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.22)]"
-          : "bg-[var(--color-header)]"
-      }`}
-      onMouseLeave={scheduleCloseCategory}
-      onMouseEnter={() => {
-        if (closeTimerRef.current) {
-          window.clearTimeout(closeTimerRef.current);
-          closeTimerRef.current = null;
-        }
-      }}
-    >
-      {/* Top Gold Campaign Ribbon */}
+    <>
+      {/* Static spacer in normal flow matching full expanded fixed header height */}
       <div
-        data-announcement-bar="true"
-        data-collapsed={hideAnnouncement ? "true" : "false"}
-        className={`bg-[#D9B44A] text-[#16221F] overflow-hidden transition-[max-height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          hideAnnouncement
-            ? "max-h-0 opacity-0 border-b-0"
-            : "max-h-8 opacity-100 border-b border-[#c5a13b]/40"
-        }`}
-      >
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 h-8 flex items-center justify-center text-center">
-          <p
-            className={`text-[11px] sm:text-[12px] font-semibold truncate ${
-              locale === "en" ? "tracking-[0.06em] uppercase font-brand" : ""
-            }`}
-          >
-            {locale === "bn"
-              ? settings.announcement_bn ||
-                settings.announcement_bar_bn ||
-                "সারা দেশে ক্যাশ অন ডেলিভারি — ঢাকার ভিতরে ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা"
-              : settings.announcement_en ||
-                "Nationwide Cash on Delivery — Inside Dhaka 80 Tk · Outside Dhaka 120 Tk"}
-          </p>
-        </div>
-      </div>
+        aria-hidden="true"
+        data-header-spacer="true"
+        style={spacerHeight !== null ? { height: `${spacerHeight}px` } : undefined}
+        className={spacerHeight === null ? "h-[189px] lg:h-[137px]" : undefined}
+      />
 
-      {/* Main Header: Deep Pine-Charcoal (#16221F) */}
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
+      <header
+        ref={headerRef}
+        style={{
+          transform: hideAnnouncement
+            ? `translate3d(0, -${announcementHeight}px, 0)`
+            : "translate3d(0, 0, 0)",
+        }}
+        className={`fixed top-0 left-0 right-0 z-[var(--z-header)] will-change-transform transition-transform ${
+          prefersReducedMotion
+            ? "duration-0"
+            : "duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        } text-[var(--color-header-text)] border-b border-[#2a3a35] ${
+          isScrolled
+            ? "bg-[var(--color-header)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.22)]"
+            : "bg-[var(--color-header)]"
+        }`}
+        onMouseLeave={scheduleCloseCategory}
+        onMouseEnter={() => {
+          if (closeTimerRef.current) {
+            window.clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+          }
+        }}
+      >
+        {/* Top Gold Campaign Ribbon */}
         <div
-          className={`flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 transition-[height,padding] duration-200 ease-out ${
-            isScrolled ? "py-2 lg:h-14" : "py-2.5 lg:h-16"
-          }`}
+          ref={announcementRef}
+          data-announcement-bar="true"
+          data-collapsed={hideAnnouncement ? "true" : "false"}
+          className="bg-[#D9B44A] text-[#16221F] h-8 border-b border-[#c5a13b]/40 overflow-hidden"
         >
+          <div className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center text-center">
+            <p
+              className={`text-[11px] sm:text-[12px] font-semibold truncate ${
+                locale === "en" ? "tracking-[0.06em] uppercase font-brand" : ""
+              }`}
+            >
+              {locale === "bn"
+                ? settings.announcement_bn ||
+                  settings.announcement_bar_bn ||
+                  "সারা দেশে ক্যাশ অন ডেলিভারি — ঢাকার ভিতরে ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা"
+                : settings.announcement_en ||
+                  "Nationwide Cash on Delivery — Inside Dhaka 80 Tk · Outside Dhaka 120 Tk"}
+            </p>
+          </div>
+        </div>
+
+        {/* Main Header: Deep Pine-Charcoal (#16221F) */}
+        <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
+          <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 py-2.5 lg:h-16">
           {/* Left: Mobile Menu Button + BrandLogo */}
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -453,5 +534,6 @@ export function StoreHeader() {
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#D9B44A] z-20"
       />
     </header>
+    </>
   );
 }
