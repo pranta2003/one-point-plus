@@ -349,6 +349,8 @@ export function StoreHeader() {
                 item.href !== "/" && pathname === item.href.split("?")[0];
               const showActiveBar = isHovered || (!hoveredCategory && isRouteActive);
 
+              const label = locale === "bn" ? item.label_bn : item.label_en;
+
               return (
                 <li
                   key={item.id}
@@ -361,7 +363,7 @@ export function StoreHeader() {
                     href={item.href}
                     onFocus={() => scheduleOpenCategory(item)}
                     onClick={closeImmediately}
-                    className={`inline-flex items-center gap-1 px-3 py-2.5 font-medium whitespace-nowrap transition-[background-color,color] duration-150 ease-out ${
+                    className={`group/nav inline-flex items-center gap-1 px-3 py-2 font-medium whitespace-nowrap transition-[background-color,color] duration-150 ease-out ${
                       locale === "en"
                         ? "text-[12px] uppercase tracking-[0.06em] font-brand"
                         : "text-[13px]"
@@ -371,7 +373,25 @@ export function StoreHeader() {
                         : "text-[var(--opp-header-text)] hover:text-[var(--opp-header-hover)]"
                     }`}
                   >
-                    <span>{locale === "bn" ? item.label_bn : item.label_en}</span>
+                    <span className="relative inline-flex items-center overflow-hidden leading-[1.6] py-[1px]">
+                      <span
+                        className={`block ${
+                          canAnimate
+                            ? "transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover/nav:-translate-y-full"
+                            : ""
+                        }`}
+                      >
+                        {label}
+                      </span>
+                      {canAnimate && (
+                        <span
+                          aria-hidden="true"
+                          className="hidden lg:block absolute inset-x-0 top-full text-[#E2C15A] transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:-translate-y-full"
+                        >
+                          {label}
+                        </span>
+                      )}
+                    </span>
                     {item.slug === "categories" && (
                       <ChevronDown
                         className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out ${
