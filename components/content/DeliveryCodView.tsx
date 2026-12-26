@@ -221,14 +221,12 @@ export function DeliveryCodView() {
             </h2>
             <p className="text-[13px] leading-relaxed text-[var(--color-text-muted)]">
               {locale === "bn"
-                ? "ফর্মাল শার্ট, উইন্টার জ্যাকেট, সোয়েটশার্ট, সিল্ক শার্ট, উল সোয়েটার ও বেবি ক্লথিংয়ের কিছু পণ্যে লেখা থাকে “ইনবক্সে দাম জানুন”। ফেসবুক ইনবক্সে পণ্য, রঙ ও সাইজ জানিয়ে দাম নিশ্চিত করুন।"
-                : "Some items — formal shirts, winter jackets, sweatshirts, silk shirts, wool sweaters and parts of the baby range — show “Price by Inbox”. Message us on Facebook Inbox with the product, colour and size to confirm the price."}
+                ? "ফর্মাল শার্ট, উইন্টার জ্যাকেট, সোয়েটশার্ট, সিল্ক শার্ট, উল সোয়েটার ও বেবি ক্লথিংয়ের কিছু পণ্যে দাম জানতে মেসেজ করতে বলা থাকে। ইন-অ্যাপ মেসেজিংয়ে পণ্য, রঙ ও সাইজ জানিয়ে দাম নিশ্চিত করুন।"
+                : "Some items — formal shirts, winter jackets, sweatshirts, silk shirts, wool sweaters and parts of the baby range — show “Price by Message”. Message us via In-App Messaging with the product, colour and size to confirm the price."}
             </p>
-            <a
-              href={fbUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95 transition-[opacity] duration-150 ease-out"
+            <Link
+              href="/messages"
+              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[#8B3A2B] text-[#FAF7F2] text-[13px] font-semibold rounded-[2px] hover:bg-[#732F22] transition-[background-color] duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"
@@ -237,10 +235,10 @@ export function DeliveryCodView() {
               />
               <span>
                 {locale === "bn"
-                  ? "ফেসবুক ইনবক্সে মেসেজ করুন"
-                  : "Message on Facebook Inbox"}
+                  ? "ইন-অ্যাপ মেসেজিংয়ে মেসেজ করুন"
+                  : "Message via In-App Support"}
               </span>
-            </a>
+            </Link>
           </div>
 
           <div
@@ -262,8 +260,8 @@ export function DeliveryCodView() {
             </p>
             <p className="text-[13px] leading-relaxed text-[var(--color-text-muted)]">
               {locale === "bn"
-                ? "পণ্য নিয়ে কোনো প্রশ্ন বা সমস্যা থাকলে অর্ডারের পর ফেসবুক ইনবক্সে মেসেজ করে জানান, আমরা সাহায্য করব।"
-                : "If you have any question or issue with an item, message us on Facebook Inbox after ordering and we will help."}
+                ? "পণ্য নিয়ে কোনো প্রশ্ন বা সমস্যা থাকলে অর্ডারের পর ইন-অ্যাপ মেসেজিংয়ে মেসেজ করে জানান, আমরা সাহায্য করব।"
+                : "If you have any question or issue with an item, message us via In-App Messaging after ordering and we will help."}
             </p>
           </div>
         </aside>

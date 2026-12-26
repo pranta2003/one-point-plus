@@ -140,8 +140,8 @@ export function AboutView() {
           </p>
           <p className="text-[15px] leading-[1.85] text-[var(--color-text-muted)]">
             {locale === "bn"
-              ? "নির্ধারিত দামের পণ্যে দাম স্পষ্টভাবে লেখা থাকে, আর ইনবক্সে দাম জানার পণ্যে আপনি ফেসবুক ইনবক্সে বার্তা পাঠিয়ে নিশ্চিত হতে পারবেন। সারা দেশে ক্যাশ অন ডেলিভারি সুবিধা থাকায় পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন—কেনাকাটা হোক নিশ্চিন্তে।"
-              : "Fixed-price items show their price clearly, and for price-by-inbox items you can confirm on Facebook Inbox before ordering. With Cash on Delivery across Bangladesh, you pay only when the parcel is in your hands — shopping, worry-free."}
+              ? "নির্ধারিত দামের পণ্যে দাম স্পষ্টভাবে লেখা থাকে, আর দাম জানতে বলা পণ্যে আপনি ইন-অ্যাপ মেসেজিংয়ে বার্তা পাঠিয়ে নিশ্চিত হতে পারবেন। সারা দেশে ক্যাশ অন ডেলিভারি সুবিধা থাকায় পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন—কেনাকাটা হোক নিশ্চিন্তে।"
+              : "Fixed-price items show their price clearly, and for price-on-request items you can confirm via In-App Messaging before ordering. With Cash on Delivery across Bangladesh, you pay only when the parcel is in your hands — shopping, worry-free."}
           </p>
 
           <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] p-5 space-y-2.5">
@@ -214,11 +214,9 @@ export function AboutView() {
                     )}`}
               </span>
             </div>
-            <a
-              href={fbUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[var(--color-fb)] text-[var(--color-primary-contrast)] text-[13px] font-semibold rounded-[var(--radius-sm)] hover:opacity-95 transition-[opacity] duration-150 ease-out"
+            <Link
+              href="/messages"
+              className="inline-flex items-center justify-center gap-2 h-11 w-full px-5 bg-[#8B3A2B] text-[#FAF7F2] text-[13px] font-semibold rounded-[2px] hover:bg-[#732F22] transition-[background-color] duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"
@@ -227,16 +225,10 @@ export function AboutView() {
               />
               <span>
                 {locale === "bn"
-                  ? "ফেসবুক ইনবক্সে অর্ডার করুন"
-                  : "Order via Facebook Inbox"}
+                  ? "ইন-অ্যাপ মেসেজিংয়ে অর্ডার ও হেল্প"
+                  : "Order & Help via In-App Messaging"}
               </span>
-            </a>
-            <p className="text-[12px] text-[var(--color-text-muted)]">
-              {locale === "bn" ? "Facebook Page ID:" : "Facebook Page ID:"}{" "}
-              <span className="font-brand tabular-nums">
-                {settings.facebook_page_id}
-              </span>
-            </p>
+            </Link>
           </div>
 
           <div className="border border-[var(--color-border)] bg-[var(--color-ivory)] p-5">
@@ -277,8 +269,8 @@ export function AboutView() {
             />
             <span>
               {locale === "bn"
-                ? "কাপড় বাছাইয়ে সাহায্য লাগলে ফ্যাব্রিক গাইড পড়ুন অথবা ফেসবুক ইনবক্সে মেসেজ করুন।"
-                : "Need help choosing a fabric? Read the Fabric Guide or message us on Facebook Inbox."}
+                ? "কাপড় বাছাইয়ে সাহায্য লাগলে ফ্যাব্রিক গাইড পড়ুন অথবা ইন-অ্যাপ মেসেজিংয়ে মেসেজ করুন।"
+                : "Need help choosing a fabric? Read the Fabric Guide or message us via In-App Messaging."}
             </span>
           </div>
         </aside>
