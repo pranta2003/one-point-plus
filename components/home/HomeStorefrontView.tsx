@@ -121,10 +121,10 @@ export function HomeStorefrontView() {
       {/* 1. Editorial Lookbook Hero */}
       <LookbookHero slides={lookbookSlides} />
 
-      {/* 2. Horizontal Circular Category Strip (SHEIN Reference Style in Bangla) */}
+      {/* 2. Horizontal Circular Category Strip */}
       <section
         aria-label={locale === "bn" ? "ক্যাটাগরি শর্টকাট" : "Quick Categories"}
-        className="border-b border-[var(--color-border)] bg-[var(--color-bg)]"
+        className="border-b border-[#D8CEBD] bg-[#FFFBF4]"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-6">
           <div className="flex items-start justify-start lg:justify-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar pb-1">
@@ -134,7 +134,7 @@ export function HomeStorefrontView() {
                 href={item.href}
                 className="group shrink-0 flex flex-col items-center text-center w-20 sm:w-24 gap-2"
               >
-                <span className="h-20 w-20 rounded-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-ivory)] flex items-center justify-center group-hover:border-[var(--color-pine)] transition-[border-color] duration-150 ease-out">
+                <span className="h-20 w-20 rounded-full overflow-hidden ring-1 ring-[#D8CEBD] bg-[#FFF3E6] flex items-center justify-center group-hover:ring-2 group-hover:ring-[#C8102E] transition-all duration-200 ease-out">
                   {item.img && (
                     <img
                       src={item.img}
@@ -155,13 +155,13 @@ export function HomeStorefrontView() {
         </div>
       </section>
 
-      {/* 3. Special Offers — discounted garments with top-left % offer badges */}
+      {/* 3. Special Offers — Festive Blush (#FFEFE8) */}
       {offeredProducts.length > 0 && (
         <section
           aria-label={
             locale === "bn" ? "বিশেষ অফার কালেকশন" : "Special Offers"
           }
-          className="border-b border-[var(--opp-border)] bg-[var(--opp-surface)]"
+          className="border-b border-[#D8CEBD] bg-[#FFEFE8]"
         >
           <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
             <motion.div
@@ -172,9 +172,12 @@ export function HomeStorefrontView() {
               className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
             >
               <div>
-                <span className={`inline-block mb-2 px-2.5 py-0.5 bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
-                  {locale === "bn" ? "বিশেষ ছাড়" : "Limited Offers"}
-                </span>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`inline-block px-2.5 py-0.5 bg-[#C8102E] text-white text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
+                    {locale === "bn" ? "বিশেষ ছাড়" : "Limited Offers"}
+                  </span>
+                  <span className="h-[2px] w-8 bg-[#FED90B]" aria-hidden="true" />
+                </div>
                 <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
                   {locale === "bn"
                     ? "বিশেষ অফার কালেকশন"
@@ -264,8 +267,8 @@ export function HomeStorefrontView() {
                 aria-pressed={active}
                 className={`h-9 px-3 text-[12px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
                   active
-                    ? "bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)]"
-                    : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
+                    ? "bg-[#141414] text-white border-[#141414]"
+                    : "bg-[#FFFFFF] text-[#141414] border-[#D8CEBD] hover:border-[#C8102E]"
                 }`}
               >
                 {locale === "bn" ? tab.bn : tab.en}
@@ -281,10 +284,10 @@ export function HomeStorefrontView() {
         />
       </section>
 
-      {/* 5. Baby's Collection — dedicated Baby's-only 5-column section */}
+      {/* 5. Baby's Collection — Soft Peach-Cream (#FFF5EA) */}
       <section
         aria-label={locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
-        className="border-t border-[var(--color-border)] bg-[var(--color-ivory)]"
+        className="border-t border-[#D8CEBD] bg-[#FFF5EA]"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
           <motion.div
@@ -350,11 +353,11 @@ export function HomeStorefrontView() {
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 text-[14px]">
             <div className="flex items-center gap-2.5">
               <Truck
-                className="h-5 w-5 text-[var(--opp-gold)] shrink-0"
+                className="h-5 w-5 text-[#FED90B] shrink-0"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <span className="font-medium text-[var(--opp-header-text)]">
+              <span className="font-medium text-white">
                 {locale === "bn"
                   ? "সারা দেশে ক্যাশ অন ডেলিভারি: পণ্য হাতে পেয়ে পেমেন্ট"
                   : "Nationwide Cash on Delivery: Pay on hand"}
@@ -363,11 +366,11 @@ export function HomeStorefrontView() {
 
             <div className="flex items-center gap-2.5">
               <CheckCircle2
-                className="h-5 w-5 text-[var(--opp-gold)] shrink-0"
+                className="h-5 w-5 text-[#FED90B] shrink-0"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
-              <span className="font-medium text-[var(--opp-header-text)]">
+              <span className="font-medium text-white">
                 {locale === "bn"
                   ? "পাঠানোর আগে প্রতিটি পোশাক কোয়ালিটি চেক"
                   : "Every piece quality checked before dispatch"}
@@ -378,13 +381,13 @@ export function HomeStorefrontView() {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/delivery-cod"
-              className="inline-flex items-center justify-center h-11 px-5 bg-[var(--opp-gold)] text-[var(--opp-header)] text-[13px] font-bold rounded-[2px] hover:opacity-90 transition-[opacity] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 px-5 bg-[#FED90B] text-[#141414] text-[13px] font-bold rounded-[2px] hover:opacity-90 transition-[opacity] duration-150 ease-out"
             >
               {locale === "bn" ? "ডেলিভারি নীতি জানুন" : "Delivery & COD Policy"}
             </Link>
             <Link
               href="/messages"
-              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[13px] font-semibold rounded-[2px] hover:bg-[var(--opp-accent-hover)] transition-colors duration-150 ease-out"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 bg-[#C8102E] text-white text-[13px] font-semibold rounded-[2px] hover:bg-[#9E0C24] transition-colors duration-150 ease-out"
             >
               <MessageCircle
                 className="h-4 w-4"

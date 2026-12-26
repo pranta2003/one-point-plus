@@ -274,7 +274,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                     <Link
                       href={slide.href}
                       tabIndex={isActive ? 0 : -1}
-                      className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[var(--color-bg)] text-[var(--color-pine)] text-[14px] font-bold rounded-[2px] hover:bg-[var(--color-ivory)] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
+                      className="inline-flex items-center justify-center gap-2 h-11 px-6 bg-[#FFFFFF] text-[#141414] border border-[#FFFFFF] text-[14px] font-semibold rounded-[2px] hover:bg-[#FED90B] hover:border-[#FED90B] active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 ease-out"
                     >
                       <span>
                         {locale === "bn" ? slide.cta_bn : slide.cta_en}
