@@ -26,7 +26,7 @@ export function MobileNavDrawer() {
           <Drawer.Dialog className="p-0 flex flex-col h-full w-full max-w-[320px] rounded-none bg-[var(--color-bg)] border-r border-[var(--color-border)]">
             <Drawer.Header className="flex items-center justify-between px-4 py-3 bg-[var(--color-bg)] text-[var(--color-text)] border-b border-[var(--color-border)]">
               <Drawer.Heading className="text-[var(--color-text)]">
-                <BrandLogo />
+                <BrandLogo variant="dark" />
               </Drawer.Heading>
               <button
                 type="button"

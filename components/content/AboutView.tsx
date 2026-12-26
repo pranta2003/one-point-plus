@@ -184,7 +184,7 @@ export function AboutView() {
 
         <aside className="lg:col-span-2 space-y-5">
           <div className="border border-[var(--color-border)] bg-[var(--color-bg)] p-5 space-y-3">
-            <BrandLogo />
+            <BrandLogo variant="dark" />
             <p className="text-[13px] leading-relaxed text-[var(--color-text-muted)]">
               {locale === "bn"
                 ? "সারা দেশে ক্যাশ অন ডেলিভারি · পণ্য হাতে পেয়ে পেমেন্ট"
