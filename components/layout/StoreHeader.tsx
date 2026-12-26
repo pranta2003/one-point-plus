@@ -38,6 +38,7 @@ export function StoreHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [hideAnnouncement, setHideAnnouncement] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
     null
   );
@@ -203,7 +204,11 @@ export function StoreHeader() {
           <form
             onSubmit={handleSearchSubmit}
             role="search"
-            className="order-3 lg:order-2 w-full lg:max-w-[480px] flex items-stretch border border-[#2a3a35] rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-surface)]"
+            className={`relative order-3 lg:order-2 w-full flex items-stretch border rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-surface)] transition-[max-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isSearchFocused
+                ? "lg:max-w-[510px] border-[#D9B44A]/70 shadow-[0_2px_12px_rgba(217,180,74,0.14)]"
+                : "lg:max-w-[440px] border-[#2a3a35]"
+            }`}
           >
             <label htmlFor="header-search-input" className="sr-only">
               {locale === "bn"
@@ -215,6 +220,8 @@ export function StoreHeader() {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
               placeholder={
                 locale === "bn"
                   ? "পোলো, হুডি, ফর্মাল শার্ট বা ফ্যাব্রিক খুঁজুন..."
@@ -229,6 +236,12 @@ export function StoreHeader() {
             >
               <Search className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#D9B44A] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center ${
+                isSearchFocused ? "scale-x-100" : "scale-x-0"
+              }`}
+            />
           </form>
 
           {/* Right: বাং | EN Switcher, Account, Cart, Wishlist, Facebook Inbox */}
