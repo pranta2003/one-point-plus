@@ -31,10 +31,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     document.documentElement.setAttribute("data-lenis-status", "active");
     const lenis = new Lenis({
-      lerp: 0.09,
+      lerp: 0.065,
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.2,
     });
     lenisRef.current = lenis;
 
