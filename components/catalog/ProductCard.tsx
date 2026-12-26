@@ -49,7 +49,7 @@ export function ProductCard({
         delay: canAnimate ? Math.min(index, 9) * 0.025 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="group flex flex-col h-full min-w-0 bg-[#FFFFFF] border border-[#D8CEBD] rounded-[4px] overflow-hidden shadow-[0_2px_10px_-4px_rgba(20,20,20,0.08)] hover:border-[#C8102E] hover:shadow-[0_12px_28px_-12px_rgba(20,20,20,0.18)] hover:-translate-y-1 transition-all duration-300"
+      className="group flex flex-col h-full min-w-0 bg-[#FFFFFF] border border-[#D8CEBD] rounded-[4px] overflow-hidden shadow-[0_2px_10px_-4px_rgba(22,34,31,0.08)] hover:border-[#0F4C4B] hover:shadow-[0_12px_28px_-12px_rgba(22,34,31,0.18)] hover:-translate-y-1 transition-all duration-300"
     >
       {/* Strict 3:4 Portrait Container */}
       <div
@@ -100,7 +100,7 @@ export function ProductCard({
         {/* Offer Percentage Badge — top-left, opposite the wishlist heart */}
         {typeof product.discount_percent === "number" &&
           product.discount_percent > 0 && (
-            <span className="absolute top-2.5 left-2.5 z-10 bg-[#C8102E] text-white text-[11px] font-bold px-2 py-1 rounded-[2px] tabular-nums pointer-events-none">
+            <span className="absolute top-2.5 left-2.5 z-10 bg-[#0F4C4B] text-white text-[11px] font-bold px-2 py-1 rounded-[2px] tabular-nums pointer-events-none">
               {locale === "bn"
                 ? `${toBanglaDigits(product.discount_percent)}% ছাড়`
                 : `${product.discount_percent}% OFF`}
@@ -118,13 +118,13 @@ export function ProductCard({
               : `${wishlisted ? "Remove from" : "Add to"} wishlist: ${title}`
           }
           aria-pressed={wishlisted}
-          className="absolute top-2.5 right-2.5 z-20 h-8 w-8 rounded-full bg-[#FFFFFF] border border-[#D8CEBD] inline-flex items-center justify-center text-[#141414] hover:border-[#C8102E] transition-[border-color,color] duration-150 ease-out"
+          className="absolute top-2.5 right-2.5 z-20 h-8 w-8 rounded-full bg-[#FFFFFF] border border-[#D8CEBD] inline-flex items-center justify-center text-[#16221F] hover:border-[#0F4C4B] transition-[border-color,color] duration-150 ease-out"
         >
           <Heart
             className={`h-4 w-4 ${
               wishlisted
-                ? "fill-[#C8102E] text-[#C8102E]"
-                : "text-[#141414]"
+                ? "fill-[#0F4C4B] text-[#0F4C4B]"
+                : "text-[#16221F]"
             }`}
             strokeWidth={1.5}
             aria-hidden="true"
@@ -161,7 +161,7 @@ export function ProductCard({
         {/* Single-line Truncated Title */}
         <Link
           href={`/products/${product.slug}`}
-          className="text-[13.5px] font-medium text-[#141414] truncate hover:text-[#C8102E] hover:underline"
+          className="text-[13.5px] font-medium text-[#16221F] truncate hover:text-[#0F4C4B] hover:underline"
           title={title}
         >
           {title}
@@ -172,8 +172,8 @@ export function ProductCard({
           <span
             className={`tabular-nums truncate ${
               product.price_tk !== null
-                ? "text-[14px] font-bold text-[#141414]"
-                : "text-[12px] font-semibold text-[#C8102E]"
+                ? "text-[14px] font-bold text-[#16221F]"
+                : "text-[12px] font-semibold text-[#0F4C4B]"
             }`}
           >
             {formatPriceTk(product.price_tk, locale)}
@@ -196,7 +196,7 @@ export function ProductCard({
                 ? `${title} কুইক ভিউ ও অর্ডার`
                 : `Quick view and buy ${title}`
             }
-            className="min-w-[38px] min-h-[38px] px-2.5 shrink-0 rounded-[3px] bg-[#141414] border border-[#141414] text-white inline-flex items-center justify-center hover:bg-[#C8102E] hover:border-[#C8102E] transition-colors duration-150 ease-out"
+            className="min-w-[38px] min-h-[38px] px-2.5 shrink-0 rounded-[3px] bg-[#16221F] border border-[#16221F] text-white inline-flex items-center justify-center hover:bg-[#0F4C4B] hover:border-[#0F4C4B] transition-colors duration-150 ease-out"
           >
             <ShoppingCart
               className="h-4 w-4"

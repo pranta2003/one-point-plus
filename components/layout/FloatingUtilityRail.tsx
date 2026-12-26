@@ -58,11 +58,11 @@ export function FloatingUtilityRail() {
         whileTap={canAnimate ? { scale: 0.95 } : undefined}
         onClick={() => setCartOpen(true)}
         aria-label={locale === "bn" ? `ব্যাগ (${cartCount})` : `Cart (${cartCount})`}
-        className="relative h-12 w-12 rounded-full bg-[#141414] text-white ring-2 ring-[#FFFBF4] shadow-[0_8px_24px_rgba(20,20,20,0.28)] inline-flex items-center justify-center hover:bg-[#C8102E] transition-colors duration-150"
+        className="relative h-12 w-12 rounded-full bg-[#16221F] text-white ring-2 ring-[#FFFBF4] shadow-[0_8px_24px_rgba(22,34,31,0.28)] inline-flex items-center justify-center hover:bg-[#0F4C4B] transition-colors duration-150"
       >
         <ShoppingCart className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         {cartCount > 0 && (
-          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-[#C8102E] text-white text-[11px] font-bold tabular-nums inline-flex items-center justify-center ring-2 ring-[#FFFFFF]">
+          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-[#0F4C4B] text-white text-[11px] font-bold tabular-nums inline-flex items-center justify-center ring-2 ring-[#FFFFFF]">
             {cartCount}
           </span>
         )}
