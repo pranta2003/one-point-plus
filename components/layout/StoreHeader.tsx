@@ -421,7 +421,7 @@ export function StoreHeader() {
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              <span className="ml-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#FED90B] text-[#141414] text-[11px] font-bold tabular-nums inline-flex items-center justify-center">
+              <span className="ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C8102E] text-[#FFFFFF] text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center">
                 {displayCartCount}
               </span>
             </button>
