@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Cormorant_Garamond, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreProvider";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
@@ -19,8 +19,15 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-display-serif",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -63,7 +70,7 @@ export default function RootLayout({
     <html
       lang="bn"
       suppressHydrationWarning
-      className={`${hindSiliguri.variable} ${inter.variable} h-full`}
+      className={`${hindSiliguri.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} h-full`}
     >
       <body
         suppressHydrationWarning
