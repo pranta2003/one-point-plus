@@ -839,7 +839,7 @@ export const api = {
     try {
       return await requestJson<CustomerMessage>(`/admin/messages/${encodeURIComponent(id)}/reply`, {
         method: "PATCH",
-        body: JSON.stringify({ reply }),
+        body: JSON.stringify({ admin_reply: reply }),
         adminKey,
       });
     } catch {
@@ -862,9 +862,17 @@ export const api = {
 
   async sendChat(message: string, history?: Array<{ role: string; content: string }>): Promise<{ reply: string }> {
     try {
+      let sessionId = "opp-web-guest";
+      if (typeof window !== "undefined") {
+        sessionId = window.localStorage.getItem("opp_chat_session_id") || "";
+        if (!sessionId) {
+          sessionId = `opp-web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          window.localStorage.setItem("opp_chat_session_id", sessionId);
+        }
+      }
       return await requestJson<{ reply: string }>("/chat", {
         method: "POST",
-        body: JSON.stringify({ message, history }),
+        body: JSON.stringify({ session_id: sessionId, message, history }),
       });
     } catch {
       // Intelligent RAG chatbot fallback based on One Point Plus product data and FAQs
