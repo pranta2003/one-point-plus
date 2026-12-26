@@ -6,8 +6,12 @@ export const SEED_SETTINGS: SiteSettings = {
   facebook_page_url: "https://www.facebook.com/profile.php?id=1571746892679063",
   delivery_inside_dhaka_tk: 80,
   delivery_outside_dhaka_tk: 120,
+  announcement_en:
+    "Christmas & Winter Offer — Up to 40% Off · Shop Special Offers",
+  announcement_bn:
+    "ক্রিসমাস ও শীতকালীন অফার — সর্বোচ্চ ৪০% পর্যন্ত ছাড় · এখনই দেখুন",
   announcement_bar_bn:
-    "সারা দেশে ক্যাশ অন ডেলিভারি · ঢাকার ভিতরে ৮০ টাকা · বাইরে ১২০ টাকা",
+    "ক্রিসমাস ও শীতকালীন অফার — সর্বোচ্চ ৪০% পর্যন্ত ছাড় · এখনই দেখুন",
   active_season: "winter",
   contact_phone: null,
   whatsapp_number: null,

@@ -246,20 +246,23 @@ export function StoreHeader() {
           data-collapsed={hideAnnouncement ? "true" : "false"}
           className="bg-[#D9B44A] text-[#16221F] h-8 border-b border-[#c5a13b]/40 overflow-hidden"
         >
-          <div className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center text-center">
-            <p
-              className={`text-[11px] sm:text-[12px] font-semibold truncate ${
+          <Link
+            href="/shop?filter=offers"
+            className="mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center text-center hover:bg-[#cfa83e] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16221F]"
+          >
+            <span
+              className={`block min-w-0 truncate lg:whitespace-nowrap text-[11px] sm:text-[12px] font-semibold leading-none ${
                 locale === "en" ? "tracking-[0.06em] uppercase font-brand" : ""
               }`}
             >
               {locale === "bn"
                 ? settings.announcement_bn ||
                   settings.announcement_bar_bn ||
-                  "সারা দেশে ক্যাশ অন ডেলিভারি — ঢাকার ভিতরে ৮০ টাকা · ঢাকার বাইরে ১২০ টাকা"
+                  "ক্রিসমাস ও শীতকালীন অফার — সর্বোচ্চ ৪০% পর্যন্ত ছাড় · এখনই দেখুন"
                 : settings.announcement_en ||
-                  "Nationwide Cash on Delivery — Inside Dhaka 80 Tk · Outside Dhaka 120 Tk"}
-            </p>
-          </div>
+                  "Christmas & Winter Offer — Up to 40% Off · Shop Special Offers"}
+            </span>
+          </Link>
         </div>
 
         {/* Main Header: Deep Pine-Charcoal (#16221F) */}

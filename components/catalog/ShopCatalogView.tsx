@@ -33,6 +33,7 @@ export function ShopCatalogView({
   const urlQuery = searchParams.get("q") ?? "";
   const urlFabric = searchParams.get("fabric") ?? "all";
   const urlWishlist = searchParams.get("wishlist") === "1";
+  const urlOffers = searchParams.get("filter") === "offers";
   const urlSort = searchParams.get("sort") ?? "newest";
 
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
@@ -42,6 +43,7 @@ export function ShopCatalogView({
   const [priceMode, setPriceMode] = useState<"all" | "fixed" | "inbox">("all");
   const [sortBy, setSortBy] = useState<string>(urlSort);
   const [wishlistOnly, setWishlistOnly] = useState<boolean>(urlWishlist);
+  const [offersOnly, setOffersOnly] = useState<boolean>(urlOffers);
   const [searchText, setSearchText] = useState<string>(urlQuery);
 
   useEffect(() => {
@@ -59,6 +61,10 @@ export function ShopCatalogView({
   useEffect(() => {
     setWishlistOnly(urlWishlist);
   }, [urlWishlist]);
+
+  useEffect(() => {
+    setOffersOnly(urlOffers);
+  }, [urlOffers]);
 
   useEffect(() => {
     setSortBy(urlSort);
@@ -123,6 +129,17 @@ export function ShopCatalogView({
       list = list.filter((p) => wishlist.includes(p.id));
     }
 
+    if (offersOnly) {
+      list = list.filter(
+        (p) =>
+          (typeof p.discount_percent === "number" && p.discount_percent > 0) ||
+          (p.compare_at_price_tk !== null &&
+            p.compare_at_price_tk !== undefined &&
+            p.price_tk !== null &&
+            p.compare_at_price_tk > p.price_tk)
+      );
+    }
+
     if (searchText.trim().length > 0) {
       const q = searchText.trim().toLowerCase();
       list = list.filter(
@@ -155,6 +172,7 @@ export function ShopCatalogView({
     colour,
     priceMode,
     wishlistOnly,
+    offersOnly,
     wishlist,
     searchText,
     sortBy,
@@ -167,6 +185,7 @@ export function ShopCatalogView({
     setPriceMode("all");
     setSortBy("newest");
     setWishlistOnly(false);
+    setOffersOnly(false);
     setSearchText("");
   };
 
@@ -175,6 +194,7 @@ export function ShopCatalogView({
     colour !== "all" ||
     priceMode !== "all" ||
     wishlistOnly ||
+    offersOnly ||
     searchText.trim().length > 0 ||
     (initialCategorySlug === "all" && categorySlug !== "all");
 
@@ -182,9 +202,13 @@ export function ShopCatalogView({
     ? locale === "bn"
       ? activeCategory.name_bn
       : activeCategory.name_en
-    : locale === "bn"
-      ? "সব পোশাক কালেকশন"
-      : "All Clothing Collection";
+    : offersOnly
+      ? locale === "bn"
+        ? "বিশেষ অফার কালেকশন"
+        : "Special Offers"
+      : locale === "bn"
+        ? "সব পোশাক কালেকশন"
+        : "All Clothing Collection";
 
   return (
     <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-6 sm:py-8 space-y-6">
