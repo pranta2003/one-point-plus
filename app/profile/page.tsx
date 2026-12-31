@@ -203,7 +203,10 @@ function ProfilePageContent() {
       <div className="mx-auto max-w-[1000px] px-4 sm:px-6 py-10 sm:py-16">
         <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-3xl overflow-hidden shadow-[0_12px_40px_rgba(22,34,31,0.08)] grid grid-cols-1 md:grid-cols-12 min-h-[560px]">
           {/* Left Panel (Desktop Only): Editorial Menswear Photo */}
-          <div className="hidden md:flex md:col-span-5 relative bg-[#16221F] overflow-hidden flex-col justify-between p-8 text-[#F5F1EA]">
+          <div
+            data-auth-photo-panel="true"
+            className="hidden md:flex md:col-span-5 relative bg-[#16221F] overflow-hidden flex-col justify-between p-8 text-[#F5F1EA]"
+          >
             <img
               src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80"
               alt="One Point Plus Editorial Menswear"
@@ -211,7 +214,7 @@ function ProfilePageContent() {
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#16221F]/95 via-[#16221F]/45 to-[#16221F]/30"
+              className="absolute inset-0 bg-gradient-to-t from-[#16221F]/80 via-[#16221F]/15 to-transparent"
             />
             <div className="relative z-10 flex items-center gap-2.5">
               <img
@@ -226,20 +229,12 @@ function ProfilePageContent() {
               </span>
             </div>
 
-            <div className="relative z-10 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#217C76]">
-                {locale === "bn" ? "মেনস ও বেবি কালেকশন" : "Menswear & Baby Edit"}
-              </p>
-              <h2 className="text-[24px] font-bold leading-snug text-[#F5F1EA]">
+            <div className="relative z-10">
+              <h2 className="text-[24px] font-bold leading-snug tracking-tight text-[#F5F1EA]">
                 {locale === "bn"
-                  ? "প্রতিদিনের স্টাইল ও আস্থার সাথে কেনাকাটা"
-                  : "Crafted for everyday confidence."}
+                  ? "পরিচ্ছন্ন ও আভিজাত্য"
+                  : "Tailored Everyday Style"}
               </h2>
-              <p className="text-[13px] text-[#F5F1EA]/80 leading-relaxed">
-                {locale === "bn"
-                  ? "সারা দেশে ক্যাশ অন ডেলিভারি এবং দ্রুত অর্ডার ট্র্যাকিং।"
-                  : "Nationwide Cash on Delivery and seamless order tracking."}
-              </p>
             </div>
           </div>
 
