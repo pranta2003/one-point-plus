@@ -303,7 +303,7 @@ export function BrandChatbot() {
               ? "কথোপকথন খুলুন"
               : "Open chat"
         }
-        className="h-12 w-12 rounded-full bg-[#FED90B] text-[#16221F] border-2 border-[#16221F]/15 shadow-[0_8px_24px_rgba(20,20,20,0.24)] flex items-center justify-center hover:scale-105 transition-transform"
+        className="h-11 w-11 lg:h-12 lg:w-12 rounded-full bg-[#FED90B] text-[#16221F] border-2 border-[#16221F]/15 shadow-[0_8px_24px_rgba(20,20,20,0.24)] flex items-center justify-center hover:scale-105 transition-transform"
       >
         {isOpen ? (
           <ChevronDown className="h-5 w-5" strokeWidth={2} aria-hidden="true" />

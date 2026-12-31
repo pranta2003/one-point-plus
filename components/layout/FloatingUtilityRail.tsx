@@ -45,20 +45,20 @@ export function FloatingUtilityRail() {
             whileTap={canAnimate ? { scale: 0.95 } : undefined}
             onClick={scrollToTop}
             aria-label={locale === "bn" ? "উপরে যান" : "Back to top"}
-            className="h-10 w-10 rounded-full bg-[var(--color-surface)] text-[var(--color-text)] shadow-[var(--shadow-overlay)] border border-[var(--color-border)] inline-flex items-center justify-center hover:bg-[var(--color-ivory)] hover:border-[var(--color-pine)] transition-colors"
+            className="hidden lg:inline-flex h-10 w-10 rounded-full bg-[var(--color-surface)] text-[var(--color-text)] shadow-[var(--shadow-overlay)] border border-[var(--color-border)] items-center justify-center hover:bg-[var(--color-ivory)] hover:border-[var(--color-pine)] transition-colors"
           >
             <ArrowUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Compact Cart Button */}
+      {/* Compact Cart Button (Desktop only >=1024px; mobile header already has Cart) */}
       <motion.button
         type="button"
         whileTap={canAnimate ? { scale: 0.95 } : undefined}
         onClick={() => setCartOpen(true)}
         aria-label={locale === "bn" ? `ব্যাগ (${cartCount})` : `Cart (${cartCount})`}
-        className="relative h-12 w-12 rounded-full bg-[#16221F] text-white ring-2 ring-[#FFFBF4] shadow-[0_8px_24px_rgba(22,34,31,0.28)] inline-flex items-center justify-center hover:bg-[#0F4C4B] transition-colors duration-150"
+        className="hidden lg:inline-flex relative h-12 w-12 rounded-full bg-[#16221F] text-white ring-2 ring-[#FFFBF4] shadow-[0_8px_24px_rgba(22,34,31,0.28)] items-center justify-center hover:bg-[#0F4C4B] transition-colors duration-150"
       >
         <ShoppingCart className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         {cartCount > 0 && (

@@ -15,7 +15,7 @@ export function StoreFooter() {
   return (
     <footer
       id="store-footer"
-      className="mt-16 border-t-[3px] border-[#0F4C4B] bg-[#F6EFE4] text-[#16221F]"
+      className="mt-16 pb-20 lg:pb-0 border-t-[3px] border-[#0F4C4B] bg-[#F6EFE4] text-[#16221F]"
     >
       {/* Top Signature Editorial Anchor */}
       <div className="border-t border-[#16221F] border-b border-[#16221F]/80">
