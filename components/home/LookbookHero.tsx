@@ -6,7 +6,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
-import { formatPriceTk } from "@/lib/format";
 
 interface LookbookHeroProps {
   slides: Product[];
@@ -47,6 +46,8 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [ctaHovered, setCtaHovered] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -55,41 +56,47 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
   const campaigns: HeroCampaignSlide[] = slides.slice(0, 4).map((product, idx) => {
     const copy = [
       {
+        eyebrow_bn: "শীতকালীন কালেকশন",
+        eyebrow_en: "WINTER '26",
         headline_bn: "শীতের নতুন অনুভূতি",
         headline_en: "A New Feel For Winter",
-        sub_bn: "ফ্লিস লাইনিং উইন্টার হুডি ৯৫০ টাকা · সারা দেশে ক্যাশ অন ডেলিভারি",
-        sub_en: "Fleece-lined Winter Hoodies at 950 Tk · Cash on Delivery nationwide",
-        cta_bn: "উইন্টার কালেকশন দেখুন",
-        cta_en: "Shop Winter Collection",
+        sub_bn: "নরম ফ্লিস, নিখুঁত ফিটিং",
+        sub_en: "Soft fleece, tailored comfort",
+        cta_bn: "কালেকশন দেখুন",
+        cta_en: "Shop Now",
         href: "/shop/winter-collection",
       },
       {
-        headline_bn: "ক্লাসিক পিকে পোলো রেঞ্জ",
-        headline_en: "Everyday Pique & Linen Polos",
-        sub_bn: "One Point Plus লঞ্চ কালেকশন ৬৫০ টাকা · অফিস ও প্রতিদিনের আরাম",
-        sub_en: "One Point Plus launch polos at 650 Tk · Crisp breathable collar fit",
-        cta_bn: "পোলো কালেকশন দেখুন",
-        cta_en: "Shop Polo Shirts",
+        eyebrow_bn: "পোলো এডিট",
+        eyebrow_en: "POLO EDIT",
+        headline_bn: "ক্লাসিক পিকে পোলো",
+        headline_en: "Classic Pique Polos",
+        sub_bn: "অফিস ও প্রতিদিনের আরাম",
+        sub_en: "Crisp breathable collar fit",
+        cta_bn: "কালেকশন দেখুন",
+        cta_en: "Shop Now",
         href: "/shop/polo-t-shirts",
       },
       {
+        eyebrow_bn: "ডেইলি কটন",
+        eyebrow_en: "DAILY COTTON",
         headline_bn: "প্রিমিয়াম কটন টি-শার্ট",
-        headline_en: "Soft Cotton Everyday Tees",
-        sub_bn: "রোজকার লুকটা হোক একটু বেশি ফ্রেশ · দাম মাত্র ৬০০ টাকা",
-        sub_en: "Clean cotton comfort for office, travel, and daily wear at 600 Tk",
-        cta_bn: "টি-শার্ট দেখুন",
-        cta_en: "Shop T-Shirts",
+        headline_en: "Premium Cotton Tees",
+        sub_bn: "প্রতিদিনের ফ্রেশ লুক",
+        sub_en: "Clean everyday cotton comfort",
+        cta_bn: "কালেকশন দেখুন",
+        cta_en: "Shop Now",
         href: "/shop/t-shirts",
       },
       {
-        eyebrow_bn: "শীতকালীন মেনস এডিট · ক্যাশ অন ডেলিভারি",
-        eyebrow_en: "Winter Menswear Edit · Cash on Delivery",
-        headline_bn: "পুরো উইন্টার কালেকশন",
-        headline_en: "The Full Winter Collection",
-        sub_bn: "হুডি, জ্যাকেট আর লেয়ারিংয়ের সব প্রিমিয়াম পিস একসাথে · সারা দেশে ক্যাশ অন ডেলিভারি",
-        sub_en: "Hoodies, jackets and premium layers in one edit · Cash on Delivery nationwide",
-        cta_bn: "উইন্টার কালেকশন দেখুন",
-        cta_en: "Shop Winter Collection",
+        eyebrow_bn: "মেনস ও বেবি",
+        eyebrow_en: "SEASONAL EDIT",
+        headline_bn: "উইন্টার মেনস কালেকশন",
+        headline_en: "Winter Menswear Edit",
+        sub_bn: "হুডি, জ্যাকেট ও লেয়ারিং",
+        sub_en: "Hoodies, jackets & layers",
+        cta_bn: "কালেকশন দেখুন",
+        cta_en: "Shop Now",
         href: "/shop/winter-collection",
       },
     ][idx % 4];
@@ -123,15 +130,38 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
     setActiveIndex((prev) => (prev + 1) % campaigns.length);
   };
 
-  const headlineClassName = `text-[30px] sm:text-[42px] lg:text-[50px] font-bold tracking-[-0.02em] text-balance ${
-    locale === "bn" ? "leading-[1.24]" : "leading-[1.12]"
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartXRef.current = touch.clientX;
+    touchStartYRef.current = touch.clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartXRef.current;
+    const dy = touch.clientY - touchStartYRef.current;
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  };
+
+  const headlineClassName = `text-[28px] sm:text-[42px] lg:text-[50px] font-bold tracking-[-0.02em] text-balance ${
+    locale === "bn" ? "leading-[1.22]" : "leading-[1.12]"
   }`;
 
   return (
     <section
       ref={heroRef}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       aria-label={locale === "bn" ? "মৌসুমি ক্যাম্পেইন ব্যানার" : "Seasonal Campaign Banner"}
-      className="relative w-full min-h-[500px] lg:min-h-[560px] bg-[var(--color-pine)] overflow-hidden"
+      className="relative w-full min-h-[400px] h-[58svh] max-h-[520px] lg:h-auto lg:max-h-none lg:min-h-[560px] bg-[var(--color-pine)] overflow-hidden"
     >
       {/* Continuous glide track: every slide stays mounted so the outgoing
           slide glides out while the incoming slide glides seamlessly in —
@@ -150,7 +180,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
             <div
               key={slide.id}
               aria-hidden={!isActive}
-              className="relative w-full min-w-full shrink-0 min-h-[500px] lg:min-h-[560px] flex items-center"
+              className="relative w-full min-w-full shrink-0 min-h-[400px] h-[58svh] max-h-[520px] lg:h-auto lg:max-h-none lg:min-h-[560px] flex items-center"
             >
               {/* Full-bleed background editorial photography (all preloaded eager) */}
               <motion.div
@@ -182,11 +212,11 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
 
               {/* Editorial Overlay Content — staggered reveal on the active slide */}
               <div
-                className={`relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 pt-16 pb-24 lg:pt-24 lg:pb-24 ${
+                className={`relative z-10 mx-auto max-w-[1440px] w-full px-5 sm:px-10 pt-10 pb-14 lg:pt-24 lg:pb-24 ${
                   isActive ? "" : "pointer-events-none"
                 }`}
               >
-                <div className="max-w-[540px] space-y-4 text-[var(--color-primary-contrast)]">
+                <div className="max-w-[520px] space-y-3 sm:space-y-4 text-[var(--color-primary-contrast)]">
                   <motion.p
                     initial={false}
                     animate={
@@ -199,13 +229,9 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                       delay: isActive ? 0.15 : 0,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="text-[13px] font-semibold tracking-wide text-[var(--color-primary-contrast)]/90 tabular-nums"
+                    className="text-[11.5px] sm:text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[var(--color-primary-contrast)]/85"
                   >
-                    {slide.eyebrow_bn || slide.eyebrow_en
-                      ? locale === "bn"
-                        ? slide.eyebrow_bn
-                        : slide.eyebrow_en
-                      : `${locale === "bn" ? slide.product.name_bn : slide.product.name_en} · ${formatPriceTk(slide.product.price_tk, locale)}`}
+                    {locale === "bn" ? slide.eyebrow_bn : slide.eyebrow_en}
                   </motion.p>
 
                   {isActive ? (
@@ -248,7 +274,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                       delay: isActive ? 0.31 : 0,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="text-[16px] leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[46ch]"
+                    className="hidden sm:block text-[15px] sm:text-[16px] font-normal leading-relaxed text-[var(--color-primary-contrast)]/85 max-w-[40ch]"
                   >
                     {locale === "bn" ? slide.sub_bn : slide.sub_en}
                   </motion.p>
@@ -269,7 +295,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                     onMouseLeave={() => setCtaHovered(false)}
                     onFocus={() => setCtaHovered(true)}
                     onBlur={() => setCtaHovered(false)}
-                    className="flex flex-wrap items-center gap-3 pt-2"
+                    className="flex flex-wrap items-center gap-3 pt-1.5 sm:pt-2"
                   >
                     <Link
                       href={slide.href}
@@ -289,7 +315,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                     <Link
                       href="/messages"
                       tabIndex={isActive ? 0 : -1}
-                      className="inline-flex items-center justify-center gap-2 h-11 px-5 border border-[var(--color-primary-contrast)]/60 bg-[var(--color-pine)]/70 text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:bg-[var(--color-pine)] transition-[background-color] duration-150 ease-out"
+                      className="hidden sm:inline-flex items-center justify-center gap-2 h-11 px-5 border border-[var(--color-primary-contrast)]/60 bg-[var(--color-pine)]/70 text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:bg-[var(--color-pine)] transition-[background-color] duration-150 ease-out"
                     >
                       <MessageCircle
                         className="h-4 w-4"
@@ -357,7 +383,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
             })}
           </div>
 
-          <div className="absolute bottom-4 right-20 sm:right-24 z-20 flex items-center gap-2">
+          <div className="hidden md:flex absolute bottom-4 right-20 sm:right-24 z-20 items-center gap-2">
             <button
               type="button"
               onClick={() => setIsPaused((prev) => !prev)}
