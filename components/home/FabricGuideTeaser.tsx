@@ -3,81 +3,103 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { FABRIC_GUIDE_TABLE } from "@/lib/mock-data";
 import { useStore } from "@/context/StoreProvider";
 
-const FABRIC_EN_MAP: Record<string, { name: string; season: string; message: string }> = {
-  Wool: {
-    name: "Wool",
-    season: "Winter",
-    message: "Soft, warm, and comfortable for cool winter evenings and outdoor wear.",
+interface FabricTeaserItem {
+  fabric: string;
+  name_bn: string;
+  name_en: string;
+  season_bn: string;
+  season_en: string;
+  micro_bn: string;
+  micro_en: string;
+}
+
+const FABRIC_TEASER_ITEMS: FabricTeaserItem[] = [
+  {
+    fabric: "Wool",
+    name_bn: "উল",
+    name_en: "Wool",
+    season_bn: "শীতকাল",
+    season_en: "Winter",
+    micro_bn: "উষ্ণ শীতকালীন আরাম",
+    micro_en: "Warm winter knit",
   },
-  Fleece: {
-    name: "Fleece",
-    season: "Winter",
-    message: "Plush brushed inner lining that locks in warmth without feeling heavy.",
+  {
+    fabric: "Fleece",
+    name_bn: "ফ্লিস",
+    name_en: "Fleece",
+    season_bn: "শীতকাল",
+    season_en: "Winter",
+    micro_bn: "নরম ও আরামদায়ক",
+    micro_en: "Soft brushed warmth",
   },
-  Silk: {
-    name: "Silk",
-    season: "Festive & Evening",
-    message: "Smooth drape with a refined sheen, ideal for special occasions and events.",
+  {
+    fabric: "Pique",
+    name_bn: "পিকে",
+    name_en: "Pique",
+    season_bn: "সব ঋতু",
+    season_en: "All-Season",
+    micro_bn: "ক্লাসিক পোলো বুনন",
+    micro_en: "Crisp polo weave",
   },
-  Linen: {
-    name: "Linen",
-    season: "Summer & All-Season",
-    message: "Naturally breathable weave that keeps you cool in humid weather.",
+  {
+    fabric: "Cotton",
+    name_bn: "কটন",
+    name_en: "Cotton",
+    season_bn: "সব ঋতু",
+    season_en: "All-Season",
+    micro_bn: "প্রতিদিনের হালকা আরাম",
+    micro_en: "Soft everyday cotton",
   },
-  Pique: {
-    name: "Pique",
-    season: "All-Season",
-    message: "Classic textured polo knit with a crisp collar that holds its shape.",
+  {
+    fabric: "Linen",
+    name_bn: "লিনেন",
+    name_en: "Linen",
+    season_bn: "গ্রীষ্মকাল",
+    season_en: "Summer",
+    micro_bn: "হালকা ও বাতাস চলাচল",
+    micro_en: "Cool breathable weave",
   },
-  Cotton: {
-    name: "Cotton",
-    season: "All-Season",
-    message: "Gentle, breathable 100% cotton made for everyday comfort.",
+  {
+    fabric: "Silk",
+    name_bn: "সিল্ক",
+    name_en: "Silk",
+    season_bn: "উৎসব",
+    season_en: "Occasion",
+    micro_bn: "মসৃণ উৎসবের জেল্লা",
+    micro_en: "Smooth festive sheen",
   },
-};
+];
 
 export function FabricGuideTeaser() {
   const { locale } = useStore();
   const [selectedFabric, setSelectedFabric] = useState(
-    FABRIC_GUIDE_TABLE[0].fabric
+    FABRIC_TEASER_ITEMS[0].fabric
   );
 
-  const activeRow =
-    FABRIC_GUIDE_TABLE.find((row) => row.fabric === selectedFabric) ??
-    FABRIC_GUIDE_TABLE[0];
+  const activeItem =
+    FABRIC_TEASER_ITEMS.find((item) => item.fabric === selectedFabric) ??
+    FABRIC_TEASER_ITEMS[0];
 
   return (
     <section
+      data-fabric-guide-teaser="true"
       aria-label={locale === "bn" ? "ফ্যাব্রিক গাইড" : "Fabric Guide"}
       className="bg-[#0F4C4B] text-white border-t border-[#0A3837]"
     >
-      <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-10 sm:py-12">
-        <div className="space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <h2 className="text-[22px] sm:text-[26px] font-bold text-white">
-                {locale === "bn"
-                  ? "আবহাওয়া অনুযায়ী সঠিক ফ্যাব্রিক চিনুন"
-                  : "Fabric Guide: Choose the Right Cloth"}
-              </h2>
-              <p className="text-[15px] leading-relaxed text-[#E0F0EF] max-w-[60ch]">
-                {locale === "bn"
-                  ? "কোন কাপড় কোন মৌসুমে আরামদায়ক তা জেনে অর্ডার করুন। শীতের জন্য উল ও ফ্লিস, সারাবছরের জন্য পিকে ও কটন।"
-                  : "Know which fabric suits Bangladeshi weather before ordering: Wool & Fleece for winter, Pique & Cotton all year."}
-              </p>
-            </div>
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:pr-20 py-10 md:py-12">
+        <div className="space-y-5">
+          {/* Minimal Header Row */}
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-[22px] sm:text-[26px] font-bold text-white leading-tight">
+              {locale === "bn" ? "ফ্যাব্রিক গাইড" : "Fabric Guide"}
+            </h2>
             <Link
               href="/fabric-guide"
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#FFFFFF] border-b border-white/60 pb-0.5 hover:border-white hover:text-[#E6F2F1] transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-white border-b border-white/60 pb-0.5 hover:border-white hover:text-[#E6F2F1] transition-colors shrink-0"
             >
-              <span>
-                {locale === "bn"
-                  ? "সম্পূর্ণ ফ্যাব্রিক গাইড পড়ুন"
-                  : "Read Full Fabric Guide"}
-              </span>
+              <span>{locale === "bn" ? "সব দেখুন" : "Full Guide"}</span>
               <ArrowRight
                 className="h-4 w-4"
                 strokeWidth={1.5}
@@ -86,60 +108,56 @@ export function FabricGuideTeaser() {
             </Link>
           </div>
 
-          {/* Interactive Fabric Tabs */}
+          {/* Single-Word Fabric Selector Pills */}
           <div
             role="group"
             aria-label={locale === "bn" ? "ফ্যাব্রিক বাছাই" : "Select Fabric"}
-            className="flex flex-wrap gap-2.5"
+            className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-0.5"
           >
-            {FABRIC_GUIDE_TABLE.map((row) => {
-              const isActive = row.fabric === selectedFabric;
+            {FABRIC_TEASER_ITEMS.map((item) => {
+              const isActive = item.fabric === selectedFabric;
               return (
                 <button
-                  key={row.fabric}
+                  key={item.fabric}
                   type="button"
-                  onClick={() => setSelectedFabric(row.fabric)}
+                  onClick={() => setSelectedFabric(item.fabric)}
                   aria-pressed={isActive}
-                  className={`h-10 px-4 text-[13px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
+                  className={`shrink-0 h-9 px-4 text-[13px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
                     isActive
                       ? "bg-[#FFFFFF] text-[#0F4C4B] border-[#FFFFFF]"
                       : "bg-transparent text-[#EAF3F2] border-white/35 hover:border-white hover:bg-white/10"
                   }`}
                 >
-                  {locale === "bn" ? row.name_bn : row.fabric}
+                  {locale === "bn" ? item.name_bn : item.name_en}
                 </button>
               );
             })}
           </div>
 
-          {/* Active Fabric Detail Card */}
-          <div className="bg-[#155E5D] border border-[#2E7A78] rounded-[3px] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-[17px] font-bold text-white">
-                  {locale === "bn"
-                    ? activeRow.name_bn
-                    : FABRIC_EN_MAP[activeRow.fabric]?.name ?? activeRow.fabric}
-                </h3>
-                <span className="inline-block px-2.5 py-0.5 bg-white/15 border border-white/30 text-[#FFFFFF] text-[12px] font-semibold rounded-[2px]">
-                  {locale === "bn"
-                    ? activeRow.season_bn
-                    : FABRIC_EN_MAP[activeRow.fabric]?.season ?? "All-Season"}
-                </span>
-              </div>
-              <p className="text-[14px] leading-relaxed text-[#E0F0EF] max-w-[64ch]">
-                {locale === "bn"
-                  ? activeRow.message_bn
-                  : FABRIC_EN_MAP[activeRow.fabric]?.message ?? ""}
+          {/* Compact Inner Strip */}
+          <div className="bg-[#155E5D] border border-[#2E7A78] rounded-[3px] px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+              <h3 className="text-[17px] font-bold text-white leading-none">
+                {locale === "bn" ? activeItem.name_bn : activeItem.name_en}
+              </h3>
+              <span className="inline-block px-2.5 py-0.5 bg-white/15 border border-white/30 text-white text-[11.5px] font-semibold rounded-[2px] leading-tight">
+                {locale === "bn" ? activeItem.season_bn : activeItem.season_en}
+              </span>
+              <p className="text-[14px] text-[#E0F0EF] leading-snug">
+                {locale === "bn" ? activeItem.micro_bn : activeItem.micro_en}
               </p>
             </div>
             <Link
-              href={`/shop?fabric=${encodeURIComponent(activeRow.fabric)}`}
-              className="inline-flex items-center justify-center h-11 px-5 bg-[#FFFFFF] text-[#0F4C4B] text-[13px] font-bold rounded-[var(--radius-sm)] hover:bg-[#E6F2F1] transition-colors duration-150 ease-out shrink-0"
+              href={`/shop?fabric=${encodeURIComponent(activeItem.fabric)}`}
+              data-fabric-cta="true"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-5 bg-[#FFFFFF] text-[#0F4C4B] text-[13px] font-bold rounded-[var(--radius-sm)] hover:bg-[#E6F2F1] transition-colors duration-150 ease-out shrink-0"
             >
-              {locale === "bn"
-                ? `${activeRow.fabric} পোশাক দেখুন`
-                : `Shop ${activeRow.fabric}`}
+              <span>{locale === "bn" ? "দেখুন" : "Shop"}</span>
+              <ArrowRight
+                className="h-3.5 w-3.5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </div>
