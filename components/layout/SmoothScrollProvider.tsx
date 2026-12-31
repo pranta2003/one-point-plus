@@ -35,6 +35,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       smoothWheel: true,
       wheelMultiplier: 1.05,
       touchMultiplier: 1.2,
+      prevent: (node) =>
+        Boolean(
+          node.closest(
+            '[data-lenis-prevent], [data-blocking-overlay="true"], [role="dialog"]'
+          )
+        ),
     });
     lenisRef.current = lenis;
 
