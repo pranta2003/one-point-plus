@@ -86,7 +86,7 @@ export default function RootLayout({
           <SmoothScrollProvider>
             <Suspense
               fallback={
-                <div className="h-[201px] lg:h-[149px] bg-[var(--color-header)] border-b border-[#242424]" />
+                <div className="h-[88px] lg:h-[149px] bg-[var(--color-header)] border-b border-[#242424]" />
               }
             >
               <StoreHeader />

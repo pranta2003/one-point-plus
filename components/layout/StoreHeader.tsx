@@ -13,6 +13,7 @@ import {
   Search,
   ShoppingCart,
   User,
+  X,
 } from "lucide-react";
 import { getEnabledNavigation, type NavCategoryItem } from "@/config/navigation";
 import { useStore } from "@/context/StoreProvider";
@@ -41,11 +42,13 @@ export function StoreHeader() {
   const [announcementHeight, setAnnouncementHeight] = useState(44);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
     null
   );
   const headerRef = React.useRef<HTMLElement | null>(null);
   const announcementRef = React.useRef<HTMLDivElement | null>(null);
+  const mobileSearchInputRef = React.useRef<HTMLInputElement | null>(null);
   const openTimerRef = React.useRef<number | null>(null);
   const closeTimerRef = React.useRef<number | null>(null);
   const lastScrollYRef = React.useRef(0);
@@ -188,16 +191,24 @@ export function StoreHeader() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setHoveredCategory(null);
+        setMobileSearchOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (mobileSearchOpen) {
+      window.setTimeout(() => mobileSearchInputRef.current?.focus(), 60);
+    }
+  }, [mobileSearchOpen]);
+
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
     setHoveredCategory(null);
+    setMobileSearchOpen(false);
     if (trimmed) {
       router.push(`/shop?q=${encodeURIComponent(trimmed)}`);
     } else {
@@ -212,7 +223,7 @@ export function StoreHeader() {
         aria-hidden="true"
         data-header-spacer="true"
         style={spacerHeight !== null ? { height: `${spacerHeight}px` } : undefined}
-        className={spacerHeight === null ? "h-[201px] lg:h-[149px]" : undefined}
+        className={spacerHeight === null ? "h-[88px] lg:h-[149px]" : undefined}
       />
 
       <header
@@ -244,17 +255,17 @@ export function StoreHeader() {
           ref={announcementRef}
           data-announcement-bar="true"
           data-collapsed={hideAnnouncement ? "true" : "false"}
-          className="bg-[#FED90B] text-[#16221F] h-[44px] border-b border-[#16221F]/15 overflow-hidden"
+          className="bg-[#FED90B] text-[#16221F] h-[32px] lg:h-[44px] border-b border-[#16221F]/15 overflow-hidden"
         >
           <Link
             href="/shop?filter=offers"
-            className="group/ribbon mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2.5 text-center hover:bg-[#f2ce05] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16221F]"
+            className="group/ribbon mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2 lg:gap-2.5 text-center hover:bg-[#f2ce05] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16221F]"
           >
             <span
               className={`block min-w-0 truncate lg:whitespace-nowrap font-semibold leading-none ${
                 locale === "en"
-                  ? "text-[12.5px] sm:text-[13.5px] md:text-[14.5px] tracking-[0.06em] uppercase font-brand"
-                  : "text-[13px] sm:text-[15px] md:text-[16px] tracking-[0.02em]"
+                  ? "text-[11px] sm:text-[12.5px] lg:text-[14.5px] tracking-[0.05em] lg:tracking-[0.06em] uppercase font-brand"
+                  : "text-[11.5px] sm:text-[13.5px] lg:text-[16px] tracking-[0.01em] lg:tracking-[0.02em]"
               }`}
             >
               {(locale === "bn"
@@ -266,10 +277,10 @@ export function StoreHeader() {
               ).replace(/\s*[·•-]\s*(এখনই দেখুন|Shop Special Offers)\s*$/i, "")}
             </span>
             <span
-              className={`shrink-0 inline-flex items-center px-2.5 py-1 rounded-[2px] bg-[#16221F] text-[#FED90B] border border-[#16221F] group-hover/ribbon:bg-[#0F4C4B] group-hover/ribbon:text-[#FFFFFF] group-hover/ribbon:border-[#0F4C4B] transition-colors duration-150 font-bold leading-none ${
+              className={`shrink-0 inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-[2px] bg-[#16221F] text-[#FED90B] border border-[#16221F] group-hover/ribbon:bg-[#0F4C4B] group-hover/ribbon:text-[#FFFFFF] group-hover/ribbon:border-[#0F4C4B] transition-colors duration-150 font-bold leading-none ${
                 locale === "en"
-                  ? "text-[10.5px] sm:text-[11px] tracking-[0.08em] uppercase font-brand"
-                  : "text-[11px] sm:text-[12px]"
+                  ? "text-[9.5px] lg:text-[11px] tracking-[0.06em] lg:tracking-[0.08em] uppercase font-brand"
+                  : "text-[10px] lg:text-[12px]"
               }`}
             >
               {locale === "bn" ? "এখনই দেখুন →" : "SHOP NOW →"}
@@ -278,29 +289,38 @@ export function StoreHeader() {
         </div>
 
         {/* Main Header: Deep Pine-Charcoal (#16221F) */}
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
-          <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 py-2.5 lg:h-16">
+        <div className="mx-auto max-w-[1440px] px-2.5 sm:px-6">
+          <div className="flex flex-nowrap items-center justify-between gap-2 lg:gap-3 h-[56px] lg:h-16">
           {/* Left: Mobile Menu Button + BrandLogo */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(true)}
+              onClick={() => {
+                setMobileSearchOpen(false);
+                setMobileMenuOpen(true);
+              }}
               aria-label={locale === "bn" ? "মেনু খুলুন" : "Open menu"}
               className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
             >
-              <Menu className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
 
-            <Link href="/" onClick={() => setHoveredCategory(null)}>
+            <Link
+              href="/"
+              onClick={() => {
+                setHoveredCategory(null);
+                setMobileSearchOpen(false);
+              }}
+            >
               <BrandLogo compactMobile />
             </Link>
           </div>
 
-          {/* Center: Warm Ivory (#FAF8F5) Search Bar + Muted Terracotta (#B85D3B) Button */}
+          {/* Center (Desktop only >=1024px): Warm Ivory Search Bar */}
           <form
             onSubmit={handleSearchSubmit}
             role="search"
-            className={`relative order-3 lg:order-2 w-full flex items-stretch border rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-surface)] transition-[max-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`hidden lg:flex relative order-2 w-full items-stretch border rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-surface)] transition-[max-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isSearchFocused
                 ? "lg:max-w-[510px] border-[#217C76]/85 shadow-[0_2px_12px_rgba(33,124,118,0.18)]"
                 : "lg:max-w-[440px] border-[#23342E]"
@@ -340,8 +360,56 @@ export function StoreHeader() {
             />
           </form>
 
-          {/* Right: বাং | EN Switcher, Account, Cart, Wishlist, Facebook Inbox */}
-          <div className="order-2 lg:order-3 flex items-center gap-0.5 sm:gap-1 shrink-0">
+          {/* Right (Mobile <1024px): Only 2 clean icons — Search toggle + Cart */}
+          <div className="flex lg:hidden items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((prev) => !prev)}
+              aria-expanded={mobileSearchOpen}
+              aria-label={
+                mobileSearchOpen
+                  ? locale === "bn"
+                    ? "সার্চ বন্ধ করুন"
+                    : "Close search"
+                  : locale === "bn"
+                    ? "পণ্য খুঁজুন"
+                    : "Search products"
+              }
+              className="inline-flex items-center justify-center h-11 w-11 text-[#F5F1EA] hover:text-[#FFFFFF] transition-colors duration-150"
+            >
+              {mobileSearchOpen ? (
+                <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Search className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileSearchOpen(false);
+                setCartOpen(true);
+              }}
+              aria-label={
+                locale === "bn"
+                  ? `ব্যাগ দেখুন (${displayCartCount}টি পণ্য)`
+                  : `View cart (${displayCartCount} items)`
+              }
+              className="relative inline-flex items-center justify-center h-11 min-w-[44px] px-2 text-[#F5F1EA] hover:text-[#FFFFFF] transition-colors duration-150"
+            >
+              <ShoppingCart
+                className="h-5 w-5"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <span className="ml-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#217C76] text-[#FFFFFF] ring-1 ring-white/25 text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center">
+                {displayCartCount}
+              </span>
+            </button>
+          </div>
+
+          {/* Right (Desktop >=1024px): বাং | EN Switcher, Account, Help, Messages, Cart, Wishlist */}
+          <div className="hidden lg:flex order-3 items-center gap-1 shrink-0">
             <div
               role="group"
               aria-label={locale === "bn" ? "ভাষা পরিবর্তন" : "Switch language"}
@@ -444,10 +512,50 @@ export function StoreHeader() {
         </div>
       </div>
 
-      {/* Category Strip: Deep Pine-Charcoal (#16221F) with subtle divider */}
+      {/* Mobile Slide-Down Search Overlay (only rendered when tapped, zero spacer jump) */}
+      {mobileSearchOpen && (
+        <div
+          data-mobile-search-overlay="true"
+          className="lg:hidden absolute top-full left-0 right-0 bg-[#16221F] border-b border-[#23342E] px-3 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.32)] z-30"
+        >
+          <form
+            onSubmit={handleSearchSubmit}
+            role="search"
+            className="flex items-stretch border border-[#23342E] rounded-[var(--radius-sm)] overflow-hidden bg-[var(--color-surface)]"
+          >
+            <label htmlFor="mobile-header-search-input" className="sr-only">
+              {locale === "bn"
+                ? "পোশাক বা ফ্যাব্রিক খুঁজুন"
+                : "Search clothing or fabric"}
+            </label>
+            <input
+              ref={mobileSearchInputRef}
+              id="mobile-header-search-input"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                locale === "bn"
+                  ? "পোলো, হুডি, শার্ট খুঁজুন..."
+                  : "Search polo, hoodie, shirt..."
+              }
+              className="h-10 w-full rounded-none bg-[var(--color-surface)] px-3.5 text-[16px] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label={locale === "bn" ? "খুঁজুন" : "Search"}
+              className="h-10 w-11 shrink-0 rounded-none bg-[#217C76] hover:bg-[#19635E] text-[#FFFFFF] inline-flex items-center justify-center"
+            >
+              <Search className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Category Strip (Desktop only >=1024px): Deep Pine-Charcoal (#16221F) */}
       <nav
         aria-label={locale === "bn" ? "প্রধান ক্যাটাগরি" : "Main Categories"}
-        className="border-t border-[#23342E] bg-[var(--color-header)] text-[var(--color-header-text)]"
+        className="hidden lg:block border-t border-[#23342E] bg-[var(--color-header)] text-[var(--color-header-text)]"
       >
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6">
           <ul className="flex items-center gap-1 overflow-x-auto no-scrollbar">
