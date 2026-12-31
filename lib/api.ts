@@ -135,14 +135,20 @@ async function requestJson<T>(
     let message = `Request failed (${res.status})`;
     try {
       const payload = (await res.json()) as {
-        error?: { message?: string };
+        error?: string | { message?: string };
         message?: string;
       };
-      message = payload?.error?.message || payload?.message || message;
+      if (typeof payload?.error === "string") {
+        message = payload.error;
+      } else {
+        message = payload?.error?.message || payload?.message || message;
+      }
     } catch {
       // Ignore parse failure
     }
-    throw new Error(message);
+    const err = new Error(message) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
   }
   return (await res.json()) as T;
 }
@@ -556,13 +562,18 @@ export const api = {
     }
   },
 
-  async createOrder(payload: CreateOrderPayload): Promise<Order> {
-    try {
+  async createOrder(
+    payload: CreateOrderPayload,
+    token?: string | null
+  ): Promise<Order> {
+    if (API_BASE) {
       return await requestJson<Order>("/orders", {
         method: "POST",
         body: JSON.stringify(payload),
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
-    } catch {
+    }
+    {
       const products = getLocalProducts();
       const settings = getLocalSettings();
       const deliveryCharge = getDeliveryChargeTk(

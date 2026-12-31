@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   MessageCircle,
@@ -17,6 +18,7 @@ import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk, getDeliveryChargeTk } from "@/lib/format";
 
 export function CartModal() {
+  const router = useRouter();
   const {
     locale,
     settings,
@@ -28,6 +30,8 @@ export function CartModal() {
     setCartOpen,
     updateCartQty,
     removeFromCart,
+    user,
+    authToken,
   } = useStore();
 
   const [zone, setZone] = useState<DeliveryZone>("inside_dhaka");
@@ -40,6 +44,15 @@ export function CartModal() {
   const estimatedTotal = cartSubtotalTk + deliveryCharge;
 
   const close = () => setCartOpen(false);
+
+  const handleProceedToCheckout = () => {
+    close();
+    if (!user || !authToken) {
+      router.push("/profile?redirect=/checkout");
+      return;
+    }
+    router.push(`/checkout?zone=${zone}`);
+  };
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -323,9 +336,9 @@ export function CartModal() {
 
                 {/* Desktop CTAs */}
                 <div className="hidden md:flex flex-col gap-2">
-                  <Link
-                    href={`/checkout?zone=${zone}`}
-                    onClick={close}
+                  <button
+                    type="button"
+                    onClick={handleProceedToCheckout}
                     data-cart-checkout="true"
                     className="h-11 w-full inline-flex items-center justify-center gap-2 bg-[var(--opp-header)] hover:bg-[var(--opp-accent)] text-[var(--opp-header-text)] text-[14px] font-semibold rounded-[2px] transition-colors"
                   >
@@ -337,7 +350,7 @@ export function CartModal() {
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                  </Link>
+                  </button>
                   <Link
                     href="/messages"
                     onClick={close}
@@ -371,9 +384,9 @@ export function CartModal() {
                 {formatPriceTk(estimatedTotal, locale)}
               </span>
             </div>
-            <Link
-              href={`/checkout?zone=${zone}`}
-              onClick={close}
+            <button
+              type="button"
+              onClick={handleProceedToCheckout}
               data-cart-checkout-mobile="true"
               className="h-12 w-full inline-flex items-center justify-center gap-2 bg-[#16221F] hover:bg-[#0F4C4B] text-[#FFFFFF] text-[15px] font-semibold rounded-[3px] transition-colors"
             >
@@ -385,7 +398,7 @@ export function CartModal() {
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
-            </Link>
+            </button>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -9,10 +10,19 @@ import {
   EyeOff,
   Lock,
   Mail,
+  ShoppingBag,
   User as UserIcon,
 } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
 import { ProfileShell } from "@/components/profile/ProfileShell";
+
+function getSafeRedirect(raw: string | null): string | null {
+  if (!raw) return null;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
+    return null;
+  }
+  return raw;
+}
 
 function GoogleGlyph() {
   return (
@@ -37,9 +47,16 @@ function GoogleGlyph() {
   );
 }
 
-export default function ProfilePage() {
-  const { user, mounted, login, loginWithGoogle, register, locale } =
+function ProfilePageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user, authToken, mounted, login, loginWithGoogle, register, locale } =
     useStore();
+
+  const safeRedirect = getSafeRedirect(searchParams.get("redirect"));
+  const isCheckoutRedirect = Boolean(
+    safeRedirect && safeRedirect.startsWith("/checkout")
+  );
 
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [identifier, setIdentifier] = useState("");
@@ -56,6 +73,12 @@ export default function ProfilePage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  useEffect(() => {
+    if (mounted && user && authToken && safeRedirect) {
+      router.replace(safeRedirect);
+    }
+  }, [mounted, user, authToken, safeRedirect, router]);
 
   if (!mounted) {
     return (
@@ -85,6 +108,9 @@ export default function ProfilePage() {
       setSuccessMsg(
         locale === "bn" ? "সফলভাবে লগইন হয়েছে!" : "Signed in successfully!"
       );
+      if (safeRedirect) {
+        router.replace(safeRedirect);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "";
       setErrorMsg(
@@ -126,6 +152,9 @@ export default function ProfilePage() {
           ? "অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!"
           : "Account created successfully!"
       );
+      if (safeRedirect) {
+        router.replace(safeRedirect);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "";
       setErrorMsg(
@@ -150,6 +179,9 @@ export default function ProfilePage() {
           ? "Google দিয়ে সফলভাবে লগইন হয়েছে!"
           : "Signed in with Google!"
       );
+      if (safeRedirect) {
+        router.replace(safeRedirect);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "";
       setErrorMsg(
@@ -214,6 +246,20 @@ export default function ProfilePage() {
           {/* Right Panel: Sign In First -> Create Account Swap */}
           <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-[var(--opp-bg)]">
             <div className="max-w-[380px] w-full mx-auto space-y-6">
+              {isCheckoutRedirect && (
+                <div
+                  data-checkout-auth-banner="true"
+                  className="p-3.5 bg-[#FFF5EA] border border-[#0F4C4B]/35 text-[#16221F] rounded-xl text-[13px] font-medium flex items-center gap-2.5"
+                >
+                  <ShoppingBag className="h-4 w-4 text-[#0F4C4B] shrink-0" />
+                  <span>
+                    {locale === "bn"
+                      ? "চেকআউট সম্পন্ন করতে অনুগ্রহ করে আগে লগইন করুন"
+                      : "Please sign in to proceed to checkout"}
+                  </span>
+                </div>
+              )}
+
               {errorMsg && (
                 <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-[13px] flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 shrink-0" />
@@ -555,4 +601,20 @@ export default function ProfilePage() {
 
   /* Logged In: Modular Daraz/FB/IG Profile Shell */
   return <ProfileShell user={user} />;
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[960px] px-4 py-20 text-center">
+          <p className="text-[14px] text-[var(--color-text-muted)]">
+            লোড হচ্ছে...
+          </p>
+        </div>
+      }
+    >
+      <ProfilePageContent />
+    </Suspense>
+  );
 }

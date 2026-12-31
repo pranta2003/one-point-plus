@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   CreditCard,
+  Lock,
   MessageCircle,
   ShieldCheck,
   ShoppingBag,
@@ -64,6 +65,10 @@ export function CheckoutView() {
     hasInboxItems,
     clearCart,
     resetCartSession,
+    mounted,
+    user,
+    authToken,
+    logout,
   } = useStore();
 
   const initialZoneParam = searchParams.get("zone");
@@ -96,6 +101,39 @@ export function CheckoutView() {
       setZone("inside_dhaka");
     }
   }, [initialZoneParam]);
+
+  // Mandatory login guard: never allow guest checkout
+  const isAuthenticated = Boolean(user && authToken);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (!isAuthenticated) {
+      const target =
+        initialZoneParam === "outside_dhaka"
+          ? "/checkout?zone=outside_dhaka"
+          : "/checkout";
+      router.replace(`/profile?redirect=${encodeURIComponent(target)}`);
+    }
+  }, [mounted, isAuthenticated, initialZoneParam, router]);
+
+  // Pre-fill saved profile shipping details when logged in
+  useEffect(() => {
+    if (!user) return;
+    if (user.full_name) {
+      setCustomerName((prev) => (prev.trim() ? prev : user.full_name));
+    }
+    if (user.mobile) {
+      setMobile((prev) => (prev.trim() ? prev : user.mobile));
+    }
+    if (user.address) {
+      setAddress((prev) => (prev.trim() ? prev : user.address || ""));
+    }
+    if (user.district) {
+      setDistrict((prev) =>
+        prev.trim() && prev !== "Dhaka" ? prev : user.district || "Dhaka"
+      );
+    }
+  }, [user]);
 
   const deliveryCharge = getDeliveryChargeTk(
     zone,
@@ -152,25 +190,32 @@ export function CheckoutView() {
   };
 
   const finalizeOrder = async (tranId?: string) => {
-    const order = await api.createOrder({
-      customer_name: customerName,
-      mobile,
-      address,
-      district,
-      delivery_zone: zone,
-      payment_method: paymentMethod,
-      mfs_sender_number: isMfs ? mfsSenderNumber : null,
-      mfs_trx_id: isMfs ? mfsTrxId.trim() : null,
-      tran_id: tranId ?? null,
-      note: note.trim() || undefined,
-      cart_session_id: cartSessionId || null,
-      items: cart.map((item) => ({
-        product_id: item.product_id,
-        colour: item.colour,
-        size: item.size,
-        qty: item.qty,
-      })),
-    });
+    if (!authToken) {
+      router.replace("/profile?redirect=%2Fcheckout");
+      return;
+    }
+    const order = await api.createOrder(
+      {
+        customer_name: customerName,
+        mobile,
+        address,
+        district,
+        delivery_zone: zone,
+        payment_method: paymentMethod,
+        mfs_sender_number: isMfs ? mfsSenderNumber : null,
+        mfs_trx_id: isMfs ? mfsTrxId.trim() : null,
+        tran_id: tranId ?? null,
+        note: note.trim() || undefined,
+        cart_session_id: cartSessionId || null,
+        items: cart.map((item) => ({
+          product_id: item.product_id,
+          colour: item.colour,
+          size: item.size,
+          qty: item.qty,
+        })),
+      },
+      authToken
+    );
     if (cartSessionId) {
       api.clearSyncedCart(cartSessionId, order.id).catch(() => undefined);
     }
@@ -206,6 +251,12 @@ export function CheckoutView() {
 
       await finalizeOrder();
     } catch (err) {
+      const status = (err as { status?: number })?.status;
+      if (status === 401) {
+        logout();
+        router.replace("/profile?redirect=%2Fcheckout");
+        return;
+      }
       setSubmitError(
         err instanceof Error
           ? err.message
@@ -228,6 +279,42 @@ export function CheckoutView() {
       // Ignore clipboard error
     }
   };
+
+  if (!mounted) {
+    return (
+      <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-16 text-center">
+        <p className="text-[14px] text-[var(--color-text-muted)]">
+          {locale === "bn" ? "চেকআউট লোড হচ্ছে..." : "Loading checkout..."}
+        </p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="mx-auto max-w-[540px] px-4 py-16 text-center space-y-4">
+        <div className="mx-auto h-12 w-12 rounded-full bg-[#FFF5EA] border border-[#D8CEBD] flex items-center justify-center">
+          <Lock className="h-5 w-5 text-[#0F4C4B]" strokeWidth={1.75} aria-hidden="true" />
+        </div>
+        <h1 className="text-[22px] font-bold text-[#16221F]">
+          {locale === "bn"
+            ? "চেকআউট করতে লগইন প্রয়োজন"
+            : "Sign In Required for Checkout"}
+        </h1>
+        <p className="text-[14px] text-[#574D43]">
+          {locale === "bn"
+            ? "চেকআউট সম্পন্ন করতে অনুগ্রহ করে আগে লগইন করুন। আপনার ব্যাগের সব পণ্য সংরক্ষিত থাকবে।"
+            : "Please sign in to proceed to checkout. Your shopping bag items will remain saved."}
+        </p>
+        <Link
+          href="/profile?redirect=%2Fcheckout"
+          className="inline-flex items-center justify-center h-11 px-6 bg-[#16221F] hover:bg-[#0F4C4B] text-[#FFFFFF] text-[14px] font-semibold rounded-[3px] transition-colors"
+        >
+          {locale === "bn" ? "লগইন পেজে যান" : "Go to Sign In"}
+        </Link>
+      </div>
+    );
+  }
 
   if (cart.length === 0) {
     return (
