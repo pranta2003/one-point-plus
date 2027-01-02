@@ -3,18 +3,16 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Activity,
   ArrowLeft,
   Bell,
   BellOff,
+  CheckCheck,
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageSquare,
   Package,
-  Settings,
+  ShieldCheck,
   ShoppingBag,
-  ShoppingCart,
   Users,
   X,
 } from "lucide-react";
@@ -34,9 +32,6 @@ import { AdminOverviewTab } from "./AdminOverviewTab";
 import { AdminOrdersTab } from "./AdminOrdersTab";
 import { AdminProductsTab } from "./AdminProductsTab";
 import { AdminCustomersTab } from "./AdminCustomersTab";
-import { AdminCartsTab } from "./AdminCartsTab";
-import { AdminMessagesTab } from "./AdminMessagesTab";
-import { AdminLogsTab } from "./AdminLogsTab";
 import { AdminSettingsTab } from "./AdminSettingsTab";
 
 export type AdminSection =
@@ -44,9 +39,6 @@ export type AdminSection =
   | "orders"
   | "products"
   | "customers"
-  | "carts"
-  | "messages"
-  | "logs"
   | "settings";
 
 const ORDER_POLL_INTERVAL_MS = 15_000;
@@ -61,18 +53,20 @@ export function AdminShell() {
   const [activeTab, setActiveTab] = useState<AdminSection>("overview");
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-  const [unreadMessages, setUnreadMessages] = useState(0);
   const [lowStockCount, setLowStockCount] = useState(0);
-  const [newOrdersCount, setNewOrdersCount] = useState(0);
+  const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
 
   // Live order polling & notification state
   const [unreadNewOrders, setUnreadNewOrders] = useState(0);
+  const [recentBellOrders, setRecentBellOrders] = useState<AdminOrder[]>([]);
+  const [bellDropdownOpen, setBellDropdownOpen] = useState(false);
   const [bannerOrder, setBannerOrder] = useState<AdminOrder | null>(null);
   const [bannerExtraCount, setBannerExtraCount] = useState(0);
   const [alertsEnabled, setAlertsEnabled] = useState(false);
   const [inspectOrderId, setInspectOrderId] = useState<string | null>(null);
   const [liveOrdersVersion, setLiveOrdersVersion] = useState(0);
 
+  const bellMenuRef = useRef<HTMLDivElement | null>(null);
   const knownOrderIdsRef = useRef<Set<string>>(new Set());
   const latestOrderTimestampRef = useRef<string | null>(null);
   const initializedPollRef = useRef(false);
@@ -91,15 +85,37 @@ export function AdminShell() {
     setAlertsEnabled(getAlertsEnabled());
   }, []);
 
+  // Close bell dropdown on outside click
+  useEffect(() => {
+    if (!bellDropdownOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (bellMenuRef.current && !bellMenuRef.current.contains(e.target as Node)) {
+        setBellDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [bellDropdownOpen]);
+
+  const refreshAdminProfile = useCallback(async () => {
+    try {
+      const res = await adminApi.getMe();
+      setAdminUser(res.admin);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   const refreshBadges = useCallback(async () => {
     try {
       const ov = await adminApi.getOverview();
-      setUnreadMessages(ov.unread_open_messages || 0);
       setLowStockCount(ov.low_stock_count || 0);
-      setNewOrdersCount(
-        (ov.order_counts_by_status?.new || 0) +
-          (ov.order_counts_by_status?.pending || 0)
-      );
+      const pending =
+        typeof ov.pending_orders === "number"
+          ? ov.pending_orders
+          : (ov.order_counts_by_status?.new || 0) +
+            (ov.order_counts_by_status?.pending || 0);
+      setPendingOrdersCount(pending);
     } catch {
       // ignore badge fetch errors
     }
@@ -108,8 +124,10 @@ export function AdminShell() {
   const pollLatestOrders = useCallback(
     async (isInitial = false) => {
       try {
-        const res = await adminApi.getOrders({ page: 1, limit: 20 });
+        const res = await adminApi.getOrders({ page: 1, limit: 15 });
         const items = res.items || [];
+        setRecentBellOrders(items.slice(0, 6));
+
         if (items.length === 0) {
           initializedPollRef.current = true;
           return;
@@ -129,7 +147,6 @@ export function AdminShell() {
             setBannerExtraCount(Math.max(0, unseen.length - 1));
           }
         } else {
-          // First time in this browser: highlight pending/new orders in badge without noisy audio
           const pendingNew = items.filter(
             (o) => o.status === "new" || o.status === "pending"
           );
@@ -302,15 +319,25 @@ export function AdminShell() {
     setAdminUser(null);
     setSessionMessage(null);
     setMobileDrawerOpen(false);
+    setBellDropdownOpen(false);
     setBannerOrder(null);
     setUnreadNewOrders(0);
   };
 
+  const handleJumpToOrder = (orderId: string) => {
+    setActiveTab("orders");
+    setInspectOrderId(orderId);
+    setBellDropdownOpen(false);
+    markOrdersSeen();
+  };
+
   if (checkingAuth) {
     return (
-      <div className="min-h-[calc(100vh-104px)] bg-[#FAF7F2] flex items-center justify-center p-6">
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] px-6 py-4 rounded-[2px] text-[13px] font-medium text-[#555C56]">
-          {isEn ? "Verifying admin session..." : "অ্যাডমিন সেশন যাচাই করা হচ্ছে..."}
+      <div className="min-h-screen bg-[#FFFBF4] flex items-center justify-center p-6">
+        <div className="bg-[#FFFFFF] border border-[#D8CEBD] px-6 py-4 rounded-md text-[13px] font-medium text-[#5B6561]">
+          {isEn
+            ? "Verifying admin session..."
+            : "অ্যাডমিন সেশন যাচাই করা হচ্ছে..."}
         </div>
       </div>
     );
@@ -329,14 +356,15 @@ export function AdminShell() {
     );
   }
 
-  const ordersBadgeCount = Math.max(unreadNewOrders, newOrdersCount);
+  const ordersBadgeCount = Math.max(unreadNewOrders, pendingOrdersCount);
 
+  // Strictly 5 streamlined operational tabs (zero AI-slop clutter tabs)
   const navItems: Array<{
     id: AdminSection;
     label: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     badge?: number;
-    badgeTone?: "gold" | "alert";
+    badgeTone?: "teal" | "warning";
   }> = [
     {
       id: "overview",
@@ -345,17 +373,17 @@ export function AdminShell() {
     },
     {
       id: "orders",
-      label: isEn ? "Orders & Transactions" : "অর্ডার ও লেনদেন",
+      label: isEn ? "Orders" : "অর্ডার ও লেনদেন",
       icon: ShoppingBag,
       badge: ordersBadgeCount > 0 ? ordersBadgeCount : undefined,
-      badgeTone: unreadNewOrders > 0 ? "alert" : "gold",
+      badgeTone: unreadNewOrders > 0 ? "warning" : "teal",
     },
     {
       id: "products",
-      label: isEn ? "Products & Inventory" : "পণ্য ও ইনভেন্টরি",
+      label: isEn ? "Products" : "পণ্য ও ইনভেন্টরি",
       icon: Package,
       badge: lowStockCount > 0 ? lowStockCount : undefined,
-      badgeTone: "alert",
+      badgeTone: "warning",
     },
     {
       id: "customers",
@@ -363,39 +391,22 @@ export function AdminShell() {
       icon: Users,
     },
     {
-      id: "carts",
-      label: isEn ? "Live & Abandoned Carts" : "লাইভ ও পরিত্যক্ত কার্ট",
-      icon: ShoppingCart,
-    },
-    {
-      id: "messages",
-      label: isEn ? "Messages" : "গ্রাহক বার্তা",
-      icon: MessageSquare,
-      badge: unreadMessages > 0 ? unreadMessages : undefined,
-      badgeTone: "alert",
-    },
-    {
-      id: "logs",
-      label: isEn ? "Logs & Growth" : "লগ ও গ্রোথ",
-      icon: Activity,
-    },
-    {
       id: "settings",
-      label: isEn ? "Settings" : "সেটিংস",
-      icon: Settings,
+      label: isEn ? "Settings & Security" : "সেটিংস ও সিকিউরিটি",
+      icon: ShieldCheck,
     },
   ];
 
   const activeNav = navItems.find((n) => n.id === activeTab);
 
   const renderSidebarContent = (isMobile = false) => (
-    <div className="flex flex-col h-full bg-[#16221F] text-[#FAF7F2]">
-      <div className="px-5 py-5 border-b border-[#23342E] flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D9B44A]">
-            One Point Plus
+    <div className="flex flex-col h-full bg-[#16221F] text-[#F5F1E8]">
+      <div className="px-5 py-4 min-h-[56px] border-b border-[#243631] flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9CC7C5]">
+            One Point Plus · HQ
           </p>
-          <p className="text-[15px] font-bold tracking-tight text-[#FAF7F2] mt-0.5">
+          <p className="text-[15px] font-semibold tracking-tight text-[#F5F1E8] truncate mt-0.5">
             {isEn ? "Operations Console" : "অপারেশনস কনসোল"}
           </p>
         </div>
@@ -404,16 +415,17 @@ export function AdminShell() {
             type="button"
             onClick={() => setMobileDrawerOpen(false)}
             aria-label={isEn ? "Close navigation" : "মেনু বন্ধ করুন"}
-            className="h-8 w-8 flex items-center justify-center rounded-[2px] text-[#FAF7F2]/80 hover:text-[#FAF7F2] hover:bg-[#23342E]"
+            className="h-10 w-10 flex items-center justify-center rounded text-[#F5F1E8]/80 hover:text-[#F5F1E8] hover:bg-[#243631]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={1.75} />
           </button>
         )}
       </div>
 
       <nav
+        aria-label={isEn ? "Admin navigation" : "অ্যাডমিন মেনু"}
+        data-admin-sidebar-nav="true"
         className="flex-1 px-3 py-4 space-y-1 overflow-y-auto"
-        data-lenis-prevent
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -422,30 +434,32 @@ export function AdminShell() {
             <button
               key={item.id}
               type="button"
+              data-admin-tab={item.id}
               onClick={() => {
                 setActiveTab(item.id);
                 if (isMobile) setMobileDrawerOpen(false);
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-[2px] text-[13px] font-medium transition-colors text-left ${
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded text-[13.5px] font-medium transition-colors text-left border-l-[3px] ${
                 active
-                  ? "bg-[#23342E] text-[#FAF7F2] border-l-2 border-[#D9B44A]"
-                  : "text-[#FAF7F2]/75 hover:text-[#FAF7F2] hover:bg-[#23342E]/60 border-l-2 border-transparent"
+                  ? "bg-[#0F4C4B] text-[#FFFFFF] border-[#9CC7C5]"
+                  : "text-[#F5F1E8]/80 hover:text-[#FFFFFF] hover:bg-[#20322D] border-transparent"
               }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    active ? "text-[#D9B44A]" : "text-[#FAF7F2]/70"
+                  className={`h-[18px] w-[18px] shrink-0 ${
+                    active ? "text-[#FFFFFF]" : "text-[#9CC7C5]/80"
                   }`}
+                  strokeWidth={1.75}
                 />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge !== undefined && (
                 <span
-                  className={`px-1.5 py-0.5 text-[10px] font-bold rounded-[2px] tabular-nums shrink-0 ${
-                    item.badgeTone === "alert"
-                      ? "bg-[#8B3A2B] text-[#FAF7F2]"
-                      : "bg-[#D9B44A] text-[#16221F]"
+                  className={`px-1.5 py-0.5 text-[11px] font-semibold rounded tabular-nums shrink-0 ${
+                    item.badgeTone === "warning"
+                      ? "bg-[#B54708] text-[#FFFFFF]"
+                      : "bg-[#243631] text-[#F5F1E8]"
                   }`}
                 >
                   {item.badge}
@@ -456,25 +470,44 @@ export function AdminShell() {
         })}
       </nav>
 
-      <div className="p-4 border-t border-[#23342E] space-y-3">
-        <div className="bg-[#23342E]/80 border border-[#D9B44A]/25 rounded-[2px] px-3 py-2.5">
+      <div className="p-4 border-t border-[#243631] space-y-3">
+        <div className="bg-[#1D2D29] border border-[#2C423B] rounded px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-[#FAF7F2] truncate">
+            <span className="text-[12.5px] font-semibold text-[#F5F1E8] truncate">
               {adminUser.display_name || adminUser.username}
             </span>
-            <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#D9B44A] text-[#16221F] rounded-[2px] shrink-0">
+            <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#0F4C4B] text-[#F5F1E8] rounded shrink-0">
               {adminUser.role || "OWNER"}
             </span>
           </div>
-          <p className="text-[11px] text-[#FAF7F2]/65 mt-0.5 truncate">
-            {adminUser.username}
-          </p>
+          <div className="flex items-center justify-between gap-2 mt-1">
+            <p className="text-[11px] text-[#F5F1E8]/65 truncate">
+              {adminUser.username}
+            </p>
+            <span
+              className="inline-flex items-center gap-1 text-[10px] font-semibold shrink-0"
+              title={
+                adminUser.two_factor_enabled
+                  ? "2FA Active"
+                  : "2FA Not Configured"
+              }
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  adminUser.two_factor_enabled ? "bg-[#34D399]" : "bg-[#FBBF24]"
+                }`}
+              />
+              <span className="text-[#F5F1E8]/75">
+                {adminUser.two_factor_enabled ? "2FA" : "No 2FA"}
+              </span>
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 border border-[#FAF7F2]/20 hover:border-[#FAF7F2]/40 rounded-[2px] text-[12px] font-medium text-[#FAF7F2]/85 hover:text-[#FAF7F2]"
+            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 border border-[#F5F1E8]/20 hover:border-[#F5F1E8]/45 rounded text-[12px] font-medium text-[#F5F1E8]/85 hover:text-[#FFFFFF]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{isEn ? "Store" : "স্টোর"}</span>
@@ -482,10 +515,10 @@ export function AdminShell() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 bg-[#8B3A2B] hover:bg-[#6E2C20] rounded-[2px] text-[12px] font-semibold text-[#FAF7F2]"
+            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 bg-[#B42318] hover:bg-[#912018] rounded text-[12px] font-semibold text-[#FFFFFF] transition-colors"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>{isEn ? "Sign Out" : "লগ আউট"}</span>
+            <span>{isEn ? "Log Out" : "লগ আউট"}</span>
           </button>
         </div>
       </div>
@@ -493,77 +526,123 @@ export function AdminShell() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-104px)] bg-[#FAF7F2] text-[#1E2421] flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-[260px] shrink-0 border-r border-[#DFD8CA] print:hidden">
-        <div className="sticky top-[104px] h-[calc(100vh-104px)]">
-          {renderSidebarContent(false)}
-        </div>
+    <div
+      data-admin-console-shell="true"
+      className="min-h-screen bg-[#FFFBF4] text-[#16221F] flex overflow-x-clip"
+    >
+      {/* Desktop Fixed Pine Sidebar */}
+      <aside className="hidden lg:block w-[248px] shrink-0 border-r border-[#D8CEBD] print:hidden">
+        <div className="sticky top-0 h-screen">{renderSidebarContent(false)}</div>
       </aside>
 
-      {/* Mobile Slide-Over Drawer */}
+      {/* Mobile Slide-Over Sidebar Drawer */}
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-[70] lg:hidden flex print:hidden">
           <div
             className="fixed inset-0 bg-[#16221F]/60"
             onClick={() => setMobileDrawerOpen(false)}
           />
-          <div className="relative w-[280px] max-w-[85vw] h-full z-10 shadow-xl">
+          <div className="relative w-[272px] max-w-[85vw] h-full z-10 shadow-[0_12px_32px_rgba(22,34,31,0.18)]">
             {renderSidebarContent(true)}
           </div>
         </div>
       )}
 
-      {/* Main Content Area */}
+      {/* Workspace Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Top Bar */}
-        <header className="bg-[#FFFDF9] border-b border-[#DFD8CA] px-3 sm:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2.5 print:hidden">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Persistent Top Command Bar */}
+        <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#D8CEBD] px-3 sm:px-6 min-h-[56px] py-2 flex items-center justify-between gap-2 print:hidden">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label={isEn ? "Open navigation" : "মেনু খুলুন"}
-              className="lg:hidden h-9 w-9 flex items-center justify-center border border-[#DFD8CA] rounded-[2px] text-[#16221F] hover:bg-[#F3EFE6]"
+              className="lg:hidden h-10 w-10 shrink-0 flex items-center justify-center border border-[#D8CEBD] rounded text-[#16221F] hover:bg-[#FFFBF4]"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" strokeWidth={1.75} />
             </button>
-            <h1 className="text-[16px] sm:text-[18px] font-bold text-[#1E2421] truncate">
+            <h1 className="text-[16px] sm:text-[20px] font-semibold tracking-tight text-[#16221F] truncate">
               {activeNav?.label}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {/* Unread New-Order Counter Badge */}
-            <button
-              type="button"
-              data-admin-new-orders-badge="true"
-              onClick={() => {
-                setActiveTab("orders");
-                if (bannerOrder) {
-                  setInspectOrderId(bannerOrder.id);
-                }
-                markOrdersSeen();
-              }}
-              className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-[2px] border text-[11.5px] font-semibold tabular-nums transition-colors ${
-                unreadNewOrders > 0
-                  ? "bg-[#0F4C4B] border-[#0F4C4B] text-[#FFFBF4] hover:bg-[#16221F]"
-                  : "bg-[#FFFBF4] border-[#DFD8CA] text-[#16221F] hover:border-[#16221F]"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${
-                  unreadNewOrders > 0 ? "bg-[#FED90B]" : "bg-[#15803D]"
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Unread Orders Bell + Dropdown */}
+            <div className="relative" ref={bellMenuRef}>
+              <button
+                type="button"
+                data-admin-new-orders-badge="true"
+                onClick={() => setBellDropdownOpen((prev) => !prev)}
+                className={`h-9 sm:h-9 px-2.5 inline-flex items-center gap-1.5 rounded border text-[12px] font-semibold tabular-nums transition-colors ${
+                  unreadNewOrders > 0
+                    ? "bg-[#0F4C4B] border-[#0F4C4B] text-[#FFFFFF] hover:bg-[#0B3A39]"
+                    : "bg-[#FFFBF4] border-[#D8CEBD] text-[#16221F] hover:border-[#16221F]"
                 }`}
-              />
-              <span>
-                {isEn
-                  ? `New Orders (${unreadNewOrders})`
-                  : `নতুন অর্ডার (${unreadNewOrders})`}
-              </span>
-            </button>
+              >
+                <Bell className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span className="hidden md:inline">
+                  {isEn
+                    ? `New Orders (${unreadNewOrders})`
+                    : `নতুন অর্ডার (${unreadNewOrders})`}
+                </span>
+                <span className="md:hidden">{unreadNewOrders}</span>
+              </button>
 
-            {/* Browser Notification + Soft Chime Toggle */}
+              {bellDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-[300px] sm:w-[340px] bg-[#FFFFFF] border border-[#D8CEBD] rounded-md shadow-[0_12px_32px_rgba(22,34,31,0.12)] z-50 overflow-hidden">
+                  <div className="px-3.5 py-2.5 bg-[#FFFBF4] border-b border-[#D8CEBD] flex items-center justify-between">
+                    <span className="text-[12px] font-semibold text-[#16221F]">
+                      {isEn ? "Recent Orders" : "সাম্প্রতিক অর্ডার"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        markOrdersSeen();
+                        setBellDropdownOpen(false);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F4C4B] hover:underline"
+                    >
+                      <CheckCheck className="h-3.5 w-3.5" />
+                      <span>{isEn ? "Mark seen" : "দেখা হয়েছে"}</span>
+                    </button>
+                  </div>
+
+                  <div className="max-h-[280px] overflow-y-auto divide-y divide-[#D8CEBD]">
+                    {recentBellOrders.length === 0 ? (
+                      <p className="p-4 text-[12px] text-[#5B6561] text-center">
+                        {isEn ? "No recent orders." : "কোনো সাম্প্রতিক অর্ডার নেই।"}
+                      </p>
+                    ) : (
+                      recentBellOrders.map((o) => (
+                        <button
+                          key={o.id}
+                          type="button"
+                          onClick={() => handleJumpToOrder(o.id)}
+                          className="w-full text-left px-3.5 py-2.5 hover:bg-[#FFFBF4] transition-colors flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[12.5px] font-semibold text-[#16221F] tabular-nums">
+                              {o.order_code}{" "}
+                              <span className="font-normal text-[#5B6561]">
+                                · {o.customer_name}
+                              </span>
+                            </p>
+                            <p className="text-[11px] text-[#5B6561] truncate">
+                              {o.district} · {o.mobile}
+                            </p>
+                          </div>
+                          <span className="text-[12.5px] font-semibold text-[#0F4C4B] tabular-nums shrink-0">
+                            ৳{o.total_tk.toLocaleString()}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Alert Sound Toggle */}
             <button
               type="button"
               data-admin-alert-toggle="true"
@@ -571,40 +650,40 @@ export function AdminShell() {
               onClick={handleToggleAlerts}
               title={
                 isEn
-                  ? "Toggle browser notification and soft chime on new orders"
-                  : "নতুন অর্ডারে ব্রাউজার নোটিফিকেশন ও মৃদু সাউন্ড অ্যালার্ট চালু/বন্ধ করুন"
+                  ? "Toggle order alert sound & notification"
+                  : "অর্ডার সাউন্ড অ্যালার্ট চালু/বন্ধ"
               }
-              className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-[2px] border text-[11.5px] font-semibold transition-colors ${
+              className={`h-9 w-9 sm:w-auto sm:px-2.5 inline-flex items-center justify-center gap-1.5 rounded border text-[12px] font-medium transition-colors ${
                 alertsEnabled
-                  ? "bg-[#16221F] border-[#16221F] text-[#FAF7F2]"
-                  : "bg-[#FAF7F2] border-[#DFD8CA] text-[#555C56] hover:border-[#16221F] hover:text-[#16221F]"
+                  ? "bg-[#16221F] border-[#16221F] text-[#FFFFFF]"
+                  : "bg-[#FFFFFF] border-[#D8CEBD] text-[#5B6561] hover:border-[#16221F] hover:text-[#16221F]"
               }`}
             >
               {alertsEnabled ? (
-                <Bell className="h-3.5 w-3.5 text-[#FED90B]" />
+                <Bell className="h-4 w-4 text-[#9CC7C5]" strokeWidth={1.75} />
               ) : (
-                <BellOff className="h-3.5 w-3.5" />
+                <BellOff className="h-4 w-4" strokeWidth={1.75} />
               )}
-              <span className="hidden sm:inline">
+              <span className="hidden xl:inline">
                 {alertsEnabled
                   ? isEn
-                    ? "Alerts On"
-                    : "নোটিফিকেশন অ্যালার্ট চালু"
+                    ? "Sound On"
+                    : "সাউন্ড চালু"
                   : isEn
-                    ? "Alerts Off"
-                    : "নোটিফিকেশন অ্যালার্ট বন্ধ"}
+                    ? "Sound Off"
+                    : "সাউন্ড বন্ধ"}
               </span>
             </button>
 
-            {/* Locale Toggle */}
-            <div className="inline-flex items-center border border-[#DFD8CA] bg-[#FAF7F2] rounded-[2px] p-0.5 text-[11px] font-semibold">
+            {/* BN / EN Toggle */}
+            <div className="inline-flex items-center border border-[#D8CEBD] bg-[#FFFBF4] rounded p-0.5 text-[11.5px] font-semibold">
               <button
                 type="button"
                 onClick={() => setLocale("bn")}
-                className={`px-2 py-1 rounded-[2px] transition-colors ${
+                className={`h-7 px-2 rounded transition-colors ${
                   locale === "bn"
-                    ? "bg-[#16221F] text-[#FAF7F2]"
-                    : "text-[#555C56] hover:text-[#16221F]"
+                    ? "bg-[#16221F] text-[#FFFFFF]"
+                    : "text-[#5B6561] hover:text-[#16221F]"
                 }`}
               >
                 বাং
@@ -612,31 +691,42 @@ export function AdminShell() {
               <button
                 type="button"
                 onClick={() => setLocale("en")}
-                className={`px-2 py-1 rounded-[2px] transition-colors ${
+                className={`h-7 px-2 rounded transition-colors ${
                   locale === "en"
-                    ? "bg-[#16221F] text-[#FAF7F2]"
-                    : "text-[#555C56] hover:text-[#16221F]"
+                    ? "bg-[#16221F] text-[#FFFFFF]"
+                    : "text-[#5B6561] hover:text-[#16221F]"
                 }`}
               >
                 EN
               </button>
             </div>
+
+            {/* Always-Visible Top-Right Logout Button */}
+            <button
+              type="button"
+              data-admin-top-logout="true"
+              onClick={handleLogout}
+              className="h-9 px-2.5 sm:px-3.5 inline-flex items-center gap-1.5 rounded border border-[#16221F] bg-[#FFFFFF] text-[#16221F] hover:bg-[#B42318] hover:border-[#B42318] hover:text-[#FFFFFF] text-[12px] font-semibold transition-colors shrink-0"
+            >
+              <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+              <span>{isEn ? "Log Out" : "লগ আউট"}</span>
+            </button>
           </div>
         </header>
 
-        {/* Dismissible Live New-Order Alert Banner */}
+        {/* Dismissible Live New-Order Banner */}
         {bannerOrder && (
           <div
             role="status"
             data-admin-new-order-banner="true"
-            className="bg-[#0F4C4B] text-[#FFFBF4] border-b border-[#16221F] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 print:hidden"
+            className="bg-[#0F4C4B] text-[#FFFFFF] border-b border-[#16221F] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 print:hidden"
           >
             <div className="flex items-center gap-2 text-[12.5px] font-medium min-w-0">
-              <Bell className="h-4 w-4 text-[#FED90B] shrink-0" />
-              <p className="truncate">
+              <Bell className="h-4 w-4 text-[#9CC7C5] shrink-0" />
+              <p className="truncate tabular-nums">
                 {isEn
-                  ? `New order received: ${bannerOrder.order_code} — ${bannerOrder.customer_name} (৳${bannerOrder.total_tk.toLocaleString()})`
-                  : `নতুন অর্ডার এসেছে: ${bannerOrder.order_code} — ${bannerOrder.customer_name} (৳${bannerOrder.total_tk.toLocaleString()})`}
+                  ? `New order: ${bannerOrder.order_code} — ${bannerOrder.customer_name} (৳${bannerOrder.total_tk.toLocaleString()})`
+                  : `নতুন অর্ডার: ${bannerOrder.order_code} — ${bannerOrder.customer_name} (৳${bannerOrder.total_tk.toLocaleString()})`}
                 {bannerExtraCount > 0
                   ? isEn
                     ? ` +${bannerExtraCount} more`
@@ -647,21 +737,16 @@ export function AdminShell() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => {
-                  const targetId = bannerOrder.id;
-                  setActiveTab("orders");
-                  setInspectOrderId(targetId);
-                  markOrdersSeen();
-                }}
-                className="h-7 px-3 bg-[#FED90B] hover:bg-[#F2CE05] text-[#16221F] rounded-[2px] text-[11.5px] font-bold transition-colors"
+                onClick={() => handleJumpToOrder(bannerOrder.id)}
+                className="h-7 px-3 bg-[#FFFFFF] hover:bg-[#FFFBF4] text-[#16221F] rounded text-[11.5px] font-semibold transition-colors"
               >
-                {isEn ? "View" : "দেখুন"}
+                {isEn ? "Inspect" : "দেখুন"}
               </button>
               <button
                 type="button"
                 onClick={markOrdersSeen}
                 aria-label={isEn ? "Dismiss alert" : "বন্ধ করুন"}
-                className="h-7 w-7 inline-flex items-center justify-center rounded-[2px] text-[#FFFBF4]/80 hover:text-[#FFFBF4] hover:bg-[#16221F]/40"
+                className="h-7 w-7 inline-flex items-center justify-center rounded text-[#FFFFFF]/80 hover:text-[#FFFFFF] hover:bg-[#16221F]/40"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -670,10 +755,11 @@ export function AdminShell() {
         )}
 
         {/* Active Tab Viewport */}
-        <div className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <div className="flex-1 p-4 sm:p-6 max-w-[1360px] w-full mx-auto">
           {activeTab === "overview" && (
             <AdminOverviewTab
               onNavigate={(tab) => setActiveTab(tab)}
+              onInspectOrder={handleJumpToOrder}
               onBadgesRefresh={refreshBadges}
             />
           )}
@@ -691,12 +777,12 @@ export function AdminShell() {
             <AdminProductsTab onRefreshStats={refreshBadges} />
           )}
           {activeTab === "customers" && <AdminCustomersTab />}
-          {activeTab === "carts" && <AdminCartsTab />}
-          {activeTab === "messages" && (
-            <AdminMessagesTab onRefreshStats={refreshBadges} />
+          {activeTab === "settings" && (
+            <AdminSettingsTab
+              adminUser={adminUser}
+              onAdminUserRefresh={refreshAdminProfile}
+            />
           )}
-          {activeTab === "logs" && <AdminLogsTab />}
-          {activeTab === "settings" && <AdminSettingsTab />}
         </div>
       </div>
     </div>

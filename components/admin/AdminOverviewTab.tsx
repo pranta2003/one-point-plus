@@ -3,12 +3,11 @@
 import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   Banknote,
-  MessageSquare,
+  Clock,
   RefreshCw,
-  ShieldAlert,
   ShoppingBag,
-  ShoppingCart,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -19,11 +18,45 @@ import type { AdminSection } from "./AdminShell";
 
 interface AdminOverviewTabProps {
   onNavigate: (tab: AdminSection) => void;
+  onInspectOrder?: (orderId: string) => void;
   onBadgesRefresh?: () => void;
+}
+
+function getCanonicalStatusMeta(status: string, isEn: boolean) {
+  const s = status.toLowerCase();
+  if (s === "new" || s === "pending") {
+    return {
+      label: isEn ? "PENDING" : "পেন্ডিং",
+      cls: "bg-[#FEF0C7] text-[#B54708] border-[#F7D68E]",
+    };
+  }
+  if (s === "confirmed" || s === "packed") {
+    return {
+      label: isEn ? "CONFIRMED" : "কনফার্মড",
+      cls: "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]",
+    };
+  }
+  if (s === "shipped") {
+    return {
+      label: isEn ? "SHIPPED" : "শিপড",
+      cls: "bg-[#E6F4F1] text-[#0F4C4B] border-[#A7D7D2]",
+    };
+  }
+  if (s === "delivered") {
+    return {
+      label: isEn ? "DELIVERED" : "ডেলিভার্ড",
+      cls: "bg-[#DCFCE7] text-[#067647] border-[#86EFAC]",
+    };
+  }
+  return {
+    label: isEn ? "CANCELLED" : "বাতিল",
+    cls: "bg-[#FEE2E2] text-[#B42318] border-[#FCA5A5]",
+  };
 }
 
 export function AdminOverviewTab({
   onNavigate,
+  onInspectOrder,
   onBadgesRefresh,
 }: AdminOverviewTabProps) {
   const { locale } = useStore();
@@ -33,18 +66,19 @@ export function AdminOverviewTab({
   const [recentOrders, setRecentOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [hoveredDay, setHoveredDay] = useState<number | null>(null);
 
   const loadData = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [ov, ordRes] = await Promise.all([
-        adminApi.getOverview(),
-        adminApi.getOrders({ limit: 6, page: 1 }),
-      ]);
+      const ov = await adminApi.getOverview();
       setOverview(ov);
-      setRecentOrders(ordRes.items);
+      if (Array.isArray(ov.recent_orders) && ov.recent_orders.length > 0) {
+        setRecentOrders(ov.recent_orders);
+      } else {
+        const ordRes = await adminApi.getOrders({ limit: 8, page: 1 });
+        setRecentOrders(ordRes.items);
+      }
       onBadgesRefresh?.();
     } catch (err) {
       setError(
@@ -65,7 +99,7 @@ export function AdminOverviewTab({
 
   if (loading && !overview) {
     return (
-      <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-10 text-center text-[13px] text-[#555C56]">
+      <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-10 text-center text-[13px] text-[#5B6561]">
         {isEn ? "Loading business metrics..." : "ব্যবসায়িক তথ্য লোড হচ্ছে..."}
       </div>
     );
@@ -73,12 +107,12 @@ export function AdminOverviewTab({
 
   if (error && !overview) {
     return (
-      <div className="bg-[#FFFDF9] border border-[#8B3A2B]/40 rounded-[2px] p-6 space-y-3">
-        <p className="text-[13px] font-semibold text-[#8B3A2B]">{error}</p>
+      <div className="bg-[#FFFFFF] border border-[#FCA5A5] rounded-md p-6 space-y-3">
+        <p className="text-[13px] font-semibold text-[#B42318]">{error}</p>
         <button
           type="button"
           onClick={loadData}
-          className="h-9 px-4 bg-[#16221F] text-[#FAF7F2] text-[12px] font-semibold rounded-[2px]"
+          className="h-9 px-4 bg-[#0F4C4B] text-[#FFFFFF] text-[12px] font-semibold rounded"
         >
           {isEn ? "Retry" : "আবার চেষ্টা করুন"}
         </button>
@@ -88,376 +122,310 @@ export function AdminOverviewTab({
 
   if (!overview) return null;
 
-  const series = overview.daily_revenue_14d || [];
-  const maxRevenue = Math.max(1, ...series.map((d) => d.revenue));
-  const chartWidth = 680;
-  const chartHeight = 180;
-  const barGap = 6;
-  const barWidth = series.length > 0 ? (chartWidth - barGap * (series.length - 1)) / series.length : 30;
-
-  const statusEntries = Object.entries(overview.order_counts_by_status || {});
+  const totalRevenue =
+    overview.total_revenue_tk ??
+    overview.revenue.total_tk ??
+    overview.revenue.last_30d_tk;
+  const pendingOrders =
+    overview.pending_orders ??
+    (overview.order_counts_by_status?.new || 0) +
+      (overview.order_counts_by_status?.pending || 0);
+  const codDue =
+    overview.cod_due_tk ?? overview.revenue.pending_cod_collectible_tk;
 
   return (
     <div className="space-y-6">
-      {/* Header row */}
+      {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[18px] font-bold text-[#1E2421]">
-            {isEn ? "Executive Snapshot" : "ব্যবসায়িক সারসংক্ষেপ"}
+          <h2 className="text-[16px] font-semibold text-[#16221F]">
+            {isEn ? "Daily Operations Snapshot" : "দৈনিক অপারেশনস সারসংক্ষেপ"}
           </h2>
-          <p className="text-[12px] text-[#555C56]">
+          <p className="text-[12.5px] text-[#5B6561]">
             {isEn
-              ? "Live revenue, fulfillment, cart recovery, and inventory health"
-              : "লাইভ বিক্রি, অর্ডার, কার্ট ও স্টকের অবস্থা"}
+              ? "Live revenue, pending dispatch actions, COD due, and customer ledger"
+              : "লাইভ বিক্রি, পেন্ডিং অর্ডার, বকেয়া COD এবং গ্রাহক তথ্য"}
           </p>
         </div>
         <button
           type="button"
           onClick={loadData}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[12px] font-semibold text-[#1E2421]"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[12px] font-semibold text-[#16221F]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+            strokeWidth={1.75}
+          />
           <span>{isEn ? "Refresh" : "রিফ্রেশ"}</span>
         </button>
       </div>
 
-      {/* Primary KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-4 space-y-2">
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#555C56]">
-            <span>{isEn ? "Revenue (Today / 7d / 30d)" : "বিক্রি (আজ / ৭ দিন / ৩০ দিন)"}</span>
-            <TrendingUp className="h-4 w-4 text-[#16221F]" />
+      {/* Strictly 4 Clean KPI Cards */}
+      <div
+        data-admin-kpi-grid="true"
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+      >
+        <div
+          data-admin-kpi-card="revenue"
+          className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-2"
+        >
+          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+            <span>{isEn ? "Total Revenue" : "মোট বিক্রি"}</span>
+            <TrendingUp className="h-4 w-4 text-[#0F4C4B]" strokeWidth={1.75} />
           </div>
-          <p className="text-[22px] font-bold text-[#1E2421] tabular-nums">
-            ৳{overview.revenue.today_tk.toLocaleString()}
+          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
+            ৳{totalRevenue.toLocaleString()}
           </p>
-          <p className="text-[11px] text-[#555C56] tabular-nums">
-            7d: ৳{overview.revenue.last_7d_tk.toLocaleString()} · 30d: ৳
+          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+            {isEn ? "Today:" : "আজ:"} ৳
+            {overview.revenue.today_tk.toLocaleString()} · 30d: ৳
             {overview.revenue.last_30d_tk.toLocaleString()}
           </p>
         </div>
 
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-4 space-y-2">
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#555C56]">
-            <span>{isEn ? "Pending COD Collectible" : "বকেয়া COD কালেকশন"}</span>
-            <Banknote className="h-4 w-4 text-[#D9B44A]" />
+        <button
+          type="button"
+          data-admin-kpi-card="pending"
+          onClick={() => onNavigate("orders")}
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#0F4C4B] rounded-md p-5 space-y-2 transition-colors"
+        >
+          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+            <span>{isEn ? "Pending Orders" : "পেন্ডিং অর্ডার"}</span>
+            <Clock className="h-4 w-4 text-[#B54708]" strokeWidth={1.75} />
           </div>
-          <p className="text-[22px] font-bold text-[#1E2421] tabular-nums">
-            ৳{overview.revenue.pending_cod_collectible_tk.toLocaleString()}
+          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
+            {pendingOrders}
           </p>
-          <p className="text-[11px] text-[#555C56] tabular-nums">
-            {isEn ? "Delivered Total:" : "ডেলিভারড মোট:"} ৳
+          <p className="text-[11.5px] text-[#B54708] font-medium">
+            {isEn ? "Awaiting confirmation →" : "কনফার্মেশনের অপেক্ষায় →"}
+          </p>
+        </button>
+
+        <div
+          data-admin-kpi-card="cod"
+          className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-2"
+        >
+          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+            <span>{isEn ? "COD Due" : "বকেয়া COD"}</span>
+            <Banknote className="h-4 w-4 text-[#0F4C4B]" strokeWidth={1.75} />
+          </div>
+          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
+            ৳{codDue.toLocaleString()}
+          </p>
+          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+            {isEn ? "Delivered:" : "ডেলিভার্ড:"} ৳
             {overview.revenue.delivered_tk.toLocaleString()}
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => onNavigate("carts")}
-          className="text-left bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] p-4 space-y-2 transition-colors"
+          data-admin-kpi-card="customers"
+          onClick={() => onNavigate("customers")}
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#0F4C4B] rounded-md p-5 space-y-2 transition-colors"
         >
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#555C56]">
-            <span>{isEn ? "Active & Abandoned Carts" : "সক্রিয় ও পরিত্যক্ত কার্ট"}</span>
-            <ShoppingCart className="h-4 w-4 text-[#16221F]" />
+          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+            <span>{isEn ? "Total Customers" : "মোট গ্রাহক"}</span>
+            <Users className="h-4 w-4 text-[#0F4C4B]" strokeWidth={1.75} />
           </div>
-          <p className="text-[22px] font-bold text-[#1E2421] tabular-nums">
-            {overview.carts.active_count} / {overview.carts.abandoned_count}
-          </p>
-          <p className="text-[11px] text-[#8B3A2B] font-medium tabular-nums">
-            {isEn ? "Abandoned value:" : "পরিত্যক্ত মূল্য:"} ৳
-            {overview.carts.abandoned_value_tk.toLocaleString()}
-          </p>
-        </button>
-
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-4 space-y-2">
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#555C56]">
-            <span>{isEn ? "Customers & Operations" : "গ্রাহক ও অপারেশনস"}</span>
-            <Users className="h-4 w-4 text-[#16221F]" />
-          </div>
-          <p className="text-[22px] font-bold text-[#1E2421] tabular-nums">
+          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
             {overview.total_customers.toLocaleString()}
           </p>
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
-            <button
-              type="button"
-              onClick={() => onNavigate("messages")}
-              className="inline-flex items-center gap-1 text-[#16221F] hover:underline font-medium"
-            >
-              <MessageSquare className="h-3 w-3" />
-              <span>
-                {overview.unread_open_messages} {isEn ? "open" : "খোলা বার্তা"}
+          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+            {overview.low_stock_count > 0 ? (
+              <span className="text-[#B54708] font-medium">
+                {overview.low_stock_count}{" "}
+                {isEn ? "low-stock SKUs" : "টি কম স্টক"}
               </span>
-            </button>
-            <span className="text-[#DFD8CA]">|</span>
-            <button
-              type="button"
-              onClick={() => onNavigate("products")}
-              className="inline-flex items-center gap-1 text-[#8B3A2B] hover:underline font-medium"
-            >
-              <AlertTriangle className="h-3 w-3" />
-              <span>
-                {overview.low_stock_count} {isEn ? "low stock" : "কম স্টক"}
-              </span>
-            </button>
-            <span className="text-[#DFD8CA]">|</span>
-            <button
-              type="button"
-              onClick={() => onNavigate("logs")}
-              className="inline-flex items-center gap-1 text-[#555C56] hover:underline font-medium"
-            >
-              <ShieldAlert className="h-3 w-3" />
-              <span>
-                {overview.guardrail_blocked_chat_count} {isEn ? "blocked" : "ব্লকড"}
-              </span>
-            </button>
-          </div>
-        </div>
+            ) : isEn ? (
+              "All SKUs healthy"
+            ) : (
+              "সব পণ্যের স্টক ঠিক আছে"
+            )}
+          </p>
+        </button>
       </div>
 
-      {/* Orders by Status Strip */}
-      <div className="bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#1E2421]">
-            {isEn ? "Orders by Status" : "স্ট্যাটাস অনুযায়ী অর্ডার"}
-          </h3>
-          <button
-            type="button"
-            onClick={() => onNavigate("orders")}
-            className="text-[12px] font-semibold text-[#16221F] hover:underline"
-          >
-            {isEn ? "Manage Orders →" : "অর্ডার দেখুন →"}
-          </button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-          {statusEntries.map(([status, count]) => (
-            <div
-              key={status}
-              className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] px-3 py-2"
-            >
-              <p className="text-[11px] uppercase tracking-wider text-[#555C56] font-semibold">
-                {status}
-              </p>
-              <p className="text-[18px] font-bold text-[#1E2421] tabular-nums mt-0.5">
-                {count}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* 14-Day Revenue Chart + Top Products */}
+      {/* Pending & Recent Orders Action Table + Compact Top Products */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-[15px] font-bold text-[#1E2421]">
-                {isEn ? "14-Day Daily Revenue" : "গত ১৪ দিনের দৈনিক বিক্রি"}
-              </h3>
-              <p className="text-[12px] text-[#555C56]">
-                {hoveredDay !== null && series[hoveredDay]
-                  ? `${series[hoveredDay].date}: ৳${series[hoveredDay].revenue.toLocaleString()} (${series[hoveredDay].orders} ${isEn ? "orders" : "টি অর্ডার"})`
-                  : isEn
-                    ? "Hover any bar for daily breakdown"
-                    : "বিস্তারিত দেখতে বারে মাউস রাখুন"}
-              </p>
-            </div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-1 bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] text-[#555C56]">
-              BDT (৳)
-            </span>
-          </div>
-
-          <div className="w-full overflow-x-auto" data-lenis-prevent>
-            <svg
-              viewBox={`0 0 ${chartWidth} ${chartHeight + 28}`}
-              className="w-full min-w-[460px] h-auto"
-              role="img"
-              aria-label={isEn ? "14-day revenue chart" : "১৪ দিনের বিক্রির চার্ট"}
-            >
-              {[0.25, 0.5, 0.75, 1].map((ratio) => {
-                const y = chartHeight - ratio * (chartHeight - 16);
-                return (
-                  <line
-                    key={ratio}
-                    x1={0}
-                    y1={y}
-                    x2={chartWidth}
-                    y2={y}
-                    stroke="#DFD8CA"
-                    strokeDasharray="3 3"
-                    strokeWidth={1}
-                  />
-                );
-              })}
-
-              {series.map((d, idx) => {
-                const h = Math.max(4, (d.revenue / maxRevenue) * (chartHeight - 20));
-                const x = idx * (barWidth + barGap);
-                const y = chartHeight - h;
-                const isHovered = hoveredDay === idx;
-                return (
-                  <g
-                    key={d.date}
-                    onMouseEnter={() => setHoveredDay(idx)}
-                    onMouseLeave={() => setHoveredDay(null)}
-                    className="cursor-pointer"
-                  >
-                    <rect
-                      x={x}
-                      y={y}
-                      width={barWidth}
-                      height={h}
-                      rx={2}
-                      fill={isHovered ? "#D9B44A" : d.revenue > 0 ? "#16221F" : "#DFD8CA"}
-                    />
-                    <text
-                      x={x + barWidth / 2}
-                      y={chartHeight + 18}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fill="#555C56"
-                    >
-                      {d.date.slice(5)}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-        </div>
-
-        {/* Top Products */}
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-5 space-y-3">
-          <h3 className="text-[15px] font-bold text-[#1E2421]">
-            {isEn ? "Top Selling Products" : "সর্বাধিক বিক্রিত পণ্য"}
-          </h3>
-          {overview.top_products.length === 0 ? (
-            <p className="text-[12px] text-[#555C56] py-6 text-center">
-              {isEn ? "No sales recorded yet." : "এখনো কোনো বিক্রির তথ্য নেই।"}
-            </p>
-          ) : (
-            <div className="divide-y divide-[#DFD8CA]">
-              {overview.top_products.map((tp, idx) => (
-                <div
-                  key={tp.product_id}
-                  className="py-2.5 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#1E2421] truncate">
-                      {idx + 1}. {isEn ? tp.name_en : tp.name_bn || tp.name_en}
-                    </p>
-                    <p className="text-[11px] text-[#555C56] tabular-nums">
-                      {tp.qty_sold} {isEn ? "units sold" : "টি বিক্রি"}
-                    </p>
-                  </div>
-                  <span className="text-[13px] font-bold text-[#16221F] tabular-nums shrink-0">
-                    ৳{tp.revenue_tk.toLocaleString()}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Low Stock Quick List & Recent Orders */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[15px] font-bold text-[#1E2421] flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-[#8B3A2B]" />
-              <span>{isEn ? "Low-Stock SKUs" : "কম স্টক ভ্যারিয়েন্ট"}</span>
-            </h3>
-            <button
-              type="button"
-              onClick={() => onNavigate("products")}
-              className="text-[12px] font-semibold text-[#16221F] hover:underline"
-            >
-              {isEn ? "Open Inventory →" : "ইনভেন্টরি দেখুন →"}
-            </button>
-          </div>
-          {overview.low_stock_variants.length === 0 ? (
-            <p className="text-[12px] text-[#555C56] py-6 text-center">
-              {isEn ? "All active SKUs are well-stocked." : "সকল সক্রিয় পণ্যের স্টক পর্যাপ্ত আছে।"}
-            </p>
-          ) : (
-            <div className="overflow-x-auto" data-lenis-prevent>
-              <table className="w-full text-left text-[12px]">
-                <thead className="border-b border-[#DFD8CA] text-[#555C56]">
-                  <tr>
-                    <th className="py-2 pr-2 font-semibold">{isEn ? "Product" : "পণ্য"}</th>
-                    <th className="py-2 px-2 font-semibold">{isEn ? "Size" : "সাইজ"}</th>
-                    <th className="py-2 pl-2 font-semibold text-right">{isEn ? "Stock" : "স্টক"}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DFD8CA]">
-                  {overview.low_stock_variants.slice(0, 6).map((v) => (
-                    <tr key={v.id}>
-                      <td className="py-2 pr-2 font-medium text-[#1E2421]">
-                        {isEn ? v.product_name_en : v.product_name_bn || v.product_name_en}
-                      </td>
-                      <td className="py-2 px-2 text-[#555C56]">{v.size}</td>
-                      <td className="py-2 pl-2 text-right font-bold text-[#8B3A2B] tabular-nums">
-                        {v.stock_qty} / {v.low_stock_threshold}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[15px] font-bold text-[#1E2421] flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4 text-[#16221F]" />
-              <span>{isEn ? "Recent Orders" : "সাম্প্রতিক অর্ডার"}</span>
+        <div className="lg:col-span-2 bg-[#FFFFFF] border border-[#D8CEBD] rounded-md overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#D8CEBD] flex items-center justify-between gap-2">
+            <h3 className="text-[15px] font-semibold text-[#16221F] flex items-center gap-2">
+              <ShoppingBag
+                className="h-4 w-4 text-[#0F4C4B]"
+                strokeWidth={1.75}
+              />
+              <span>
+                {isEn
+                  ? "Pending & Recent Orders"
+                  : "পেন্ডিং ও সাম্প্রতিক অর্ডার"}
+              </span>
             </h3>
             <button
               type="button"
               onClick={() => onNavigate("orders")}
-              className="text-[12px] font-semibold text-[#16221F] hover:underline"
+              className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0F4C4B] hover:underline"
             >
-              {isEn ? "All Orders →" : "সব অর্ডার →"}
+              <span>{isEn ? "All Orders" : "সব অর্ডার"}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
+
           {recentOrders.length === 0 ? (
-            <p className="text-[12px] text-[#555C56] py-6 text-center">
-              {isEn ? "No orders yet." : "এখনো কোনো অর্ডার আসেনি।"}
+            <p className="p-8 text-center text-[13px] text-[#5B6561]">
+              {isEn ? "No orders placed yet." : "এখনো কোনো অর্ডার আসেনি।"}
             </p>
           ) : (
-            <div className="overflow-x-auto" data-lenis-prevent>
-              <table className="w-full text-left text-[12px]">
-                <thead className="border-b border-[#DFD8CA] text-[#555C56]">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[13px] min-w-[560px]">
+                <thead className="bg-[#FFFBF4] border-b border-[#D8CEBD] text-[#5B6561] text-[11px] uppercase tracking-[0.06em]">
                   <tr>
-                    <th className="py-2 pr-2 font-semibold">{isEn ? "Order" : "অর্ডার"}</th>
-                    <th className="py-2 px-2 font-semibold">{isEn ? "Customer" : "গ্রাহক"}</th>
-                    <th className="py-2 px-2 font-semibold">{isEn ? "Status" : "স্ট্যাটাস"}</th>
-                    <th className="py-2 pl-2 font-semibold text-right">{isEn ? "Total" : "মোট"}</th>
+                    <th className="py-2.5 px-4 font-semibold">
+                      {isEn ? "Order" : "অর্ডার"}
+                    </th>
+                    <th className="py-2.5 px-4 font-semibold">
+                      {isEn ? "Customer" : "গ্রাহক"}
+                    </th>
+                    <th className="py-2.5 px-4 font-semibold">
+                      {isEn ? "Status" : "স্ট্যাটাস"}
+                    </th>
+                    <th className="py-2.5 px-4 font-semibold text-right">
+                      {isEn ? "Total" : "মোট"}
+                    </th>
+                    <th className="py-2.5 px-4 font-semibold text-right">
+                      {isEn ? "Action" : "অ্যাকশন"}
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DFD8CA]">
-                  {recentOrders.map((o) => (
-                    <tr key={o.id}>
-                      <td className="py-2 pr-2 font-semibold text-[#16221F] tabular-nums">
-                        {o.order_code}
-                      </td>
-                      <td className="py-2 px-2 text-[#1E2421] truncate max-w-[140px]">
-                        {o.customer_name}
-                      </td>
-                      <td className="py-2 px-2">
-                        <span className="px-1.5 py-0.5 text-[10px] font-semibold uppercase bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px]">
-                          {o.status}
-                        </span>
-                      </td>
-                      <td className="py-2 pl-2 text-right font-semibold tabular-nums">
-                        ৳{o.total_tk.toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
+                <tbody className="divide-y divide-[#D8CEBD]">
+                  {recentOrders.map((o) => {
+                    const meta = getCanonicalStatusMeta(o.status, isEn);
+                    return (
+                      <tr key={o.id} className="hover:bg-[#FFFBF4]">
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <p className="font-semibold text-[#16221F] tabular-nums">
+                            {o.order_code}
+                          </p>
+                          <p className="text-[11px] text-[#5B6561] tabular-nums">
+                            {new Date(o.created_at).toLocaleDateString(
+                              isEn ? "en-GB" : "bn-BD",
+                              { day: "2-digit", month: "short" }
+                            )}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-medium text-[#16221F] truncate max-w-[180px]">
+                            {o.customer_name}
+                          </p>
+                          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+                            {o.mobile} · {o.district}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <span
+                            className={`inline-flex px-2 py-0.5 text-[11px] font-semibold rounded border ${meta.cls}`}
+                          >
+                            {meta.label}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <p className="font-semibold text-[#16221F] tabular-nums">
+                            ৳{o.total_tk.toLocaleString()}
+                          </p>
+                          {o.delivery_charge_tk === 0 && (
+                            <span className="text-[10.5px] font-medium text-[#0F4C4B]">
+                              {isEn ? "Free Delivery" : "ফ্রি ডেলিভারি"}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onInspectOrder
+                                ? onInspectOrder(o.id)
+                                : onNavigate("orders")
+                            }
+                            className="h-8 px-3 bg-[#FFFBF4] border border-[#D8CEBD] hover:border-[#0F4C4B] hover:text-[#0F4C4B] rounded text-[12px] font-semibold text-[#16221F] transition-colors"
+                          >
+                            {isEn ? "Inspect" : "দেখুন"}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
+            </div>
+          )}
+        </div>
+
+        {/* Right Column: Compact Top Products + Low Stock Callout */}
+        <div className="space-y-5">
+          <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-3">
+            <h3 className="text-[15px] font-semibold text-[#16221F]">
+              {isEn ? "Top Selling Products" : "সর্বাধিক বিক্রিত পণ্য"}
+            </h3>
+            {overview.top_products.length === 0 ? (
+              <p className="text-[12.5px] text-[#5B6561] py-4 text-center">
+                {isEn ? "No sales recorded yet." : "এখনো বিক্রির তথ্য নেই।"}
+              </p>
+            ) : (
+              <div className="divide-y divide-[#D8CEBD]">
+                {overview.top_products.map((tp, idx) => (
+                  <div
+                    key={tp.product_id}
+                    className="py-2.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-medium text-[#16221F] truncate">
+                        {idx + 1}.{" "}
+                        {isEn ? tp.name_en : tp.name_bn || tp.name_en}
+                      </p>
+                      <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+                        {tp.qty_sold} {isEn ? "sold" : "টি বিক্রি"}
+                      </p>
+                    </div>
+                    <span className="text-[13px] font-semibold text-[#0F4C4B] tabular-nums shrink-0">
+                      ৳{tp.revenue_tk.toLocaleString()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {overview.low_stock_variants.length > 0 && (
+            <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[14px] font-semibold text-[#16221F] flex items-center gap-1.5">
+                  <AlertTriangle className="h-4 w-4 text-[#B54708]" />
+                  <span>{isEn ? "Low Stock Alert" : "কম স্টক সতর্কতা"}</span>
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("products")}
+                  className="text-[11.5px] font-semibold text-[#0F4C4B] hover:underline"
+                >
+                  {isEn ? "Restock →" : "স্টক দেখুন →"}
+                </button>
+              </div>
+              <div className="divide-y divide-[#D8CEBD] text-[12px]">
+                {overview.low_stock_variants.slice(0, 4).map((v) => (
+                  <div
+                    key={v.id}
+                    className="py-2 flex items-center justify-between gap-2"
+                  >
+                    <span className="truncate text-[#16221F]">
+                      {isEn ? v.product_name_en : v.product_name_bn} ({v.size})
+                    </span>
+                    <span className="font-semibold text-[#B42318] tabular-nums shrink-0">
+                      {v.stock_qty}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

@@ -10,6 +10,7 @@ import {
   Printer,
   RefreshCw,
   Search,
+  Truck,
   X,
 } from "lucide-react";
 import { adminApi } from "@/lib/adminApi";
@@ -17,7 +18,6 @@ import { formatAdminVariant, formatOrderForPathao } from "@/lib/adminAlerts";
 import type {
   AdminOrder,
   AdminOrderDetailResponse,
-  AdminOrderStatus,
   AdminPaymentMethod,
   AdminPaymentStatus,
 } from "@/types/admin";
@@ -32,29 +32,57 @@ interface AdminOrdersTabProps {
   liveOrdersVersion?: number;
 }
 
-const ORDER_STATUSES: AdminOrderStatus[] = [
-  "new",
-  "pending",
-  "confirmed",
-  "packed",
-  "shipped",
-  "delivered",
-  "cancelled",
-  "returned",
+type CanonicalOrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "SHIPPED"
+  | "DELIVERED"
+  | "CANCELLED";
+
+const CANONICAL_STATUSES: CanonicalOrderStatus[] = [
+  "PENDING",
+  "CONFIRMED",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
 ];
 
-function getStatusLabel(status: AdminOrderStatus, isEn: boolean): string {
-  const labels: Record<AdminOrderStatus, { en: string; bn: string }> = {
-    new: { en: "New", bn: "নতুন" },
-    pending: { en: "Pending", bn: "পেন্ডিং" },
-    confirmed: { en: "Confirmed", bn: "নিশ্চিত" },
-    packed: { en: "Processing", bn: "প্রসেসিং" },
-    shipped: { en: "Shipped", bn: "শিপড" },
-    delivered: { en: "Delivered", bn: "ডেলিভারড" },
-    cancelled: { en: "Cancelled", bn: "বাতিল" },
-    returned: { en: "Returned", bn: "রিটার্নড" },
+function toCanonicalStatus(raw: string): CanonicalOrderStatus {
+  const s = raw.toLowerCase();
+  if (s === "new" || s === "pending") return "PENDING";
+  if (s === "confirmed" || s === "packed") return "CONFIRMED";
+  if (s === "shipped") return "SHIPPED";
+  if (s === "delivered") return "DELIVERED";
+  return "CANCELLED";
+}
+
+function getCanonicalStatusLabel(
+  status: CanonicalOrderStatus,
+  isEn: boolean
+): string {
+  const map: Record<CanonicalOrderStatus, { en: string; bn: string }> = {
+    PENDING: { en: "Pending", bn: "পেন্ডিং" },
+    CONFIRMED: { en: "Confirmed", bn: "কনফার্মড" },
+    SHIPPED: { en: "Shipped", bn: "শিপড" },
+    DELIVERED: { en: "Delivered", bn: "ডেলিভার্ড" },
+    CANCELLED: { en: "Cancelled", bn: "বাতিল" },
   };
-  return isEn ? labels[status].en : labels[status].bn;
+  return isEn ? map[status].en : map[status].bn;
+}
+
+function getStatusSelectClasses(status: CanonicalOrderStatus): string {
+  switch (status) {
+    case "PENDING":
+      return "bg-[#FEF0C7] border-[#F7D68E] text-[#B54708]";
+    case "CONFIRMED":
+      return "bg-[#E0F2FE] border-[#BAE6FD] text-[#075985]";
+    case "SHIPPED":
+      return "bg-[#E6F4F1] border-[#A7D7D2] text-[#0F4C4B]";
+    case "DELIVERED":
+      return "bg-[#DCFCE7] border-[#86EFAC] text-[#067647]";
+    case "CANCELLED":
+      return "bg-[#FEE2E2] border-[#FCA5A5] text-[#B42318]";
+  }
 }
 
 const PAYMENT_STATUSES: AdminPaymentStatus[] = [
@@ -62,22 +90,30 @@ const PAYMENT_STATUSES: AdminPaymentStatus[] = [
   "pending",
   "paid",
   "partial",
+  "verification_pending",
   "refunded",
   "failed",
   "cancelled",
-  "verification_pending",
 ];
 
 const PAYMENT_METHODS: AdminPaymentMethod[] = [
   "cod",
-  "sslcommerz",
   "bkash",
   "nagad",
   "rocket",
+  "sslcommerz",
   "bank",
 ];
 
-const COURIERS = ["Pathao", "Steadfast", "RedX", "Sundarban", "Other"];
+const COURIER_STATUSES = [
+  "",
+  "Ready for Pickup",
+  "Picked Up",
+  "In Transit",
+  "Out for Delivery",
+  "Delivered",
+  "Returned",
+];
 
 export function AdminOrdersTab({
   onRefreshStats,
@@ -100,30 +136,39 @@ export function AdminOrdersTab({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("");
-  const [areaFilter, setAreaFilter] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
   const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  // Order Detail Modal state
+  const [modalOpen, setModalOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<AdminOrderDetailResponse | null>(null);
 
-  // Editable drawer fields
-  const [editStatus, setEditStatus] = useState<AdminOrderStatus>("new");
+  // Fulfillment fields
+  const [editStatus, setEditStatus] = useState<CanonicalOrderStatus>("PENDING");
   const [editPaymentStatus, setEditPaymentStatus] =
     useState<AdminPaymentStatus>("unpaid");
   const [editPaymentMethod, setEditPaymentMethod] =
     useState<AdminPaymentMethod>("cod");
-  const [editCourier, setEditCourier] = useState("");
-  const [editTracking, setEditTracking] = useState("");
   const [editQuotedSubtotal, setEditQuotedSubtotal] = useState("");
   const [editQuoteNote, setEditQuoteNote] = useState("");
   const [editInternalNote, setEditInternalNote] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [orderSaveMsg, setOrderSaveMsg] = useState<string | null>(null);
+
+  // Pathao Dispatch Box fields
+  const [courierName, setCourierName] = useState("Pathao");
+  const [consignmentId, setConsignmentId] = useState("");
+  const [courierStatus, setCourierStatus] = useState("");
+  const [parcelWeightKg, setParcelWeightKg] = useState("0.5");
+  const [pathaoCityId, setPathaoCityId] = useState("");
+  const [pathaoZoneId, setPathaoZoneId] = useState("");
+  const [pathaoAreaId, setPathaoAreaId] = useState("");
+  const [savingCourier, setSavingCourier] = useState(false);
+  const [courierSaveMsg, setCourierSaveMsg] = useState<string | null>(null);
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -132,7 +177,6 @@ export function AdminOrdersTab({
       const res = await adminApi.getOrders({
         status: statusFilter || undefined,
         payment_status: paymentFilter || undefined,
-        area: areaFilter || undefined,
         q: search.trim() || undefined,
         from: fromDate || undefined,
         to: toDate || undefined,
@@ -153,35 +197,25 @@ export function AdminOrdersTab({
     } finally {
       setLoading(false);
     }
-  }, [
-    statusFilter,
-    paymentFilter,
-    areaFilter,
-    search,
-    fromDate,
-    toDate,
-    page,
-    isEn,
-  ]);
+  }, [statusFilter, paymentFilter, search, fromDate, toDate, page, isEn]);
 
   useEffect(() => {
     loadOrders();
   }, [loadOrders, liveOrdersVersion]);
 
-  const openOrderDrawer = useCallback(
+  const openOrderModal = useCallback(
     async (orderId: string) => {
-      setDrawerOpen(true);
+      setModalOpen(true);
       setDetailLoading(true);
-      setSaveMessage(null);
+      setOrderSaveMsg(null);
+      setCourierSaveMsg(null);
       try {
         const data = await adminApi.getOrderDetail(orderId);
         setDetail(data);
         const o = data.order;
-        setEditStatus(o.status);
+        setEditStatus(toCanonicalStatus(o.status));
         setEditPaymentStatus(o.payment_status);
         setEditPaymentMethod(o.payment_method);
-        setEditCourier(o.courier_name || "");
-        setEditTracking(o.tracking_code || "");
         setEditQuotedSubtotal(
           o.quoted_subtotal !== null && o.quoted_subtotal !== undefined
             ? String(o.quoted_subtotal)
@@ -189,8 +223,33 @@ export function AdminOrdersTab({
         );
         setEditQuoteNote(o.quote_note || "");
         setEditInternalNote(o.internal_note || "");
+
+        // Pathao fields
+        setCourierName(o.courier_name || "Pathao");
+        setConsignmentId(o.consignment_id || o.tracking_code || "");
+        setCourierStatus(o.courier_status || "");
+        setParcelWeightKg(
+          typeof o.parcel_weight_kg === "number"
+            ? String(o.parcel_weight_kg)
+            : "0.5"
+        );
+        setPathaoCityId(
+          o.pathao_city_id !== null && o.pathao_city_id !== undefined
+            ? String(o.pathao_city_id)
+            : ""
+        );
+        setPathaoZoneId(
+          o.pathao_zone_id !== null && o.pathao_zone_id !== undefined
+            ? String(o.pathao_zone_id)
+            : ""
+        );
+        setPathaoAreaId(
+          o.pathao_area_id !== null && o.pathao_area_id !== undefined
+            ? String(o.pathao_area_id)
+            : ""
+        );
       } catch (err) {
-        setSaveMessage(
+        setOrderSaveMsg(
           err instanceof Error
             ? err.message
             : isEn
@@ -206,10 +265,10 @@ export function AdminOrdersTab({
 
   useEffect(() => {
     if (initialInspectOrderId) {
-      openOrderDrawer(initialInspectOrderId);
+      openOrderModal(initialInspectOrderId);
       onClearInspectOrder?.();
     }
-  }, [initialInspectOrderId, onClearInspectOrder, openOrderDrawer]);
+  }, [initialInspectOrderId, onClearInspectOrder, openOrderModal]);
 
   const handleCopyPathao = async (order: AdminOrder) => {
     const text = formatOrderForPathao(order);
@@ -233,7 +292,7 @@ export function AdminOrdersTab({
 
   const handleInlineStatusChange = async (
     orderId: string,
-    nextStatus: AdminOrderStatus
+    nextStatus: CanonicalOrderStatus
   ) => {
     setUpdatingStatusId(orderId);
     setError(null);
@@ -247,7 +306,7 @@ export function AdminOrdersTab({
         )
       );
       if (detail?.order.id === orderId) {
-        setEditStatus(updated.status);
+        setEditStatus(toCanonicalStatus(updated.status));
       }
       onRefreshStats?.();
     } catch (err) {
@@ -266,15 +325,13 @@ export function AdminOrdersTab({
   const handleSaveOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!detail) return;
-    setSaving(true);
-    setSaveMessage(null);
+    setSavingOrder(true);
+    setOrderSaveMsg(null);
     try {
       const payload: Parameters<typeof adminApi.updateOrder>[1] = {
         status: editStatus,
         payment_status: editPaymentStatus,
         payment_method: editPaymentMethod,
-        courier_name: editCourier || null,
-        tracking_code: editTracking.trim() || null,
         quote_note: editQuoteNote.trim() || null,
         internal_note: editInternalNote.trim() || null,
       };
@@ -288,34 +345,74 @@ export function AdminOrdersTab({
         }
       }
       await adminApi.updateOrder(detail.order.id, payload);
-      await openOrderDrawer(detail.order.id);
+      await openOrderModal(detail.order.id);
       await loadOrders();
       onRefreshStats?.();
-      setSaveMessage(isEn ? "Order updated." : "অর্ডার আপডেট হয়েছে।");
+      setOrderSaveMsg(isEn ? "Order saved." : "অর্ডার সংরক্ষিত হয়েছে।");
     } catch (err) {
-      setSaveMessage(
+      setOrderSaveMsg(
         err instanceof Error
           ? err.message
           : isEn
-            ? "Failed to update order."
-            : "অর্ডার আপডেট ব্যর্থ হয়েছে।"
+            ? "Failed to save order."
+            : "অর্ডার সংরক্ষণ ব্যর্থ হয়েছে।"
       );
     } finally {
-      setSaving(false);
+      setSavingOrder(false);
     }
   };
 
-  const handleExportCsv = async () => {
+  const handleSavePathaoDispatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detail) return;
+    setSavingCourier(true);
+    setCourierSaveMsg(null);
     try {
-      await adminApi.downloadOrdersCsv();
+      const weightVal = Number(parcelWeightKg);
+      if (Number.isNaN(weightVal) || weightVal < 0.1 || weightVal > 50) {
+        setCourierSaveMsg(
+          isEn
+            ? "Parcel weight must be between 0.1 and 50 kg."
+            : "পার্সেলের ওজন ০.১ থেকে ৫০ কেজির মধ্যে হতে হবে।"
+        );
+        setSavingCourier(false);
+        return;
+      }
+
+      const parseOptInt = (v: string) => {
+        const trimmed = v.trim();
+        if (!trimmed) return null;
+        const n = Number(trimmed);
+        return Number.isInteger(n) && n > 0 ? n : null;
+      };
+
+      await adminApi.updateOrderCourier(detail.order.id, {
+        courier_name: courierName.trim() || "Pathao",
+        consignment_id: consignmentId.trim() || null,
+        tracking_code: consignmentId.trim() || null,
+        courier_status: courierStatus.trim() || null,
+        parcel_weight_kg: weightVal,
+        pathao_city_id: parseOptInt(pathaoCityId),
+        pathao_zone_id: parseOptInt(pathaoZoneId),
+        pathao_area_id: parseOptInt(pathaoAreaId),
+      });
+      await openOrderModal(detail.order.id);
+      await loadOrders();
+      setCourierSaveMsg(
+        isEn
+          ? "Pathao dispatch metadata saved."
+          : "পাঠাও ডিসপ্যাচ তথ্য সংরক্ষিত হয়েছে।"
+      );
     } catch (err) {
-      setError(
+      setCourierSaveMsg(
         err instanceof Error
           ? err.message
           : isEn
-            ? "CSV export failed."
-            : "CSV ডাউনলোড ব্যর্থ হয়েছে।"
+            ? "Failed to save Pathao metadata."
+            : "পাঠাও তথ্য সংরক্ষণ ব্যর্থ হয়েছে।"
       );
+    } finally {
+      setSavingCourier(false);
     }
   };
 
@@ -325,12 +422,12 @@ export function AdminOrdersTab({
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2.5">
           <div>
-            <h2 className="text-[18px] font-bold text-[#1E2421]">
-              {isEn ? "Orders & Transactions" : "অর্ডার ও লেনদেন"}
+            <h2 className="text-[16px] font-semibold text-[#16221F]">
+              {isEn ? "Orders Ledger" : "অর্ডার ও লেনদেন"}
             </h2>
-            <p className="text-[12px] text-[#555C56] tabular-nums">
+            <p className="text-[12.5px] text-[#5B6561] tabular-nums">
               {total} {isEn ? "total orders" : "টি মোট অর্ডার"} ·{" "}
-              {isEn ? "Live auto-refresh every 15s" : "প্রতি ১৫ সেকেন্ডে অটো-আপডেট"}
+              {isEn ? "15s live sync" : "১৫ সেকেন্ডে অটো-সিঙ্ক"}
             </p>
           </div>
 
@@ -338,29 +435,32 @@ export function AdminOrdersTab({
             <button
               type="button"
               onClick={onMarkOrdersSeen}
-              className="h-7 px-2.5 inline-flex items-center gap-1.5 bg-[#0F4C4B] text-[#FFFBF4] rounded-[2px] text-[11px] font-semibold tabular-nums hover:bg-[#16221F] transition-colors"
+              className="h-7 px-2.5 inline-flex items-center gap-1.5 bg-[#0F4C4B] text-[#FFFFFF] rounded text-[11.5px] font-semibold tabular-nums hover:bg-[#0B3A39]"
             >
-              <span>
-                {isEn
-                  ? `New Orders (${unreadOrdersCount}) · Mark Seen`
-                  : `নতুন অর্ডার (${unreadOrdersCount}) · দেখা হয়েছে`}
-              </span>
+              {isEn
+                ? `Mark ${unreadOrdersCount} New Seen`
+                : `${unreadOrdersCount}টি নতুন দেখা হয়েছে`}
             </button>
           )}
         </div>
+
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[12px] font-semibold text-[#1E2421]"
+            onClick={() =>
+              adminApi
+                .downloadOrdersCsv()
+                .catch((e) => setError(e instanceof Error ? e.message : "Error"))
+            }
+            className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[12px] font-semibold text-[#16221F]"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>{isEn ? "Export CSV" : "CSV ডাউনলোড"}</span>
+            <span>{isEn ? "Export CSV" : "CSV"}</span>
           </button>
           <button
             type="button"
             onClick={loadOrders}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#16221F] text-[#FAF7F2] rounded-[2px] text-[12px] font-semibold"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#0F4C4B] hover:bg-[#0B3A39] text-[#FFFFFF] rounded text-[12px] font-semibold"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
@@ -370,10 +470,13 @@ export function AdminOrdersTab({
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 print:hidden">
-        <div className="relative lg:col-span-2">
-          <Search className="h-4 w-4 text-[#555C56] absolute left-3 top-1/2 -translate-y-1/2" />
+      {/* Zero-Clip Responsive Filter Bar */}
+      <div
+        data-admin-orders-filter-bar="true"
+        className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-3.5 flex flex-wrap items-center gap-2.5 print:hidden"
+      >
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="h-4 w-4 text-[#5B6561] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={search}
@@ -383,36 +486,38 @@ export function AdminOrdersTab({
             }}
             placeholder={
               isEn
-                ? "Search code, customer, mobile, tracking..."
-                : "অর্ডার কোড, নাম, মোবাইল..."
+                ? "Search code, name, phone, consignment..."
+                : "অর্ডার কোড, নাম, ফোন, কনসাইনমেন্ট..."
             }
-            className="w-full h-9 pl-9 pr-3 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[13px]"
+            className="w-full h-10 pl-9 pr-3 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[13px] text-[#16221F]"
           />
         </div>
 
         <select
+          aria-label={isEn ? "Filter by status" : "স্ট্যাটাস ফিল্টার"}
           value={statusFilter}
           onChange={(e) => {
             setPage(1);
             setStatusFilter(e.target.value);
           }}
-          className="h-9 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[12px]"
+          className="h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[13px] text-[#16221F] w-full sm:w-auto sm:min-w-[140px]"
         >
           <option value="">{isEn ? "All Statuses" : "সব স্ট্যাটাস"}</option>
-          {ORDER_STATUSES.map((s) => (
+          {CANONICAL_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {getStatusLabel(s, isEn)}
+              {getCanonicalStatusLabel(s, isEn)}
             </option>
           ))}
         </select>
 
         <select
+          aria-label={isEn ? "Filter by payment" : "পেমেন্ট ফিল্টার"}
           value={paymentFilter}
           onChange={(e) => {
             setPage(1);
             setPaymentFilter(e.target.value);
           }}
-          className="h-9 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[12px]"
+          className="h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[13px] text-[#16221F] w-full sm:w-auto sm:min-w-[140px]"
         >
           <option value="">{isEn ? "All Payments" : "সব পেমেন্ট"}</option>
           {PAYMENT_STATUSES.map((p) => (
@@ -422,24 +527,7 @@ export function AdminOrdersTab({
           ))}
         </select>
 
-        <select
-          value={areaFilter}
-          onChange={(e) => {
-            setPage(1);
-            setAreaFilter(e.target.value);
-          }}
-          className="h-9 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[12px]"
-        >
-          <option value="">{isEn ? "All Zones" : "সব এলাকা"}</option>
-          <option value="inside_dhaka">
-            {isEn ? "Inside Dhaka" : "ঢাকার ভিতরে"}
-          </option>
-          <option value="outside_dhaka">
-            {isEn ? "Outside Dhaka" : "ঢাকার বাইরে"}
-          </option>
-        </select>
-
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <input
             type="date"
             value={fromDate}
@@ -448,7 +536,7 @@ export function AdminOrdersTab({
               setFromDate(e.target.value);
             }}
             aria-label={isEn ? "From date" : "শুরুর তারিখ"}
-            className="w-full h-9 px-2 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[11px]"
+            className="flex-1 sm:flex-none sm:w-[138px] h-10 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px] text-[#16221F]"
           />
           <input
             type="date"
@@ -458,74 +546,71 @@ export function AdminOrdersTab({
               setToDate(e.target.value);
             }}
             aria-label={isEn ? "To date" : "শেষ তারিখ"}
-            className="w-full h-9 px-2 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[11px]"
+            className="flex-1 sm:flex-none sm:w-[138px] h-10 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px] text-[#16221F]"
           />
         </div>
       </div>
 
       {error && (
-        <div className="p-3 bg-[#8B3A2B]/10 border border-[#8B3A2B]/40 text-[#8B3A2B] rounded-[2px] text-[13px] print:hidden">
+        <div className="p-3 bg-[#FEE2E2] border border-[#FCA5A5] text-[#B42318] rounded text-[13px] print:hidden">
           {error}
         </div>
       )}
 
-      {/* Orders Ledger Table */}
-      <div
-        className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] overflow-x-auto print:hidden"
-        data-lenis-prevent
-      >
-        <table className="w-full text-left text-[12px] min-w-[960px]">
-          <thead className="bg-[#F3EFE6] border-b border-[#DFD8CA] text-[#555C56] uppercase text-[11px] tracking-wider">
+      {/* Desktop Orders Table */}
+      <div className="hidden md:block bg-[#FFFFFF] border border-[#D8CEBD] rounded-md overflow-x-auto print:hidden">
+        <table className="w-full text-left text-[13px] min-w-[920px]">
+          <thead className="bg-[#FFFBF4] border-b border-[#D8CEBD] text-[#5B6561] uppercase text-[11px] tracking-[0.06em]">
             <tr>
-              <th className="py-2.5 px-3 font-semibold">
+              <th className="py-3 px-4 font-semibold">
                 {isEn ? "Order" : "অর্ডার"}
               </th>
-              <th className="py-2.5 px-3 font-semibold">
+              <th className="py-3 px-4 font-semibold">
                 {isEn ? "Customer & Address" : "গ্রাহক ও ঠিকানা"}
               </th>
-              <th className="py-2.5 px-3 font-semibold">
+              <th className="py-3 px-4 font-semibold">
                 {isEn ? "Items" : "পণ্যসমূহ"}
               </th>
-              <th className="py-2.5 px-3 font-semibold">
-                {isEn ? "Payment & Total" : "পেমেন্ট ও মোট"}
+              <th className="py-3 px-4 font-semibold">
+                {isEn ? "Total & Payment" : "মোট ও পেমেন্ট"}
               </th>
-              <th className="py-2.5 px-3 font-semibold">
+              <th className="py-3 px-4 font-semibold">
                 {isEn ? "Status" : "স্ট্যাটাস"}
               </th>
-              <th className="py-2.5 px-3 font-semibold text-right">
+              <th className="py-3 px-4 font-semibold text-right">
                 {isEn ? "Actions" : "অ্যাকশন"}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#DFD8CA]">
+          <tbody className="divide-y divide-[#D8CEBD]">
             {loading && orders.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-[#555C56]">
+                <td colSpan={6} className="py-10 text-center text-[#5B6561]">
                   {isEn ? "Loading orders..." : "অর্ডার লোড হচ্ছে..."}
                 </td>
               </tr>
             ) : orders.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-[#555C56]">
+                <td colSpan={6} className="py-10 text-center text-[#5B6561]">
                   {isEn ? "No matching orders found." : "কোনো অর্ডার পাওয়া যায়নি।"}
                 </td>
               </tr>
             ) : (
               orders.map((o) => {
+                const canonical = toCanonicalStatus(o.status);
                 const isCopied = copiedOrderId === o.id;
                 const isUpdating = updatingStatusId === o.id;
                 return (
                   <tr
                     key={o.id}
                     data-admin-order-row={o.order_code}
-                    className="hover:bg-[#FAF7F2] align-top"
+                    className="hover:bg-[#FFFBF4]/70 align-top"
                   >
-                    {/* Order Code + Timestamp */}
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <p className="font-bold text-[#16221F] tabular-nums">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <p className="font-semibold text-[#16221F] tabular-nums">
                         {o.order_code}
                       </p>
-                      <p className="text-[11px] text-[#555C56] tabular-nums mt-0.5">
+                      <p className="text-[11.5px] text-[#5B6561] tabular-nums mt-0.5">
                         {new Date(o.created_at).toLocaleString(
                           isEn ? "en-GB" : "bn-BD",
                           {
@@ -538,30 +623,31 @@ export function AdminOrdersTab({
                       </p>
                     </td>
 
-                    {/* Customer Name + Click-to-Call Phone + Full Address & District */}
-                    <td className="py-3 px-3 max-w-[260px]">
-                      <p className="font-semibold text-[#1E2421]">
+                    <td className="py-3.5 px-4 max-w-[260px]">
+                      <p className="font-semibold text-[#16221F]">
                         {o.customer_name}
                       </p>
                       <a
                         href={`tel:${o.mobile}`}
-                        className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0F4C4B] hover:underline tabular-nums mt-0.5"
+                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0F4C4B] hover:underline tabular-nums mt-0.5"
                       >
                         <Phone className="h-3 w-3 shrink-0" />
                         <span>{o.mobile}</span>
                       </a>
-                      <p className="text-[11px] text-[#555C56] leading-snug mt-0.5">
-                        {o.address}, <strong className="text-[#1E2421]">{o.district}</strong>
+                      <p className="text-[12px] text-[#5B6561] leading-snug mt-0.5">
+                        {o.address},{" "}
+                        <strong className="text-[#16221F] font-medium">
+                          {o.district}
+                        </strong>
                       </p>
                     </td>
 
-                    {/* Items */}
-                    <td className="py-3 px-3 max-w-[250px]">
+                    <td className="py-3.5 px-4 max-w-[240px]">
                       <ul className="space-y-1">
                         {(o.items || []).map((item) => (
                           <li
                             key={item.id}
-                            className="text-[11.5px] leading-snug text-[#1E2421]"
+                            className="text-[12px] leading-snug text-[#16221F]"
                           >
                             <span className="font-medium">
                               {isEn
@@ -574,7 +660,7 @@ export function AdminOrdersTab({
                                   item.product_name_en ||
                                   item.product_id}
                             </span>{" "}
-                            <span className="text-[#555C56] tabular-nums">
+                            <span className="text-[#5B6561] tabular-nums">
                               ({formatAdminVariant(item.colour, item.size)} ×{" "}
                               {item.qty})
                             </span>
@@ -583,77 +669,65 @@ export function AdminOrdersTab({
                       </ul>
                     </td>
 
-                    {/* Payment + Total */}
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <p className="font-bold text-[13px] text-[#16221F] tabular-nums">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <p className="font-bold text-[14px] text-[#16221F] tabular-nums">
                         ৳{o.total_tk.toLocaleString()}
                       </p>
                       <div className="flex flex-wrap items-center gap-1 mt-1">
-                        <span className="px-1.5 py-0.5 bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] text-[10px] font-bold uppercase text-[#1E2421]">
+                        <span className="px-1.5 py-0.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[10.5px] font-semibold uppercase text-[#16221F]">
                           {o.payment_method}
                         </span>
                         {o.delivery_charge_tk === 0 && (
-                          <span className="px-1.5 py-0.5 bg-[#0F4C4B]/10 border border-[#0F4C4B]/30 rounded-[2px] text-[10px] font-semibold text-[#0F4C4B]">
+                          <span className="px-1.5 py-0.5 bg-[#E6F4F1] border border-[#A7D7D2] rounded text-[10.5px] font-semibold text-[#0F4C4B]">
                             {isEn ? "Free Delivery" : "ফ্রি ডেলিভারি"}
                           </span>
                         )}
                       </div>
-                      {o.has_inbox_priced_items && (
-                        <span className="block text-[10px] text-[#8B3A2B] font-semibold mt-0.5">
-                          {isEn ? "Ask Price" : "আলোচনা সাপেক্ষ"}
-                        </span>
-                      )}
                     </td>
 
-                    {/* Inline Status Control */}
-                    <td className="py-3 px-3 whitespace-nowrap">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
                       <select
                         aria-label={`${o.order_code} status`}
-                        value={o.status}
+                        value={canonical}
                         disabled={isUpdating}
                         onChange={(e) =>
                           handleInlineStatusChange(
                             o.id,
-                            e.target.value as AdminOrderStatus
+                            e.target.value as CanonicalOrderStatus
                           )
                         }
-                        className={`h-8 px-2 border rounded-[2px] text-[11.5px] font-semibold focus:outline-none ${
-                          o.status === "cancelled" || o.status === "returned"
-                            ? "bg-[#8B3A2B]/10 border-[#8B3A2B]/40 text-[#8B3A2B]"
-                            : o.status === "delivered"
-                              ? "bg-[#16221F] border-[#16221F] text-[#FAF7F2]"
-                              : "bg-[#FAF7F2] border-[#DFD8CA] text-[#16221F]"
-                        }`}
+                        className={`h-8 px-2.5 border rounded text-[12px] font-semibold focus:outline-none ${getStatusSelectClasses(
+                          canonical
+                        )}`}
                       >
-                        {ORDER_STATUSES.map((s) => (
+                        {CANONICAL_STATUSES.map((s) => (
                           <option
                             key={s}
                             value={s}
-                            className="bg-[#FFFDF9] text-[#16221F]"
+                            className="bg-[#FFFFFF] text-[#16221F]"
                           >
-                            {getStatusLabel(s, isEn)}
+                            {getCanonicalStatusLabel(s, isEn)}
                           </option>
                         ))}
                       </select>
-                      {o.courier_name && (
-                        <p className="text-[10.5px] text-[#555C56] mt-1 tabular-nums">
-                          {o.courier_name}
-                          {o.tracking_code ? ` · ${o.tracking_code}` : ""}
+                      {(o.consignment_id || o.tracking_code) && (
+                        <p className="text-[11px] text-[#5B6561] mt-1 tabular-nums">
+                          {o.courier_name || "Pathao"} ·{" "}
+                          {o.consignment_id || o.tracking_code}
                         </p>
                       )}
                     </td>
 
-                    {/* Actions: 1-Click Copy for Pathao + Inspect */}
-                    <td className="py-3 px-3 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           data-copy-pathao-btn="true"
                           onClick={() => handleCopyPathao(o)}
-                          className={`inline-flex items-center gap-1 h-8 px-2.5 border rounded-[2px] text-[11px] font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-1 h-8 px-2.5 border rounded text-[11.5px] font-semibold transition-colors ${
                             isCopied
-                              ? "bg-[#0F4C4B] border-[#0F4C4B] text-[#FFFBF4]"
-                              : "bg-[#FFFBF4] border-[#0F4C4B]/40 text-[#0F4C4B] hover:bg-[#0F4C4B] hover:text-[#FFFBF4]"
+                              ? "bg-[#0F4C4B] border-[#0F4C4B] text-[#FFFFFF]"
+                              : "bg-[#FFFBF4] border-[#0F4C4B]/40 text-[#0F4C4B] hover:bg-[#0F4C4B] hover:text-[#FFFFFF]"
                           }`}
                         >
                           {isCopied ? (
@@ -667,17 +741,20 @@ export function AdminOrdersTab({
                                 ? "Copied"
                                 : "কপি হয়েছে"
                               : isEn
-                                ? "Copy for Pathao"
+                                ? "Copy (Pathao)"
                                 : "কপি (পাঠাও)"}
                           </span>
                         </button>
                         <button
                           type="button"
-                          onClick={() => openOrderDrawer(o.id)}
-                          className="inline-flex items-center gap-1 h-8 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[11px] font-semibold text-[#16221F]"
+                          data-inspect-order-btn={o.order_code}
+                          onClick={() => openOrderModal(o.id)}
+                          className="inline-flex items-center gap-1 h-8 px-2.5 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[11.5px] font-semibold text-[#16221F]"
                         >
                           <Eye className="h-3.5 w-3.5" />
-                          <span>{isEn ? "Inspect" : "বিস্তারিত"}</span>
+                          <span>
+                            {isEn ? "Receipt" : "বিস্তারিত / রিসিট"}
+                          </span>
                         </button>
                       </div>
                     </td>
@@ -689,10 +766,145 @@ export function AdminOrdersTab({
         </table>
       </div>
 
+      {/* Mobile Stacked Order Cards (Zero Horizontal Overflow at 390px) */}
+      <div className="md:hidden space-y-3 print:hidden">
+        {loading && orders.length === 0 ? (
+          <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-6 text-center text-[13px] text-[#5B6561]">
+            {isEn ? "Loading orders..." : "অর্ডার লোড হচ্ছে..."}
+          </div>
+        ) : orders.length === 0 ? (
+          <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-6 text-center text-[13px] text-[#5B6561]">
+            {isEn ? "No matching orders found." : "কোনো অর্ডার পাওয়া যায়নি।"}
+          </div>
+        ) : (
+          orders.map((o) => {
+            const canonical = toCanonicalStatus(o.status);
+            const isCopied = copiedOrderId === o.id;
+            return (
+              <div
+                key={o.id}
+                data-admin-order-card={o.order_code}
+                className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-[14px] text-[#16221F] tabular-nums">
+                      {o.order_code}
+                    </p>
+                    <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+                      {new Date(o.created_at).toLocaleString(
+                        isEn ? "en-GB" : "bn-BD",
+                        {
+                          day: "2-digit",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }
+                      )}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-[15px] text-[#16221F] tabular-nums">
+                      ৳{o.total_tk.toLocaleString()}
+                    </p>
+                    {o.delivery_charge_tk === 0 && (
+                      <span className="inline-block px-1.5 py-0.5 bg-[#E6F4F1] border border-[#A7D7D2] rounded text-[10px] font-semibold text-[#0F4C4B]">
+                        {isEn ? "Free Delivery" : "ফ্রি ডেলিভারি"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="text-[12.5px] space-y-1 border-t border-[#D8CEBD] pt-2.5">
+                  <p className="font-semibold text-[#16221F]">
+                    {o.customer_name}
+                  </p>
+                  <a
+                    href={`tel:${o.mobile}`}
+                    className="inline-flex items-center gap-1 font-semibold text-[#0F4C4B] tabular-nums"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    <span>{o.mobile}</span>
+                  </a>
+                  <p className="text-[#5B6561]">
+                    {o.address}, {o.district}
+                  </p>
+                </div>
+
+                <div className="text-[12px] text-[#16221F] bg-[#FFFBF4] border border-[#D8CEBD] rounded p-2.5 space-y-1">
+                  {(o.items || []).map((item) => (
+                    <p key={item.id} className="truncate">
+                      {isEn
+                        ? item.product_name_en || item.product_id
+                        : item.product_name_bn || item.product_name_en}{" "}
+                      ({formatAdminVariant(item.colour, item.size)} × {item.qty})
+                    </p>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <select
+                    aria-label={`${o.order_code} mobile status`}
+                    value={canonical}
+                    onChange={(e) =>
+                      handleInlineStatusChange(
+                        o.id,
+                        e.target.value as CanonicalOrderStatus
+                      )
+                    }
+                    className={`h-10 px-2.5 border rounded text-[13px] font-semibold flex-1 min-w-[120px] ${getStatusSelectClasses(
+                      canonical
+                    )}`}
+                  >
+                    {CANONICAL_STATUSES.map((s) => (
+                      <option
+                        key={s}
+                        value={s}
+                        className="bg-[#FFFFFF] text-[#16221F]"
+                      >
+                        {getCanonicalStatusLabel(s, isEn)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPathao(o)}
+                    className="h-10 px-3 border border-[#0F4C4B]/40 bg-[#FFFBF4] text-[#0F4C4B] rounded text-[12px] font-semibold inline-flex items-center gap-1"
+                  >
+                    {isCopied ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {isCopied
+                        ? isEn
+                          ? "Copied"
+                          : "কপি"
+                        : isEn
+                          ? "Pathao"
+                          : "পাঠাও"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openOrderModal(o.id)}
+                    className="h-10 px-3 border border-[#D8CEBD] bg-[#FFFFFF] text-[#16221F] rounded text-[12px] font-semibold inline-flex items-center gap-1"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>{isEn ? "Receipt" : "বিস্তারিত"}</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-[12px] print:hidden">
-          <span className="text-[#555C56] tabular-nums">
+        <div className="flex items-center justify-between text-[12.5px] print:hidden">
+          <span className="text-[#5B6561] tabular-nums">
             {isEn
               ? `Page ${page} of ${totalPages}`
               : `পৃষ্ঠা ${page} / ${totalPages}`}
@@ -702,7 +914,7 @@ export function AdminOrdersTab({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="h-8 px-3 bg-[#FFFDF9] border border-[#DFD8CA] disabled:opacity-50 rounded-[2px] font-semibold"
+              className="h-9 px-3 bg-[#FFFFFF] border border-[#D8CEBD] disabled:opacity-50 rounded font-semibold"
             >
               {isEn ? "Previous" : "পূর্ববর্তী"}
             </button>
@@ -710,7 +922,7 @@ export function AdminOrdersTab({
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="h-8 px-3 bg-[#FFFDF9] border border-[#DFD8CA] disabled:opacity-50 rounded-[2px] font-semibold"
+              className="h-9 px-3 bg-[#FFFFFF] border border-[#D8CEBD] disabled:opacity-50 rounded font-semibold"
             >
               {isEn ? "Next" : "পরবর্তী"}
             </button>
@@ -718,23 +930,23 @@ export function AdminOrdersTab({
         </div>
       )}
 
-      {/* Order Detail Drawer + Printable Invoice */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-[80] flex justify-end print:static print:block">
+      {/* Order Detail & Pathao Dispatch Modal */}
+      {modalOpen && (
+        <div
+          data-admin-order-modal="true"
+          className="fixed inset-0 z-[80] flex justify-end print:static print:block"
+        >
           <div
             className="fixed inset-0 bg-[#16221F]/55 print:hidden"
-            onClick={() => setDrawerOpen(false)}
+            onClick={() => setModalOpen(false)}
           />
-          <div
-            className="relative z-10 w-full max-w-[680px] bg-[#FAF7F2] h-full overflow-y-auto border-l border-[#DFD8CA] p-5 sm:p-6 space-y-5 print:max-w-none print:border-0 print:bg-white print:p-0 print:overflow-visible"
-            data-lenis-prevent
-          >
-            <div className="flex items-center justify-between border-b border-[#DFD8CA] pb-3 print:hidden">
+          <div className="relative z-10 w-full max-w-[700px] bg-[#FFFBF4] h-full overflow-y-auto border-l border-[#D8CEBD] p-5 sm:p-6 space-y-5 shadow-[0_12px_32px_rgba(22,34,31,0.14)] print:max-w-none print:border-0 print:bg-white print:p-0 print:shadow-none">
+            <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3.5 print:hidden">
               <div>
-                <p className="text-[11px] uppercase tracking-wider font-semibold text-[#555C56]">
-                  {isEn ? "Order Management" : "অর্ডার ব্যবস্থাপনা"}
+                <p className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[#5B6561]">
+                  {isEn ? "Order Receipt & Dispatch" : "অর্ডার রিসিট ও ডিসপ্যাচ"}
                 </p>
-                <h3 className="text-[18px] font-bold text-[#1E2421] tabular-nums">
+                <h3 className="text-[18px] font-bold text-[#16221F] tabular-nums">
                   {detail?.order.order_code || "..."}
                 </h3>
               </div>
@@ -744,38 +956,40 @@ export function AdminOrdersTab({
                     <button
                       type="button"
                       onClick={() => handleCopyPathao(detail.order)}
-                      className="inline-flex items-center gap-1.5 h-8 px-3 bg-[#FFFBF4] border border-[#0F4C4B]/40 hover:bg-[#0F4C4B] hover:text-[#FFFBF4] text-[#0F4C4B] rounded-[2px] text-[12px] font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#FFFFFF] border border-[#0F4C4B]/40 hover:bg-[#0F4C4B] hover:text-[#FFFFFF] text-[#0F4C4B] rounded text-[12px] font-semibold transition-colors"
                     >
                       {copiedOrderId === detail.order.id ? (
                         <Check className="h-3.5 w-3.5" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
-                      <span>
+                      <span className="hidden sm:inline">
                         {copiedOrderId === detail.order.id
                           ? isEn
                             ? "Copied"
                             : "কপি হয়েছে"
                           : isEn
-                            ? "Copy for Pathao"
+                            ? "Copy (Pathao)"
                             : "কপি (পাঠাও)"}
                       </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="inline-flex items-center gap-1.5 h-8 px-3 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[12px] font-semibold"
+                      className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[12px] font-semibold text-[#16221F]"
                     >
                       <Printer className="h-3.5 w-3.5" />
-                      <span>{isEn ? "Print Invoice" : "ইনভয়েস প্রিন্ট"}</span>
+                      <span className="hidden sm:inline">
+                        {isEn ? "Print" : "প্রিন্ট"}
+                      </span>
                     </button>
                   </>
                 )}
                 <button
                   type="button"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label={isEn ? "Close drawer" : "বন্ধ করুন"}
-                  className="h-8 w-8 flex items-center justify-center border border-[#DFD8CA] rounded-[2px] bg-[#FFFDF9]"
+                  onClick={() => setModalOpen(false)}
+                  aria-label={isEn ? "Close modal" : "বন্ধ করুন"}
+                  className="h-9 w-9 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFFFF] text-[#16221F]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -783,41 +997,42 @@ export function AdminOrdersTab({
             </div>
 
             {detailLoading || !detail ? (
-              <div className="py-12 text-center text-[13px] text-[#555C56]">
+              <div className="py-12 text-center text-[13px] text-[#5B6561]">
                 {isEn
                   ? "Loading order details..."
                   : "অর্ডারের তথ্য লোড হচ্ছে..."}
               </div>
             ) : (
               <>
-                {/* Printable Invoice Header */}
-                <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-4 space-y-4 print:border-black">
-                  <div className="flex items-start justify-between border-b border-[#DFD8CA] pb-3">
+                {/* Clean Printable Invoice */}
+                <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-4 print:border-black">
+                  <div className="flex items-start justify-between border-b border-[#D8CEBD] pb-3">
                     <div>
                       <p className="text-[16px] font-bold tracking-tight text-[#16221F]">
                         ONE POINT PLUS
                       </p>
-                      <p className="text-[11px] text-[#555C56]">
+                      <p className="text-[11.5px] text-[#5B6561]">
                         {isEn
                           ? "Invoice / Packing Slip"
                           : "ইনভয়েস / প্যাকিং স্লিপ"}
                       </p>
                     </div>
                     <div className="text-right text-[12px] tabular-nums">
-                      <p className="font-bold">{detail.order.order_code}</p>
-                      <p className="text-[#555C56]">
+                      <p className="font-bold text-[#16221F]">
+                        {detail.order.order_code}
+                      </p>
+                      <p className="text-[#5B6561]">
                         {new Date(detail.order.created_at).toLocaleString()}
                       </p>
                     </div>
                   </div>
 
-                  {/* Customer & Delivery */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12.5px]">
                     <div>
-                      <p className="font-bold uppercase text-[10px] tracking-wider text-[#555C56]">
+                      <p className="font-semibold uppercase text-[10.5px] tracking-[0.06em] text-[#5B6561]">
                         {isEn ? "Customer" : "গ্রাহক"}
                       </p>
-                      <p className="font-semibold text-[#1E2421] mt-0.5">
+                      <p className="font-semibold text-[#16221F] mt-0.5">
                         {detail.order.customer_name}
                       </p>
                       <a
@@ -827,32 +1042,31 @@ export function AdminOrdersTab({
                         {detail.order.mobile}
                       </a>
                       {detail.customer?.email && (
-                        <p className="text-[#555C56]">
+                        <p className="text-[#5B6561]">
                           {detail.customer.email}
                         </p>
                       )}
                     </div>
                     <div>
-                      <p className="font-bold uppercase text-[10px] tracking-wider text-[#555C56]">
+                      <p className="font-semibold uppercase text-[10.5px] tracking-[0.06em] text-[#5B6561]">
                         {isEn ? "Delivery Address" : "ডেলিভারি ঠিকানা"}
                       </p>
-                      <p className="text-[#1E2421] mt-0.5">
+                      <p className="text-[#16221F] mt-0.5">
                         {detail.order.address}
                       </p>
-                      <p className="text-[#555C56]">
+                      <p className="text-[#5B6561]">
                         {detail.order.district}
                         {detail.order.delivery_charge_tk === 0
                           ? isEn
                             ? " · Free Delivery"
                             : " · ফ্রি ডেলিভারি"
-                          : ` (${detail.order.delivery_zone.replace("_", " ")})`}
+                          : ` · ${detail.order.delivery_zone.replace("_", " ")}`}
                       </p>
                     </div>
                   </div>
 
-                  {/* Line Items */}
-                  <table className="w-full text-left text-[12px] border-t border-[#DFD8CA]">
-                    <thead className="border-b border-[#DFD8CA] text-[#555C56]">
+                  <table className="w-full text-left text-[12.5px] border-t border-[#D8CEBD]">
+                    <thead className="border-b border-[#D8CEBD] text-[#5B6561] text-[11px] uppercase">
                       <tr>
                         <th className="py-2 font-semibold">
                           {isEn ? "Item" : "পণ্য"}
@@ -864,14 +1078,14 @@ export function AdminOrdersTab({
                           {isEn ? "Qty" : "পরিমাণ"}
                         </th>
                         <th className="py-2 font-semibold text-right">
-                          {isEn ? "Price" : "মূল্য"}
+                          {isEn ? "Amount" : "মূল্য"}
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DFD8CA]">
+                    <tbody className="divide-y divide-[#D8CEBD]">
                       {detail.order.items.map((item) => (
                         <tr key={item.id}>
-                          <td className="py-2 font-medium">
+                          <td className="py-2 font-medium text-[#16221F]">
                             {isEn
                               ? item.product_name_en ||
                                 item.product?.name_en ||
@@ -880,13 +1094,13 @@ export function AdminOrdersTab({
                                 item.product?.name_bn ||
                                 item.product_id}
                           </td>
-                          <td className="py-2 text-[#555C56]">
+                          <td className="py-2 text-[#5B6561]">
                             {formatAdminVariant(item.colour, item.size)}
                           </td>
                           <td className="py-2 text-right tabular-nums">
                             {item.qty}
                           </td>
-                          <td className="py-2 text-right tabular-nums">
+                          <td className="py-2 text-right tabular-nums font-medium">
                             {item.unit_price_tk !== null
                               ? `৳${(item.unit_price_tk * item.qty).toLocaleString()}`
                               : isEn
@@ -898,12 +1112,11 @@ export function AdminOrdersTab({
                     </tbody>
                   </table>
 
-                  {/* Totals */}
-                  <div className="border-t border-[#DFD8CA] pt-3 space-y-1 text-[12px] tabular-nums">
+                  <div className="border-t border-[#D8CEBD] pt-3 space-y-1 text-[12.5px] tabular-nums">
                     {detail.order.delivery_charge_tk > 0 && (
                       <>
                         <div className="flex justify-between">
-                          <span className="text-[#555C56]">
+                          <span className="text-[#5B6561]">
                             {isEn ? "Subtotal" : "সাবটোটাল"}
                           </span>
                           <span>
@@ -911,7 +1124,7 @@ export function AdminOrdersTab({
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#555C56]">
+                          <span className="text-[#5B6561]">
                             {isEn ? "Delivery Fee" : "ডেলিভারি চার্জ"}
                           </span>
                           <span>
@@ -920,70 +1133,184 @@ export function AdminOrdersTab({
                         </div>
                       </>
                     )}
-                    <div
-                      className={`flex justify-between text-[14px] font-bold text-[#16221F] ${
-                        detail.order.delivery_charge_tk > 0
-                          ? "pt-1 border-t border-[#DFD8CA]"
-                          : ""
-                      }`}
-                    >
+                    <div className="flex justify-between text-[15px] font-bold text-[#16221F] pt-1 border-t border-[#D8CEBD]">
                       <span>{isEn ? "Payable Total" : "সর্বমোট"}</span>
                       <span>৳{detail.order.total_tk.toLocaleString()}</span>
                     </div>
-                    {detail.order.courier_name && (
-                      <div className="flex justify-between text-[11px] text-[#555C56] pt-1">
-                        <span>
-                          {isEn ? "Courier / Tracking" : "কুরিয়ার / ট্র্যাকিং"}
-                        </span>
-                        <span>
-                          {detail.order.courier_name}{" "}
-                          {detail.order.tracking_code
-                            ? `(${detail.order.tracking_code})`
-                            : ""}
-                        </span>
-                      </div>
-                    )}
                   </div>
                 </div>
 
-                {/* Controls Form (Hidden when printing) */}
+                {/* Pathao Dispatch Box (Phase 3 API Ready) */}
+                <form
+                  onSubmit={handleSavePathaoDispatch}
+                  data-pathao-dispatch-box="true"
+                  className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-3.5 print:hidden"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8CEBD] pb-2.5">
+                    <div className="flex items-center gap-2">
+                      <Truck
+                        className="h-4 w-4 text-[#0F4C4B]"
+                        strokeWidth={1.75}
+                      />
+                      <h4 className="text-[14px] font-semibold text-[#16221F]">
+                        {isEn
+                          ? "Pathao Dispatch Box"
+                          : "পাঠাও ডিসপ্যাচ তথ্য"}
+                      </h4>
+                    </div>
+                    <span className="px-2 py-0.5 bg-[#E6F4F1] border border-[#A7D7D2] text-[#0F4C4B] rounded text-[10.5px] font-semibold">
+                      {isEn
+                        ? "Pathao API Ready (Phase 3)"
+                        : "পাঠাও API রেডি (ফেজ ৩)"}
+                    </span>
+                  </div>
+
+                  {courierSaveMsg && (
+                    <div className="p-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[12px] font-medium text-[#16221F]">
+                      {courierSaveMsg}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px]">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
+                        {isEn ? "Parcel Weight (kg)" : "পার্সেল ওজন (কেজি)"}
+                      </label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        max="50"
+                        value={parcelWeightKg}
+                        onChange={(e) => setParcelWeightKg(e.target.value)}
+                        className="w-full h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[16px] sm:text-[13px] tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
+                        {isEn ? "Consignment ID" : "কনসাইনমেন্ট আইডি"}
+                      </label>
+                      <input
+                        type="text"
+                        value={consignmentId}
+                        onChange={(e) => setConsignmentId(e.target.value)}
+                        placeholder="e.g. DL12093847"
+                        className="w-full h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[16px] sm:text-[13px] tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
+                        {isEn ? "Courier Status" : "কুরিয়ার স্ট্যাটাস"}
+                      </label>
+                      <select
+                        value={courierStatus}
+                        onChange={(e) => setCourierStatus(e.target.value)}
+                        className="w-full h-10 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[16px] sm:text-[13px]"
+                      >
+                        {COURIER_STATUSES.map((st) => (
+                          <option key={st || "none"} value={st}>
+                            {st || (isEn ? "Not dispatched" : "নির্ধারিত নয়")}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12.5px]">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
+                        Pathao City ID
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={pathaoCityId}
+                        onChange={(e) => setPathaoCityId(e.target.value)}
+                        placeholder="Optional"
+                        className="w-full h-9 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px] tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
+                        Pathao Zone ID
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={pathaoZoneId}
+                        onChange={(e) => setPathaoZoneId(e.target.value)}
+                        placeholder="Optional"
+                        className="w-full h-9 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px] tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
+                        Pathao Area ID
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={pathaoAreaId}
+                        onChange={(e) => setPathaoAreaId(e.target.value)}
+                        placeholder="Optional"
+                        className="w-full h-9 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px] tabular-nums"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={savingCourier}
+                    className="h-9 px-4 bg-[#0F4C4B] hover:bg-[#0B3A39] disabled:opacity-60 text-[#FFFFFF] text-[12.5px] font-semibold rounded"
+                  >
+                    {savingCourier
+                      ? isEn
+                        ? "Saving..."
+                        : "সংরক্ষণ হচ্ছে..."
+                      : isEn
+                        ? "Save Pathao Dispatch Info"
+                        : "পাঠাও তথ্য সংরক্ষণ করুন"}
+                  </button>
+                </form>
+
+                {/* Status & Payment Controls */}
                 <form
                   onSubmit={handleSaveOrder}
-                  className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-4 space-y-3 print:hidden"
+                  className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-3.5 print:hidden"
                 >
-                  <h4 className="text-[13px] font-bold text-[#1E2421]">
+                  <h4 className="text-[14px] font-semibold text-[#16221F] border-b border-[#D8CEBD] pb-2">
                     {isEn
                       ? "Fulfillment & Payment Controls"
                       : "অর্ডার ও পেমেন্ট নিয়ন্ত্রণ"}
                   </h4>
 
-                  {saveMessage && (
-                    <div className="p-2.5 bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] text-[12px] font-medium">
-                      {saveMessage}
+                  {orderSaveMsg && (
+                    <div className="p-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[12px] font-medium">
+                      {orderSaveMsg}
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
                         {isEn ? "Order Status" : "অর্ডার স্ট্যাটাস"}
                       </label>
                       <select
                         value={editStatus}
                         onChange={(e) =>
-                          setEditStatus(e.target.value as AdminOrderStatus)
+                          setEditStatus(e.target.value as CanonicalOrderStatus)
                         }
-                        className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
+                        className="w-full h-10 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px]"
                       >
-                        {ORDER_STATUSES.map((s) => (
+                        {CANONICAL_STATUSES.map((s) => (
                           <option key={s} value={s}>
-                            {getStatusLabel(s, isEn)}
+                            {getCanonicalStatusLabel(s, isEn)}
                           </option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
                         {isEn ? "Payment Status" : "পেমেন্ট স্ট্যাটাস"}
                       </label>
                       <select
@@ -993,7 +1320,7 @@ export function AdminOrdersTab({
                             e.target.value as AdminPaymentStatus
                           )
                         }
-                        className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
+                        className="w-full h-10 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px]"
                       >
                         {PAYMENT_STATUSES.map((p) => (
                           <option key={p} value={p}>
@@ -1003,7 +1330,7 @@ export function AdminOrdersTab({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
+                      <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
                         {isEn ? "Payment Method" : "পেমেন্ট মাধ্যম"}
                       </label>
                       <select
@@ -1013,7 +1340,7 @@ export function AdminOrdersTab({
                             e.target.value as AdminPaymentMethod
                           )
                         }
-                        className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
+                        className="w-full h-10 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px]"
                       >
                         {PAYMENT_METHODS.map((m) => (
                           <option key={m} value={m}>
@@ -1024,97 +1351,56 @@ export function AdminOrdersTab({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
-                        {isEn ? "Courier Partner" : "কুরিয়ার"}
-                      </label>
-                      <select
-                        value={editCourier}
-                        onChange={(e) => setEditCourier(e.target.value)}
-                        className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
-                      >
-                        <option value="">
-                          {isEn ? "Select courier..." : "কুরিয়ার নির্বাচন..."}
-                        </option>
-                        {COURIERS.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
-                        {isEn ? "Tracking Code" : "ট্র্যাকিং কোড"}
-                      </label>
-                      <input
-                        type="text"
-                        value={editTracking}
-                        onChange={(e) => setEditTracking(e.target.value)}
-                        placeholder="e.g. PT-102938"
-                        className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
-                      />
-                    </div>
-                  </div>
-
                   {detail.order.has_inbox_priced_items && (
-                    <div className="p-3 bg-[#F3EFE6] border border-[#D9B44A]/60 rounded-[2px] space-y-2.5">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#16221F]">
-                        {isEn
-                          ? "Ask Price Quote Editor"
-                          : "আলোচনা সাপেক্ষ মূল্য নির্ধারণ"}
-                      </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
-                            {isEn
-                              ? "Quoted Subtotal (Tk)"
-                              : "নির্ধারিত সাবটোটাল (টাকা)"}
-                          </label>
-                          <input
-                            type="number"
-                            min={0}
-                            value={editQuotedSubtotal}
-                            onChange={(e) =>
-                              setEditQuotedSubtotal(e.target.value)
-                            }
-                            className="w-full h-9 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[12px]"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
-                            {isEn ? "Quote Note" : "কোট নোট"}
-                          </label>
-                          <input
-                            type="text"
-                            value={editQuoteNote}
-                            onChange={(e) => setEditQuoteNote(e.target.value)}
-                            className="w-full h-9 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[12px]"
-                          />
-                        </div>
+                    <div className="p-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#5B6561] mb-1">
+                          {isEn
+                            ? "Quoted Subtotal (Tk)"
+                            : "নির্ধারিত সাবটোটাল (টাকা)"}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={editQuotedSubtotal}
+                          onChange={(e) =>
+                            setEditQuotedSubtotal(e.target.value)
+                          }
+                          className="w-full h-9 px-2.5 bg-[#FFFFFF] border border-[#D8CEBD] rounded text-[13px]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#5B6561] mb-1">
+                          {isEn ? "Quote Note" : "কোট নোট"}
+                        </label>
+                        <input
+                          type="text"
+                          value={editQuoteNote}
+                          onChange={(e) => setEditQuoteNote(e.target.value)}
+                          className="w-full h-9 px-2.5 bg-[#FFFFFF] border border-[#D8CEBD] rounded text-[13px]"
+                        />
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6561] mb-1">
                       {isEn ? "Internal Staff Note" : "অভ্যন্তরীণ নোট"}
                     </label>
                     <textarea
                       rows={2}
                       value={editInternalNote}
                       onChange={(e) => setEditInternalNote(e.target.value)}
-                      className="w-full p-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
+                      className="w-full p-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13px]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    disabled={saving}
-                    className="h-9 px-5 bg-[#16221F] hover:bg-[#23342E] disabled:opacity-60 text-[#FAF7F2] text-[12px] font-semibold rounded-[2px]"
+                    disabled={savingOrder}
+                    className="h-9 px-4 bg-[#16221F] hover:bg-[#243631] disabled:opacity-60 text-[#FFFFFF] text-[12.5px] font-semibold rounded"
                   >
-                    {saving
+                    {savingOrder
                       ? isEn
                         ? "Saving..."
                         : "সংরক্ষণ হচ্ছে..."
@@ -1124,36 +1410,30 @@ export function AdminOrdersTab({
                   </button>
                 </form>
 
-                {/* Chronological Order History */}
-                <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-4 space-y-3 print:hidden">
-                  <h4 className="text-[13px] font-bold text-[#1E2421]">
-                    {isEn ? "Order Audit History" : "অর্ডার ইতিহাস"}
-                  </h4>
-                  {detail.audit_timeline.length === 0 ? (
-                    <p className="text-[12px] text-[#555C56]">
-                      {isEn
-                        ? "No audit entries recorded yet."
-                        : "এখনো কোনো অডিট রেকর্ড নেই।"}
-                    </p>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {detail.audit_timeline.map((entry) => (
+                {/* Audit Timeline */}
+                {detail.audit_timeline.length > 0 && (
+                  <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-2.5 print:hidden">
+                    <h4 className="text-[13.5px] font-semibold text-[#16221F]">
+                      {isEn ? "Order History" : "অর্ডার ইতিহাস"}
+                    </h4>
+                    <div className="space-y-2">
+                      {detail.audit_timeline.slice(0, 8).map((entry) => (
                         <div
                           key={entry.id}
-                          className="border-l-2 border-[#D9B44A] pl-3 py-0.5 text-[12px]"
+                          className="border-l-2 border-[#0F4C4B] pl-3 py-0.5 text-[12px]"
                         >
-                          <p className="font-semibold text-[#1E2421]">
+                          <p className="font-medium text-[#16221F]">
                             {entry.summary}
                           </p>
-                          <p className="text-[11px] text-[#555C56] tabular-nums">
-                            @{entry.admin_username} ·{" "}
+                          <p className="text-[11px] text-[#5B6561] tabular-nums">
+                            {entry.admin_username} ·{" "}
                             {new Date(entry.created_at).toLocaleString()}
                           </p>
                         </div>
                       ))}
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </>
             )}
           </div>
