@@ -13,10 +13,11 @@ export function formatPriceTk(
   if (priceTk === null || priceTk === undefined) {
     return locale === "bn" ? "ইনবক্সে দাম জানুন" : "Ask Price";
   }
+  const formatted = priceTk.toLocaleString("en-US");
   if (locale === "bn") {
-    return `${toBanglaDigits(priceTk)} টাকা`;
+    return `৳${toBanglaDigits(formatted)}`;
   }
-  return `${priceTk} Tk`;
+  return `৳${formatted}`;
 }
 
 export function formatShortPriceTk(priceTk: number | null | undefined): string {

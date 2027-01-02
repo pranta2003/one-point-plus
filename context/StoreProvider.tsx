@@ -20,6 +20,7 @@ interface AddToCartInput {
   colour?: string;
   size?: string;
   qty?: number;
+  imageUrl?: string;
 }
 
 interface StoreContextValue {
@@ -345,13 +346,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addToCart = useCallback(
-    ({ product, colour, size, qty = 1 }: AddToCartInput) => {
+    ({ product, colour, size, qty = 1, imageUrl }: AddToCartInput) => {
       hasCartInteractedRef.current = true;
       const defaultVariant = product.variants[0];
-      const chosenColour = colour || defaultVariant?.colour || "Default";
+      const chosenColour =
+        colour !== undefined ? colour : defaultVariant?.colour || "";
       const chosenSize = size || defaultVariant?.size || "L";
       const key = `${product.id}__${chosenColour}__${chosenSize}`;
-      const primaryImage = product.images.find((img) => img.url)?.url || "";
+      const primaryImage =
+        imageUrl || product.images.find((img) => img.url)?.url || "";
 
       setCart((prev) => {
         const existingIndex = prev.findIndex((item) => item.key === key);

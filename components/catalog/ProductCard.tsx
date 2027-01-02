@@ -102,7 +102,7 @@ export function ProductCard({
           product.discount_percent > 0 && (
             <span className="absolute top-2.5 left-2.5 z-10 bg-[#0F4C4B] text-white text-[11px] font-bold px-2 py-1 rounded-[2px] tabular-nums pointer-events-none">
               {locale === "bn"
-                ? `${toBanglaDigits(product.discount_percent)}% ছাড়`
+                ? `${toBanglaDigits(product.discount_percent)}% ছাড়`
                 : `${product.discount_percent}% OFF`}
             </span>
           )}
@@ -169,23 +169,25 @@ export function ProductCard({
 
         {/* Price + Quick-View / Buy Pill Button Row */}
         <div className="mt-auto pt-2 flex items-center justify-between gap-2">
-          <span
-            className={`tabular-nums truncate ${
-              product.price_tk !== null
-                ? "text-[14px] font-bold text-[#16221F]"
-                : "text-[12px] font-semibold text-[#0F4C4B]"
-            }`}
-          >
-            {formatPriceTk(product.price_tk, locale)}
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 min-w-0">
+            <span
+              className={`tabular-nums ${
+                product.price_tk !== null
+                  ? "text-[14px] sm:text-[15px] font-bold text-[#16221F]"
+                  : "text-[12px] font-semibold text-[#0F4C4B]"
+              }`}
+            >
+              {formatPriceTk(product.price_tk, locale)}
+            </span>
             {typeof product.original_price_tk === "number" &&
               product.original_price_tk > 0 &&
               product.price_tk !== null &&
               product.original_price_tk > product.price_tk && (
-                <span className="ml-1.5 text-[12px] font-medium text-[#574D43] line-through">
+                <span className="line-through decoration-[#574D43]/75 decoration-[1.25px] text-[#574D43] text-xs sm:text-sm tabular-nums font-medium">
                   {formatPriceTk(product.original_price_tk, locale)}
                 </span>
               )}
-          </span>
+          </div>
 
           <motion.button
             type="button"

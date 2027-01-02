@@ -179,8 +179,8 @@ export function CartModal() {
                         {locale === "bn" ? item.name_bn : item.name_en}
                       </Link>
                       <p className="text-[12px] text-[var(--color-text-muted)] mt-0.5">
-                        {item.colour} · {locale === "bn" ? "সাইজ" : "Size"}{" "}
-                        {item.size}
+                        {item.colour ? `${item.colour} · ` : ""}
+                        {locale === "bn" ? "সাইজ" : "Size"} {item.size}
                       </p>
                       <p className="text-[14px] font-bold text-[var(--color-pine)] mt-1 tabular-nums">
                         {formatPriceTk(item.price_tk, locale)}

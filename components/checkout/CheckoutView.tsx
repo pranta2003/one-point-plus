@@ -788,7 +788,8 @@ export function CheckoutView() {
                     {locale === "bn" ? item.name_bn : item.name_en}
                   </p>
                   <p className="text-[12px] text-[var(--color-text-muted)]">
-                    {item.colour} · {item.size} × {item.qty}
+                    {item.colour ? `${item.colour} · ` : ""}
+                    {item.size} × {item.qty}
                   </p>
                 </div>
                 <span className="font-semibold text-[var(--color-text)] tabular-nums shrink-0">

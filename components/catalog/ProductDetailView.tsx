@@ -17,7 +17,7 @@ import {
 import type { Product } from "@/types";
 import { api } from "@/lib/api";
 import { useStore } from "@/context/StoreProvider";
-import { formatPriceTk } from "@/lib/format";
+import { formatPriceTk, toBanglaDigits } from "@/lib/format";
 import { buildFacebookInboxMessage, getFacebookPageUrl } from "@/lib/facebook";
 import { RealPhotoSlot } from "./RealPhotoSlot";
 
@@ -26,6 +26,40 @@ interface ProductDetailViewProps {
 }
 
 const DEFAULT_MENS_SIZES = ["S", "M", "L", "XL", "XXL"];
+
+function getLocalizedColorLabel(colour: string, locale: "bn" | "en"): string {
+  if (locale !== "bn") return colour;
+  const key = colour.trim().toLowerCase();
+  if (key === "olive green") return "অলিভ গ্রিন";
+  if (key === "royal blue") return "রয়্যাল ব্লু";
+  return colour;
+}
+
+function findImageIndexForColor(
+  images: Array<{ url: string; alt_text: string }>,
+  colour: string
+): number {
+  const c = colour.trim().toLowerCase();
+  if (!c) return -1;
+  if (c.includes("blue")) {
+    const idx = images.findIndex(
+      (img) =>
+        img.url.toLowerCase().includes("blue") ||
+        img.alt_text.toLowerCase().includes("blue")
+    );
+    if (idx >= 0) return idx;
+  }
+  if (c.includes("olive") || c.includes("green")) {
+    const idx = images.findIndex(
+      (img) =>
+        img.url.toLowerCase().includes("olive-main") ||
+        img.url.toLowerCase().includes("olive") ||
+        img.alt_text.toLowerCase().includes("olive")
+    );
+    if (idx >= 0) return idx;
+  }
+  return -1;
+}
 
 export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
   const router = useRouter();
@@ -40,8 +74,10 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
   const colorOptions = useMemo(() => {
     const seen = new Map<string, string | null>();
     for (const v of product.variants) {
-      if (!seen.has(v.colour)) {
-        seen.set(v.colour, v.colour_hex ?? null);
+      const colour = (v.colour || "").trim();
+      if (!colour) continue;
+      if (!seen.has(colour)) {
+        seen.set(colour, v.colour_hex ?? null);
       }
     }
     return Array.from(seen.entries()).map(([colour, colour_hex]) => ({
@@ -49,6 +85,8 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
       colour_hex,
     }));
   }, [product.variants]);
+
+  const showColorSelector = colorOptions.length > 1;
 
   const sizeOptions = useMemo(() => {
     const isBaby =
@@ -68,7 +106,7 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
   }, [product]);
 
   const [selectedColour, setSelectedColour] = useState<string>(
-    colorOptions[0]?.colour ?? "Default"
+    colorOptions[0]?.colour ?? ""
   );
   const [selectedSize, setSelectedSize] = useState<string>(
     sizeOptions[0] ?? "L"
@@ -100,12 +138,28 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
   const wishlisted = isWishlisted(product.id);
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
 
+  const handleSelectColor = (colour: string) => {
+    setSelectedColour(colour);
+    const matchedIdx = findImageIndexForColor(images, colour);
+    if (matchedIdx >= 0) {
+      setActiveImageIdx(matchedIdx);
+      setIsZoomed(false);
+    }
+  };
+
+  const hasDiscount =
+    typeof product.original_price_tk === "number" &&
+    product.original_price_tk > 0 &&
+    product.price_tk !== null &&
+    product.original_price_tk > product.price_tk;
+
   const handleBuyNow = () => {
     addToCart({
       product,
-      colour: selectedColour,
+      colour: showColorSelector ? selectedColour : "",
       size: selectedSize,
       qty,
+      imageUrl: activeImage?.url,
     });
     router.push("/checkout");
   };
@@ -260,45 +314,67 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
               {title}
             </h1>
 
-            <p className="text-[22px] font-bold text-[var(--color-pine)] tabular-nums pt-1">
-              {formatPriceTk(product.price_tk, locale)}
-            </p>
+            <div className="flex items-baseline gap-2.5 flex-wrap pt-1">
+              <span className="text-[24px] font-bold text-[#16221F] tabular-nums">
+                {formatPriceTk(product.price_tk, locale)}
+              </span>
+              {hasDiscount && (
+                <span className="line-through decoration-[#574D43]/75 decoration-[1.25px] text-[#574D43] text-xs sm:text-sm tabular-nums font-medium">
+                  {formatPriceTk(product.original_price_tk, locale)}
+                </span>
+              )}
+              {typeof product.discount_percent === "number" &&
+                product.discount_percent > 0 && (
+                  <span className="bg-[#0F4C4B] text-white text-[11px] font-bold px-2 py-0.5 rounded-[2px] tabular-nums">
+                    {locale === "bn"
+                      ? `${toBanglaDigits(product.discount_percent)}% ছাড়`
+                      : `${product.discount_percent}% OFF`}
+                  </span>
+                )}
+            </div>
           </div>
 
-          {/* Color Swatches */}
-          {colorOptions.length > 0 && (
-            <div className="space-y-2">
+          {/* Color Swatches — only rendered when product has multiple color options */}
+          {showColorSelector && (
+            <div className="space-y-2" data-color-selector="true">
               <p className="text-[13px] font-semibold text-[var(--color-text-muted)]">
                 {locale === "bn" ? "রঙ নির্বাচন করুন:" : "Colour:"}{" "}
                 <span className="text-[var(--color-text)]">
-                  {selectedColour}
+                  {getLocalizedColorLabel(selectedColour, locale)}
                 </span>
               </p>
               <div
-                className="flex flex-wrap items-center gap-2.5"
+                className="flex flex-wrap items-center gap-2"
                 role="group"
                 aria-label={locale === "bn" ? "রঙ বাছাই" : "Select colour"}
               >
                 {colorOptions.map((opt) => {
                   const active = selectedColour === opt.colour;
+                  const label = getLocalizedColorLabel(opt.colour, locale);
                   return (
                     <button
                       key={opt.colour}
                       type="button"
-                      onClick={() => setSelectedColour(opt.colour)}
-                      title={opt.colour}
-                      aria-label={opt.colour}
+                      onClick={() => handleSelectColor(opt.colour)}
+                      title={label}
+                      aria-label={label}
                       aria-pressed={active}
-                      className={`h-7 w-7 rounded-full border border-[var(--color-border)] transition-[transform] duration-150 ease-out ${
+                      className={`inline-flex items-center gap-2 h-10 px-3.5 rounded-[2px] border text-[13px] font-semibold transition-[border-color,background-color,color] duration-150 ease-out ${
                         active
-                          ? "ring-2 ring-offset-2 ring-[var(--color-pine)] scale-105"
-                          : "hover:scale-105"
+                          ? "border-[#0F4C4B] bg-[#FFFBF4] text-[#16221F] ring-1 ring-[#0F4C4B]"
+                          : "border-[#D8CEBD] bg-[#FFFFFF] text-[#16221F] hover:border-[#0F4C4B]"
                       }`}
-                      style={{
-                        backgroundColor:
-                          opt.colour_hex || "var(--color-surface)",
-                      }}
-                    />
+                    >
+                      <span
+                        className="h-4 w-4 rounded-full border border-black/15 shrink-0"
+                        style={{
+                          backgroundColor:
+                            opt.colour_hex || "var(--color-surface)",
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span>{label}</span>
+                    </button>
                   );
                 })}
               </div>
@@ -377,9 +453,10 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
                 onClick={() =>
                   addToCart({
                     product,
-                    colour: selectedColour,
+                    colour: showColorSelector ? selectedColour : "",
                     size: selectedSize,
                     qty,
+                    imageUrl: activeImage?.url,
                   })
                 }
                 className="h-12 bg-[var(--color-pine)] text-[var(--color-primary-contrast)] text-[14px] font-semibold rounded-[2px] hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out"

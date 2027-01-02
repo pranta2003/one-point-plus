@@ -12,10 +12,44 @@ import {
   X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
-import { formatPriceTk } from "@/lib/format";
+import { formatPriceTk, toBanglaDigits } from "@/lib/format";
 import { RealPhotoSlot } from "./RealPhotoSlot";
 
 const DEFAULT_MENS_SIZES = ["S", "M", "L", "XL", "XXL"];
+
+function getLocalizedColorLabel(colour: string, locale: "bn" | "en"): string {
+  if (locale !== "bn") return colour;
+  const key = colour.trim().toLowerCase();
+  if (key === "olive green") return "অলিভ গ্রিন";
+  if (key === "royal blue") return "রয়্যাল ব্লু";
+  return colour;
+}
+
+function findImageIndexForColor(
+  images: Array<{ url: string; alt_text: string }>,
+  colour: string
+): number {
+  const c = colour.trim().toLowerCase();
+  if (!c) return -1;
+  if (c.includes("blue")) {
+    const idx = images.findIndex(
+      (img) =>
+        img.url.toLowerCase().includes("blue") ||
+        img.alt_text.toLowerCase().includes("blue")
+    );
+    if (idx >= 0) return idx;
+  }
+  if (c.includes("olive") || c.includes("green")) {
+    const idx = images.findIndex(
+      (img) =>
+        img.url.toLowerCase().includes("olive-main") ||
+        img.url.toLowerCase().includes("olive") ||
+        img.alt_text.toLowerCase().includes("olive")
+    );
+    if (idx >= 0) return idx;
+  }
+  return -1;
+}
 
 export function QuickViewModal() {
   const {
@@ -37,8 +71,10 @@ export function QuickViewModal() {
     if (!quickViewProduct) return [];
     const seen = new Map<string, string | null>();
     for (const v of quickViewProduct.variants) {
-      if (!seen.has(v.colour)) {
-        seen.set(v.colour, v.colour_hex ?? null);
+      const colour = (v.colour || "").trim();
+      if (!colour) continue;
+      if (!seen.has(colour)) {
+        seen.set(colour, v.colour_hex ?? null);
       }
     }
     return Array.from(seen.entries()).map(([colour, colour_hex]) => ({
@@ -46,6 +82,8 @@ export function QuickViewModal() {
       colour_hex,
     }));
   }, [quickViewProduct]);
+
+  const showColorSelector = colorOptions.length > 1;
 
   const sizeOptions = useMemo(() => {
     if (!quickViewProduct) return [];
@@ -69,7 +107,10 @@ export function QuickViewModal() {
     if (!quickViewProduct) return;
     setActiveImageIdx(0);
     setQty(1);
-    setSelectedColour(quickViewProduct.variants[0]?.colour ?? "Default");
+    const firstNonEmptyColour =
+      quickViewProduct.variants.find((v) => (v.colour || "").trim().length > 0)
+        ?.colour ?? "";
+    setSelectedColour(firstNonEmptyColour);
     setSelectedSize(quickViewProduct.variants[0]?.size ?? "L");
   }, [quickViewProduct]);
 
@@ -97,15 +138,32 @@ export function QuickViewModal() {
     locale === "bn" ? quickViewProduct.name_bn : quickViewProduct.name_en;
   const wishlisted = isWishlisted(quickViewProduct.id);
 
+  const handleSelectColor = (colour: string) => {
+    setSelectedColour(colour);
+    const matchedIdx = findImageIndexForColor(images, colour);
+    if (matchedIdx >= 0) {
+      setActiveImageIdx(matchedIdx);
+    }
+  };
+
   const handleAddToBag = () => {
     addToCart({
       product: quickViewProduct,
-      colour: selectedColour || colorOptions[0]?.colour || "Default",
+      colour: showColorSelector
+        ? selectedColour || colorOptions[0]?.colour || ""
+        : "",
       size: selectedSize || sizeOptions[0] || "L",
       qty,
+      imageUrl: activeImage?.url,
     });
     closeQuickView();
   };
+
+  const hasDiscount =
+    typeof quickViewProduct.original_price_tk === "number" &&
+    quickViewProduct.original_price_tk > 0 &&
+    quickViewProduct.price_tk !== null &&
+    quickViewProduct.original_price_tk > quickViewProduct.price_tk;
 
   return (
     <div
@@ -130,9 +188,24 @@ export function QuickViewModal() {
             <p className="text-[14px] font-bold text-[#16221F] truncate">
               {title}
             </p>
-            <p className="text-[13px] font-bold text-[#0F4C4B] tabular-nums">
-              {formatPriceTk(quickViewProduct.price_tk, locale)}
-            </p>
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-[14px] font-bold text-[#16221F] tabular-nums">
+                {formatPriceTk(quickViewProduct.price_tk, locale)}
+              </span>
+              {hasDiscount && (
+                <span className="line-through decoration-[#574D43]/75 decoration-[1.25px] text-[#574D43] text-xs sm:text-sm tabular-nums font-medium">
+                  {formatPriceTk(quickViewProduct.original_price_tk, locale)}
+                </span>
+              )}
+              {typeof quickViewProduct.discount_percent === "number" &&
+                quickViewProduct.discount_percent > 0 && (
+                  <span className="bg-[#0F4C4B] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-[2px] tabular-nums">
+                    {locale === "bn"
+                      ? `${toBanglaDigits(quickViewProduct.discount_percent)}% ছাড়`
+                      : `${quickViewProduct.discount_percent}% OFF`}
+                  </span>
+                )}
+            </div>
           </div>
           <button
             type="button"
@@ -231,7 +304,10 @@ export function QuickViewModal() {
 
               {/* Mobile Horizontal Thumbnail Strip */}
               {images.length > 1 && (
-                <div className="flex md:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <div
+                  className="flex md:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+                  data-quickview-thumbs-mobile="true"
+                >
                   {images.map((img, idx) => {
                     const isActive = idx === activeImageIdx;
                     return (
@@ -241,17 +317,17 @@ export function QuickViewModal() {
                         onClick={() => setActiveImageIdx(idx)}
                         aria-label={img.alt_text}
                         aria-pressed={isActive}
-                        className={`h-12 w-10 shrink-0 overflow-hidden border rounded-[2px] ${
+                        className={`h-14 w-11 shrink-0 overflow-hidden border rounded-[2px] ${
                           isActive
-                            ? "border-[#16221F] ring-1 ring-[#16221F]"
-                            : "border-[#D8CEBD] opacity-75"
+                            ? "border-[#16221F] ring-2 ring-[#0F4C4B]"
+                            : "border-[#D8CEBD] opacity-80"
                         }`}
                       >
                         <img
                           src={img.url}
                           alt={img.alt_text}
-                          width={40}
-                          height={48}
+                          width={44}
+                          height={56}
                           className={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
                         />
                       </button>
@@ -311,43 +387,65 @@ export function QuickViewModal() {
                   </button>
                 </div>
 
-                <p className="hidden md:block text-[20px] font-bold text-[var(--color-pine)] tabular-nums">
-                  {formatPriceTk(quickViewProduct.price_tk, locale)}
-                </p>
+                <div className="hidden md:flex items-baseline gap-2.5 flex-wrap">
+                  <span className="text-[22px] font-bold text-[#16221F] tabular-nums">
+                    {formatPriceTk(quickViewProduct.price_tk, locale)}
+                  </span>
+                  {hasDiscount && (
+                    <span className="line-through decoration-[#574D43]/75 decoration-[1.25px] text-[#574D43] text-xs sm:text-sm tabular-nums font-medium">
+                      {formatPriceTk(quickViewProduct.original_price_tk, locale)}
+                    </span>
+                  )}
+                  {typeof quickViewProduct.discount_percent === "number" &&
+                    quickViewProduct.discount_percent > 0 && (
+                      <span className="bg-[#0F4C4B] text-white text-[11px] font-bold px-2 py-0.5 rounded-[2px] tabular-nums">
+                        {locale === "bn"
+                          ? `${toBanglaDigits(quickViewProduct.discount_percent)}% ছাড়`
+                          : `${quickViewProduct.discount_percent}% OFF`}
+                      </span>
+                    )}
+                </div>
 
-                {colorOptions.length > 0 && (
-                  <div className="space-y-2">
+                {showColorSelector && (
+                  <div className="space-y-2" data-color-selector="true">
                     <p className="text-[12px] font-semibold text-[var(--color-text-muted)]">
                       {locale === "bn" ? "রঙ:" : "Colour:"}{" "}
                       <span className="text-[var(--color-text)]">
-                        {selectedColour}
+                        {getLocalizedColorLabel(selectedColour, locale)}
                       </span>
                     </p>
                     <div
-                      className="flex flex-wrap items-center gap-2.5"
+                      className="flex flex-wrap items-center gap-2"
                       role="group"
                       aria-label={locale === "bn" ? "রঙ বাছাই" : "Select colour"}
                     >
                       {colorOptions.map((opt) => {
                         const active = selectedColour === opt.colour;
+                        const label = getLocalizedColorLabel(opt.colour, locale);
                         return (
                           <button
                             key={opt.colour}
                             type="button"
-                            onClick={() => setSelectedColour(opt.colour)}
-                            title={opt.colour}
-                            aria-label={opt.colour}
+                            onClick={() => handleSelectColor(opt.colour)}
+                            title={label}
+                            aria-label={label}
                             aria-pressed={active}
-                            className={`h-7 w-7 rounded-full border border-[var(--color-border)] transition-[transform] duration-150 ease-out ${
+                            className={`inline-flex items-center gap-2 h-9 px-3 rounded-[2px] border text-[12px] font-semibold transition-[border-color,background-color,color] duration-150 ease-out ${
                               active
-                                ? "ring-2 ring-offset-2 ring-[var(--color-pine)] scale-105"
-                                : "hover:scale-105"
+                                ? "border-[#0F4C4B] bg-[#FFFBF4] text-[#16221F] ring-1 ring-[#0F4C4B]"
+                                : "border-[#D8CEBD] bg-[#FFFFFF] text-[#16221F] hover:border-[#0F4C4B]"
                             }`}
-                            style={{
-                              backgroundColor:
-                                opt.colour_hex || "var(--color-surface)",
-                            }}
-                          />
+                          >
+                            <span
+                              className="h-4 w-4 rounded-full border border-black/15 shrink-0"
+                              style={{
+                                backgroundColor:
+                                  opt.colour_hex || "var(--color-surface)",
+                              }}
+                              aria-hidden="true"
+                            />
+                            <span>{label}</span>
+                          </button>
                         );
                       })}
                     </div>
