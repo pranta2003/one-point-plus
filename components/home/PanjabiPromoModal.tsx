@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
+import { useAnimatedPresence } from "@/hooks/useAnimatedPresence";
 import { ShimmerImage } from "@/components/ui/ShimmerImage";
 
 const PROMO_STORAGE_KEY = "opp_panjabi_promo_seen";
@@ -11,6 +12,7 @@ const PROMO_STORAGE_KEY = "opp_panjabi_promo_seen";
 export function PanjabiPromoModal() {
   const { locale, quickViewProduct, isCartOpen, isMobileMenuOpen } = useStore();
   const [open, setOpen] = useState(false);
+  const { shouldRender, isVisible } = useAnimatedPresence(open, 260);
 
   const modalStateRef = useRef({
     quickViewOpen: false,
@@ -74,7 +76,7 @@ export function PanjabiPromoModal() {
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!shouldRender) return null;
 
   return (
     <div
@@ -84,15 +86,30 @@ export function PanjabiPromoModal() {
         locale === "bn" ? "পাঞ্জাবিতে ২০% ছাড়" : "20% Off Panjabi Collection"
       }
       data-panjabi-promo-modal="true"
+      data-open={isVisible ? "true" : "false"}
       data-lenis-prevent
-      className="fixed inset-0 z-[95] bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) dismiss();
-      }}
+      className={`fixed inset-0 z-[95] flex items-center justify-center p-4 ${
+        isVisible ? "pointer-events-auto" : "pointer-events-none"
+      }`}
     >
+      {/* Smooth Backdrop */}
       <div
+        aria-hidden="true"
+        data-promo-backdrop="true"
+        onClick={dismiss}
+        className={`fixed inset-0 bg-black/50 backdrop-blur-[2px] transition-opacity duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isVisible ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      <div
+        data-promo-panel="true"
         data-lenis-prevent
-        className="relative w-full max-w-[540px] max-h-[90dvh] overflow-y-auto bg-[#FFFFFF] border border-[#D8CEBD] rounded-[4px] shadow-2xl grid grid-cols-1 sm:grid-cols-12"
+        className={`relative z-10 w-full max-w-[540px] max-h-[90dvh] overflow-y-auto bg-[#FFFFFF] border border-[#D8CEBD] rounded-[4px] shadow-2xl grid grid-cols-1 sm:grid-cols-12 will-change-[transform,opacity] transition-[transform,opacity] ${
+          isVisible
+            ? "opacity-100 scale-100 translate-y-0 duration-[300ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "opacity-0 scale-[0.96] translate-y-3 duration-[240ms] ease-[cubic-bezier(0.4,0,1,1)]"
+        }`}
       >
         {/* Top-right 44x44 Close Button */}
         <button
@@ -100,7 +117,7 @@ export function PanjabiPromoModal() {
           onClick={dismiss}
           data-promo-close="true"
           aria-label={locale === "bn" ? "বন্ধ করুন" : "Close"}
-          className="absolute top-2 right-2 z-20 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[3px] bg-[#FFFFFF]/90 sm:bg-transparent text-[#16221F] hover:bg-[#EFE8DC] transition-colors"
+          className="absolute top-2 right-2 z-20 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[3px] bg-[#FFFFFF]/90 sm:bg-transparent text-[#16221F] hover:bg-[#EFE8DC] active:scale-90 transition-[background-color,transform] duration-150"
         >
           <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         </button>

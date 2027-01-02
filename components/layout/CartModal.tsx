@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { DeliveryZone } from "@/types";
 import { useStore } from "@/context/StoreProvider";
+import { useAnimatedPresence } from "@/hooks/useAnimatedPresence";
 import { formatPriceTk, getDeliveryChargeTk } from "@/lib/format";
 import { hasPanjabiInCart } from "@/lib/panjabi";
 
@@ -36,6 +37,7 @@ export function CartModal() {
   } = useStore();
 
   const [zone, setZone] = useState<DeliveryZone>("inside_dhaka");
+  const { shouldRender, isVisible } = useAnimatedPresence(isCartOpen, 260);
 
   const freePanjabiDelivery = hasPanjabiInCart(cart);
   const deliveryCharge = freePanjabiDelivery
@@ -72,7 +74,7 @@ export function CartModal() {
     };
   }, [isCartOpen, setCartOpen]);
 
-  if (!isCartOpen) return null;
+  if (!shouldRender) return null;
 
   return (
     <div
@@ -85,15 +87,31 @@ export function CartModal() {
       }
       data-blocking-overlay="true"
       data-cart-modal="true"
+      data-open={isVisible ? "true" : "false"}
       data-lenis-prevent
-      className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
+      className={`fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 ${
+        isVisible ? "pointer-events-auto" : "pointer-events-none"
+      }`}
     >
+      {/* Smooth Backdrop */}
       <div
+        aria-hidden="true"
+        data-cart-backdrop="true"
+        onClick={close}
+        className={`fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isVisible ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Mobile Bottom Sheet / Desktop Editorial Modal */}
+      <div
+        data-cart-panel="true"
         data-lenis-prevent
-        className="relative w-full md:max-w-3xl max-h-[92dvh] md:max-h-[88vh] flex flex-col overflow-hidden rounded-t-[12px] md:rounded-[4px] border border-[#D8CEBD] bg-[#FFFFFF] shadow-2xl"
+        className={`relative z-10 w-full md:max-w-3xl max-h-[92dvh] md:max-h-[88vh] flex flex-col overflow-hidden rounded-t-[12px] md:rounded-[4px] border border-[#D8CEBD] bg-[#FFFFFF] shadow-2xl will-change-[transform,opacity] transition-[transform,opacity] ${
+          isVisible
+            ? "translate-y-0 opacity-100 md:scale-100 duration-[320ms] md:duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "translate-y-full md:translate-y-2 md:scale-[0.97] md:opacity-0 duration-[240ms] ease-[cubic-bezier(0.4,0,1,1)]"
+        }`}
       >
         {/* Sticky Top Header Bar */}
         <div className="shrink-0 w-full flex items-center justify-between px-4 sm:px-5 py-3 sm:py-4 border-b border-[#D8CEBD] bg-[#FFFBF4]">
@@ -107,7 +125,7 @@ export function CartModal() {
             onClick={close}
             data-cart-close="true"
             aria-label={locale === "bn" ? "ব্যাগ বন্ধ করুন" : "Close bag"}
-            className="min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] md:h-9 md:w-9 -mr-1.5 md:mr-0 inline-flex items-center justify-center md:border md:border-[var(--opp-border)] md:bg-[var(--opp-surface-elevated)] rounded-[4px] md:rounded-[2px] text-[var(--opp-ink)] hover:border-[var(--opp-ink)] hover:bg-[var(--opp-surface)] transition-colors"
+            className="min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] md:h-9 md:w-9 -mr-1.5 md:mr-0 inline-flex items-center justify-center md:border md:border-[var(--opp-border)] md:bg-[var(--opp-surface-elevated)] rounded-[4px] md:rounded-[2px] text-[var(--opp-ink)] hover:border-[var(--opp-ink)] hover:bg-[var(--opp-surface)] active:scale-90 transition-[background-color,border-color,transform] duration-150"
           >
             <X className="h-5 w-5 md:h-4 md:w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -445,7 +463,7 @@ export function CartModal() {
               type="button"
               onClick={handleProceedToCheckout}
               data-cart-checkout-mobile="true"
-              className="h-12 w-full inline-flex items-center justify-center gap-2 bg-[#16221F] hover:bg-[#0F4C4B] text-[#FFFFFF] text-[15px] font-semibold rounded-[3px] transition-colors"
+              className="h-12 w-full inline-flex items-center justify-center gap-2 bg-[#16221F] hover:bg-[#0F4C4B] text-[#FFFFFF] text-[15px] font-semibold rounded-[3px] active:scale-[0.98] transition-[background-color,transform] duration-150"
             >
               <span>
                 {locale === "bn" ? "চেকআউট করুন" : "Proceed to Checkout"}

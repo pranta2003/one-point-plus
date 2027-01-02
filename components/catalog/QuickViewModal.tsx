@@ -11,7 +11,9 @@ import {
   Plus,
   X,
 } from "lucide-react";
+import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
+import { useAnimatedPresence } from "@/hooks/useAnimatedPresence";
 import { formatPriceTk, toBanglaDigits } from "@/lib/format";
 import { RealPhotoSlot } from "./RealPhotoSlot";
 import { ShimmerImage } from "@/components/ui/ShimmerImage";
@@ -63,15 +65,28 @@ export function QuickViewModal() {
   } = useStore();
 
   const prefersReducedMotion = useReducedMotion();
+  const [cachedProduct, setCachedProduct] = useState<Product | null>(
+    quickViewProduct
+  );
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedColour, setSelectedColour] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [qty, setQty] = useState(1);
 
+  useEffect(() => {
+    if (quickViewProduct) {
+      setCachedProduct(quickViewProduct);
+    }
+  }, [quickViewProduct]);
+
+  const isOpen = Boolean(quickViewProduct);
+  const { shouldRender, isVisible } = useAnimatedPresence(isOpen, 260);
+  const activeProduct = quickViewProduct ?? cachedProduct;
+
   const colorOptions = useMemo(() => {
-    if (!quickViewProduct) return [];
+    if (!activeProduct) return [];
     const seen = new Map<string, string | null>();
-    for (const v of quickViewProduct.variants) {
+    for (const v of activeProduct.variants) {
       const colour = (v.colour || "").trim();
       if (!colour) continue;
       if (!seen.has(colour)) {
@@ -82,17 +97,17 @@ export function QuickViewModal() {
       colour,
       colour_hex,
     }));
-  }, [quickViewProduct]);
+  }, [activeProduct]);
 
   const showColorSelector = colorOptions.length > 1;
 
   const sizeOptions = useMemo(() => {
-    if (!quickViewProduct) return [];
+    if (!activeProduct) return [];
     const isBaby =
-      quickViewProduct.category?.slug === "babys-clothing" ||
-      quickViewProduct.category_id === "cat-baby";
+      activeProduct.category?.slug === "babys-clothing" ||
+      activeProduct.category_id === "cat-baby";
     const variantSizes = Array.from(
-      new Set(quickViewProduct.variants.map((v) => v.size))
+      new Set(activeProduct.variants.map((v) => v.size))
     );
     if (isBaby) {
       return variantSizes.length > 0 ? variantSizes : ["0-6M", "6-12M", "1-2Y"];
@@ -102,7 +117,7 @@ export function QuickViewModal() {
       if (!merged.includes(s)) merged.push(s);
     }
     return merged;
-  }, [quickViewProduct]);
+  }, [activeProduct]);
 
   useEffect(() => {
     if (!quickViewProduct) return;
@@ -116,7 +131,7 @@ export function QuickViewModal() {
   }, [quickViewProduct]);
 
   useEffect(() => {
-    if (!quickViewProduct) return;
+    if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
@@ -127,17 +142,17 @@ export function QuickViewModal() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [quickViewProduct, closeQuickView]);
+  }, [isOpen, closeQuickView]);
 
-  if (!quickViewProduct) {
+  if (!shouldRender || !activeProduct) {
     return null;
   }
 
-  const images = quickViewProduct.images.slice(0, 6);
+  const images = activeProduct.images.slice(0, 6);
   const activeImage = images[activeImageIdx] ?? images[0];
   const title =
-    locale === "bn" ? quickViewProduct.name_bn : quickViewProduct.name_en;
-  const wishlisted = isWishlisted(quickViewProduct.id);
+    locale === "bn" ? activeProduct.name_bn : activeProduct.name_en;
+  const wishlisted = isWishlisted(activeProduct.id);
 
   const handleSelectColor = (colour: string) => {
     setSelectedColour(colour);
@@ -149,7 +164,7 @@ export function QuickViewModal() {
 
   const handleAddToBag = () => {
     addToCart({
-      product: quickViewProduct,
+      product: activeProduct,
       colour: showColorSelector
         ? selectedColour || colorOptions[0]?.colour || ""
         : "",
@@ -161,10 +176,10 @@ export function QuickViewModal() {
   };
 
   const hasDiscount =
-    typeof quickViewProduct.original_price_tk === "number" &&
-    quickViewProduct.original_price_tk > 0 &&
-    quickViewProduct.price_tk !== null &&
-    quickViewProduct.original_price_tk > quickViewProduct.price_tk;
+    typeof activeProduct.original_price_tk === "number" &&
+    activeProduct.original_price_tk > 0 &&
+    activeProduct.price_tk !== null &&
+    activeProduct.original_price_tk > activeProduct.price_tk;
 
   return (
     <div
@@ -173,15 +188,31 @@ export function QuickViewModal() {
       aria-label={title}
       data-blocking-overlay="true"
       data-quickview-modal="true"
+      data-open={isVisible ? "true" : "false"}
       data-lenis-prevent
-      className="fixed inset-0 z-[100] bg-black/55 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) closeQuickView();
-      }}
+      className={`fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 ${
+        isVisible ? "pointer-events-auto" : "pointer-events-none"
+      }`}
     >
+      {/* Smooth Backdrop */}
       <div
+        aria-hidden="true"
+        data-quickview-backdrop="true"
+        onClick={closeQuickView}
+        className={`fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isVisible ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Mobile Bottom Sheet / Desktop Editorial Modal */}
+      <div
+        data-quickview-panel="true"
         data-lenis-prevent
-        className="relative w-full md:max-w-[860px] max-h-[92dvh] md:max-h-[88vh] flex flex-col overflow-hidden rounded-t-[12px] md:rounded-[4px] border border-[#D8CEBD] bg-[#FFFFFF] shadow-2xl"
+        className={`relative z-10 w-full md:max-w-[860px] max-h-[92dvh] md:max-h-[88vh] flex flex-col overflow-hidden rounded-t-[12px] md:rounded-[4px] border border-[#D8CEBD] bg-[#FFFFFF] shadow-2xl will-change-[transform,opacity] transition-[transform,opacity] ${
+          isVisible
+            ? "translate-y-0 opacity-100 md:scale-100 duration-[320ms] md:duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "translate-y-full md:translate-y-2 md:scale-[0.97] md:opacity-0 duration-[240ms] ease-[cubic-bezier(0.4,0,1,1)]"
+        }`}
       >
         {/* Sticky Top Header Bar (mobile always visible; desktop uses right-col close button) */}
         <div className="md:hidden shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 border-b border-[#D8CEBD] bg-[#FFFBF4]">
@@ -191,19 +222,19 @@ export function QuickViewModal() {
             </p>
             <div className="flex items-baseline gap-2 flex-wrap">
               <span className="text-[14px] font-bold text-[#16221F] tabular-nums">
-                {formatPriceTk(quickViewProduct.price_tk, locale)}
+                {formatPriceTk(activeProduct.price_tk, locale)}
               </span>
               {hasDiscount && (
                 <span className="line-through decoration-[#574D43]/75 decoration-[1.25px] text-[#574D43] text-xs sm:text-sm tabular-nums font-medium">
-                  {formatPriceTk(quickViewProduct.original_price_tk, locale)}
+                  {formatPriceTk(activeProduct.original_price_tk, locale)}
                 </span>
               )}
-              {typeof quickViewProduct.discount_percent === "number" &&
-                quickViewProduct.discount_percent > 0 && (
+              {typeof activeProduct.discount_percent === "number" &&
+                activeProduct.discount_percent > 0 && (
                   <span className="bg-[#0F4C4B] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-[2px] tabular-nums">
                     {locale === "bn"
-                      ? `${toBanglaDigits(quickViewProduct.discount_percent)}% ছাড়`
-                      : `${quickViewProduct.discount_percent}% OFF`}
+                      ? `${toBanglaDigits(activeProduct.discount_percent)}% ছাড়`
+                      : `${activeProduct.discount_percent}% OFF`}
                   </span>
                 )}
             </div>
@@ -213,7 +244,7 @@ export function QuickViewModal() {
             onClick={closeQuickView}
             data-quickview-close="true"
             aria-label={locale === "bn" ? "বন্ধ করুন" : "Close"}
-            className="min-w-[44px] min-h-[44px] -mr-1.5 shrink-0 inline-flex items-center justify-center rounded-[4px] text-[#16221F] hover:bg-[#EFE8DC] transition-colors"
+            className="min-w-[44px] min-h-[44px] -mr-1.5 shrink-0 inline-flex items-center justify-center rounded-[4px] text-[#16221F] hover:bg-[#EFE8DC] active:scale-90 transition-[background-color,transform] duration-150"
           >
             <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
           </button>
@@ -271,11 +302,11 @@ export function QuickViewModal() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeImage?.id ?? "active-img"}
-                    initial={false}
+                    initial={prefersReducedMotion ? false : { opacity: 0.35 }}
                     animate={{ opacity: 1 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0.7 }}
-                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                    className="max-h-[34dvh] md:max-h-none overflow-hidden flex items-center justify-center bg-[#FFF3E6] rounded-[4px] md:rounded-none"
+                    exit={prefersReducedMotion ? undefined : { opacity: 0.35 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="max-h-[34dvh] md:max-h-none overflow-hidden flex items-center justify-center bg-[#FFF3E6] rounded-[4px] md:rounded-none transition-opacity duration-200"
                   >
                     {/* Mobile compact image */}
                     <ShimmerImage
@@ -291,7 +322,7 @@ export function QuickViewModal() {
                         url={activeImage?.url ?? ""}
                         alt={activeImage?.alt_text ?? title}
                         productName={title}
-                        fabric={quickViewProduct.fabric}
+                        fabric={activeProduct.fabric}
                         cropPosition={activeImage?.cropPosition}
                         zoomScale={activeImage?.zoomScale}
                         priority
@@ -349,7 +380,7 @@ export function QuickViewModal() {
                 <div className="hidden md:flex items-start justify-between gap-3">
                   <div className="space-y-1.5 min-w-0">
                     <span className="inline-block px-2 py-0.5 bg-[var(--color-ivory)] border border-[var(--color-border)] text-[12px] font-semibold text-[var(--color-pine)] rounded-[2px]">
-                      {quickViewProduct.fabric}
+                      {activeProduct.fabric}
                     </span>
                     <h2 className="text-[20px] font-bold text-[var(--color-text)] leading-snug">
                       {title}
@@ -359,7 +390,7 @@ export function QuickViewModal() {
                     type="button"
                     onClick={closeQuickView}
                     aria-label={locale === "bn" ? "বন্ধ করুন" : "Close"}
-                    className="h-9 w-9 shrink-0 inline-flex items-center justify-center border border-[var(--color-border)] rounded-[2px] text-[var(--color-text)] hover:border-[var(--color-pine)]"
+                    className="h-9 w-9 shrink-0 inline-flex items-center justify-center border border-[var(--color-border)] rounded-[2px] text-[var(--color-text)] hover:border-[var(--color-pine)] active:scale-90 transition-[border-color,transform] duration-150"
                   >
                     <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                   </button>
@@ -368,16 +399,16 @@ export function QuickViewModal() {
                 {/* Mobile fabric badge */}
                 <div className="flex md:hidden items-center justify-between gap-2">
                   <span className="inline-block px-2 py-0.5 bg-[var(--color-ivory)] border border-[var(--color-border)] text-[11.5px] font-semibold text-[var(--color-pine)] rounded-[2px]">
-                    {quickViewProduct.fabric}
+                    {activeProduct.fabric}
                   </span>
                   <button
                     type="button"
-                    onClick={() => toggleWishlist(quickViewProduct.id)}
+                    onClick={() => toggleWishlist(activeProduct.id)}
                     aria-label={
                       locale === "bn" ? "উইশলিস্টে রাখুন" : "Toggle wishlist"
                     }
                     aria-pressed={wishlisted}
-                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#16221F]"
+                    className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#16221F] active:scale-95 transition-transform duration-150"
                   >
                     <Heart
                       className={`h-4 w-4 ${
@@ -394,19 +425,19 @@ export function QuickViewModal() {
 
                 <div className="hidden md:flex items-baseline gap-2.5 flex-wrap">
                   <span className="text-[22px] font-bold text-[#16221F] tabular-nums">
-                    {formatPriceTk(quickViewProduct.price_tk, locale)}
+                    {formatPriceTk(activeProduct.price_tk, locale)}
                   </span>
                   {hasDiscount && (
                     <span className="line-through decoration-[#574D43]/75 decoration-[1.25px] text-[#574D43] text-xs sm:text-sm tabular-nums font-medium">
-                      {formatPriceTk(quickViewProduct.original_price_tk, locale)}
+                      {formatPriceTk(activeProduct.original_price_tk, locale)}
                     </span>
                   )}
-                  {typeof quickViewProduct.discount_percent === "number" &&
-                    quickViewProduct.discount_percent > 0 && (
+                  {typeof activeProduct.discount_percent === "number" &&
+                    activeProduct.discount_percent > 0 && (
                       <span className="bg-[#0F4C4B] text-white text-[11px] font-bold px-2 py-0.5 rounded-[2px] tabular-nums">
                         {locale === "bn"
-                          ? `${toBanglaDigits(quickViewProduct.discount_percent)}% ছাড়`
-                          : `${quickViewProduct.discount_percent}% OFF`}
+                          ? `${toBanglaDigits(activeProduct.discount_percent)}% ছাড়`
+                          : `${activeProduct.discount_percent}% OFF`}
                       </span>
                     )}
                 </div>
@@ -523,7 +554,7 @@ export function QuickViewModal() {
 
                 {/* Mobile quick link to full details */}
                 <Link
-                  href={`/products/${quickViewProduct.slug}`}
+                  href={`/products/${activeProduct.slug}`}
                   onClick={closeQuickView}
                   className="md:hidden inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--color-pine)] hover:underline pt-1"
                 >
@@ -546,12 +577,12 @@ export function QuickViewModal() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => toggleWishlist(quickViewProduct.id)}
+                    onClick={() => toggleWishlist(activeProduct.id)}
                     aria-label={
                       locale === "bn" ? "উইশলিস্টে রাখুন" : "Toggle wishlist"
                     }
                     aria-pressed={wishlisted}
-                    className="h-11 w-11 shrink-0 border border-[var(--color-border)] rounded-[2px] inline-flex items-center justify-center hover:border-[var(--color-pine)]"
+                    className="h-11 w-11 shrink-0 border border-[var(--color-border)] rounded-[2px] inline-flex items-center justify-center hover:border-[var(--color-pine)] active:scale-95 transition-[border-color,transform] duration-150"
                   >
                     <Heart
                       className={`h-5 w-5 ${
@@ -579,7 +610,7 @@ export function QuickViewModal() {
                 </Link>
 
                 <Link
-                  href={`/products/${quickViewProduct.slug}`}
+                  href={`/products/${activeProduct.slug}`}
                   onClick={closeQuickView}
                   className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[13px] font-semibold text-[var(--color-pine)] hover:underline"
                 >
