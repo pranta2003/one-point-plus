@@ -16,6 +16,7 @@ import {
 import type { DeliveryZone } from "@/types";
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk, getDeliveryChargeTk } from "@/lib/format";
+import { hasPanjabiInCart } from "@/lib/panjabi";
 
 export function CartModal() {
   const router = useRouter();
@@ -36,11 +37,14 @@ export function CartModal() {
 
   const [zone, setZone] = useState<DeliveryZone>("inside_dhaka");
 
-  const deliveryCharge = getDeliveryChargeTk(
-    zone,
-    settings.delivery_inside_dhaka_tk,
-    settings.delivery_outside_dhaka_tk
-  );
+  const freePanjabiDelivery = hasPanjabiInCart(cart);
+  const deliveryCharge = freePanjabiDelivery
+    ? 0
+    : getDeliveryChargeTk(
+        zone,
+        settings.delivery_inside_dhaka_tk,
+        settings.delivery_outside_dhaka_tk
+      );
   const estimatedTotal = cartSubtotalTk + deliveryCharge;
 
   const close = () => setCartOpen(false);
@@ -247,6 +251,23 @@ export function CartModal() {
               {/* Right Column: Delivery Zone, Summary, Desktop Checkout CTA */}
               <div className="md:col-span-5 p-4 sm:p-5 bg-[#FFF5EA] border-t md:border-t-0 md:border-l border-[#D8CEBD] flex flex-col justify-between gap-4">
                 <div className="space-y-4">
+                  {freePanjabiDelivery ? (
+                    <div
+                      data-cart-free-panjabi-banner="true"
+                      className="px-3 py-2 bg-[#FFFBF4] border border-[#0F4C4B]/30 rounded-[2px] text-[12px] font-semibold text-[#0F4C4B] leading-snug"
+                    >
+                      {locale === "bn"
+                        ? "পাঞ্জাবি অর্ডারে সারা বাংলাদেশে ডেলিভারি চার্জ সম্পূর্ণ ফ্রি"
+                        : "Free nationwide delivery unlocked for your Panjabi order"}
+                    </div>
+                  ) : (
+                    <p className="text-[11.5px] text-[#574D43] leading-snug">
+                      {locale === "bn"
+                        ? "পাঞ্জাবি যোগ করলে সারা বাংলাদেশে ডেলিভারি ফ্রি"
+                        : "Add a Panjabi for free nationwide delivery"}
+                    </p>
+                  )}
+
                   <div>
                     <p className="text-[12px] font-semibold text-[var(--opp-muted)] mb-2">
                       {locale === "bn"
@@ -273,8 +294,19 @@ export function CartModal() {
                         <span className="truncate">
                           {locale === "bn" ? "ঢাকার ভিতরে" : "Inside Dhaka"}
                         </span>
-                        <span className="tabular-nums shrink-0">
-                          {locale === "bn" ? "৮০ টাকা" : "80 Tk"}
+                        <span className="tabular-nums shrink-0 flex items-center gap-1.5">
+                          {freePanjabiDelivery ? (
+                            <>
+                              <span className="line-through opacity-65 text-[11px]">
+                                {formatPriceTk(settings.delivery_inside_dhaka_tk, locale)}
+                              </span>
+                              <span>
+                                {locale === "bn" ? "ফ্রি (৳০)" : "FREE (৳0)"}
+                              </span>
+                            </>
+                          ) : (
+                            formatPriceTk(settings.delivery_inside_dhaka_tk, locale)
+                          )}
                         </span>
                       </button>
                       <button
@@ -290,8 +322,19 @@ export function CartModal() {
                         <span className="truncate">
                           {locale === "bn" ? "ঢাকার বাইরে" : "Outside Dhaka"}
                         </span>
-                        <span className="tabular-nums shrink-0">
-                          {locale === "bn" ? "১২০ টাকা" : "120 Tk"}
+                        <span className="tabular-nums shrink-0 flex items-center gap-1.5">
+                          {freePanjabiDelivery ? (
+                            <>
+                              <span className="line-through opacity-65 text-[11px]">
+                                {formatPriceTk(settings.delivery_outside_dhaka_tk, locale)}
+                              </span>
+                              <span>
+                                {locale === "bn" ? "ফ্রি (৳০)" : "FREE (৳0)"}
+                              </span>
+                            </>
+                          ) : (
+                            formatPriceTk(settings.delivery_outside_dhaka_tk, locale)
+                          )}
                         </span>
                       </button>
                     </div>
@@ -308,13 +351,27 @@ export function CartModal() {
                       <span>
                         {locale === "bn" ? "ডেলিভারি চার্জ" : "Delivery Charge"}
                       </span>
-                      <span className="tabular-nums font-medium text-[var(--color-text)]">
-                        {formatPriceTk(deliveryCharge, locale)}
+                      <span
+                        data-cart-delivery-charge="true"
+                        className={`tabular-nums font-semibold ${
+                          freePanjabiDelivery
+                            ? "text-[#0F4C4B]"
+                            : "text-[var(--color-text)]"
+                        }`}
+                      >
+                        {freePanjabiDelivery
+                          ? locale === "bn"
+                            ? "ফ্রি (৳০)"
+                            : "FREE (৳0)"
+                          : formatPriceTk(deliveryCharge, locale)}
                       </span>
                     </div>
                     <div className="flex justify-between text-[15px] font-bold text-[var(--color-text)] pt-2 border-t border-[var(--color-border)]">
-                      <span>{locale === "bn" ? "মোট" : "Total"}</span>
-                      <span className="tabular-nums text-[var(--color-pine)]">
+                      <span>{locale === "bn" ? "সর্বমোট" : "Total"}</span>
+                      <span
+                        data-cart-total="true"
+                        className="tabular-nums text-[var(--color-pine)]"
+                      >
                         {formatPriceTk(estimatedTotal, locale)}
                         {hasInboxItems
                           ? locale === "bn"

@@ -18,6 +18,7 @@ import type { Product } from "@/types";
 import { api } from "@/lib/api";
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk, toBanglaDigits } from "@/lib/format";
+import { isPanjabiProduct } from "@/lib/panjabi";
 import { buildFacebookInboxMessage, getFacebookPageUrl } from "@/lib/facebook";
 import { RealPhotoSlot } from "./RealPhotoSlot";
 
@@ -551,15 +552,23 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
           <div className="bg-[var(--color-ivory)] border border-[var(--color-border)] p-4 space-y-2.5 text-[13px]">
             <div className="flex items-center gap-2.5">
               <Truck
-                className="h-4 w-4 text-[var(--color-pine)] shrink-0"
-                strokeWidth={1.5}
+                className="h-4 w-4 text-[#0F4C4B] shrink-0"
+                strokeWidth={1.75}
                 aria-hidden="true"
               />
-              <span>
-                {locale === "bn"
-                  ? `ক্যাশ অন ডেলিভারি: ঢাকার ভিতরে ${settings.delivery_inside_dhaka_tk} টাকা · বাইরে ${settings.delivery_outside_dhaka_tk} টাকা`
-                  : `Cash on Delivery: ${settings.delivery_inside_dhaka_tk} Tk Inside Dhaka · ${settings.delivery_outside_dhaka_tk} Tk Outside`}
-              </span>
+              {isPanjabiProduct(product) ? (
+                <span className="font-semibold text-[#0F4C4B]" data-free-panjabi-delivery="true">
+                  {locale === "bn"
+                    ? "সারা বাংলাদেশে ফ্রি ডেলিভারি (ক্যাশ অন ডেলিভারি)"
+                    : "Free Nationwide Delivery (Cash on Delivery)"}
+                </span>
+              ) : (
+                <span>
+                  {locale === "bn"
+                    ? `ক্যাশ অন ডেলিভারি: ঢাকার ভিতরে ${settings.delivery_inside_dhaka_tk} টাকা · বাইরে ${settings.delivery_outside_dhaka_tk} টাকা`
+                    : `Cash on Delivery: ${settings.delivery_inside_dhaka_tk} Tk Inside Dhaka · ${settings.delivery_outside_dhaka_tk} Tk Outside`}
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2.5">
               <CheckCircle2

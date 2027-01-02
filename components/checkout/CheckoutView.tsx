@@ -26,6 +26,7 @@ import {
   getDeliveryChargeTk,
   isValidBangladeshiMobile,
 } from "@/lib/format";
+import { hasPanjabiInCart } from "@/lib/panjabi";
 import { getFacebookPageUrl } from "@/lib/facebook";
 import { SslcommerzSandboxModal } from "./SslcommerzSandboxModal";
 
@@ -135,11 +136,14 @@ export function CheckoutView() {
     }
   }, [user]);
 
-  const deliveryCharge = getDeliveryChargeTk(
-    zone,
-    settings.delivery_inside_dhaka_tk,
-    settings.delivery_outside_dhaka_tk
-  );
+  const freePanjabiDelivery = hasPanjabiInCart(cart);
+  const deliveryCharge = freePanjabiDelivery
+    ? 0
+    : getDeliveryChargeTk(
+        zone,
+        settings.delivery_inside_dhaka_tk,
+        settings.delivery_outside_dhaka_tk
+      );
   const payableTotal = cartSubtotalTk + deliveryCharge;
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
   const isMfs =
@@ -492,9 +496,13 @@ export function CheckoutView() {
                         : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)]"
                     }`}
                   >
-                    {locale === "bn"
-                      ? `ঢাকার ভিতরে (${settings.delivery_inside_dhaka_tk} Tk)`
-                      : `Inside Dhaka (${settings.delivery_inside_dhaka_tk} Tk)`}
+                    {freePanjabiDelivery
+                      ? locale === "bn"
+                        ? "ঢাকার ভিতরে (ফ্রি)"
+                        : "Inside Dhaka (FREE)"
+                      : locale === "bn"
+                        ? `ঢাকার ভিতরে (${formatPriceTk(settings.delivery_inside_dhaka_tk, locale)})`
+                        : `Inside Dhaka (${formatPriceTk(settings.delivery_inside_dhaka_tk, locale)})`}
                   </button>
                   <button
                     type="button"
@@ -506,9 +514,13 @@ export function CheckoutView() {
                         : "bg-[var(--color-bg)] text-[var(--color-text)] border-[var(--color-border)]"
                     }`}
                   >
-                    {locale === "bn"
-                      ? `ঢাকার বাইরে (${settings.delivery_outside_dhaka_tk} Tk)`
-                      : `Outside Dhaka (${settings.delivery_outside_dhaka_tk} Tk)`}
+                    {freePanjabiDelivery
+                      ? locale === "bn"
+                        ? "ঢাকার বাইরে (ফ্রি)"
+                        : "Outside Dhaka (FREE)"
+                      : locale === "bn"
+                        ? `ঢাকার বাইরে (${formatPriceTk(settings.delivery_outside_dhaka_tk, locale)})`
+                        : `Outside Dhaka (${formatPriceTk(settings.delivery_outside_dhaka_tk, locale)})`}
                   </button>
                 </div>
               </div>
@@ -812,8 +824,18 @@ export function CheckoutView() {
               <span>
                 {locale === "bn" ? "ডেলিভারি চার্জ" : "Delivery Charge"}
               </span>
-              <span className="tabular-nums font-medium text-[var(--color-text)]">
-                {formatPriceTk(deliveryCharge, locale)}
+              <span
+                className={`tabular-nums font-semibold ${
+                  freePanjabiDelivery
+                    ? "text-[#0F4C4B]"
+                    : "text-[var(--color-text)]"
+                }`}
+              >
+                {freePanjabiDelivery
+                  ? locale === "bn"
+                    ? "ফ্রি (৳০)"
+                    : "FREE (৳0)"
+                  : formatPriceTk(deliveryCharge, locale)}
               </span>
             </div>
             <div className="flex justify-between text-[17px] font-bold text-[var(--color-text)] pt-2 border-t border-[var(--color-border)]">
