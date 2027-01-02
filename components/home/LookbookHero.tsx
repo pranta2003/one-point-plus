@@ -29,7 +29,7 @@ interface HeroCampaignSlide {
 
 const PANJABI_HERO_SLIDE: HeroCampaignSlide = {
   id: "hero-panjabi-campaign",
-  imageUrl: "/images/panjabi/hero-panjabi-campaign.jpeg",
+  imageUrl: "/images/panjabi/hero-panjabi-campaign.webp",
   imageObjectClass: "object-cover object-right md:object-[75%_25%]",
   eyebrow_bn: "PANJABI EDIT · ২০% ছাড়",
   eyebrow_en: "PANJABI EDIT · 20% OFF",
@@ -216,9 +216,11 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                   alt={
                     locale === "bn" ? slide.headline_bn : slide.headline_en
                   }
-                  width={1920}
-                  height={1080}
-                  loading="eager"
+                  width={1600}
+                  height={900}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  decoding={idx === 0 ? "sync" : "async"}
+                  fetchPriority={idx === 0 ? "high" : "auto"}
                   style={{ transform: isActive ? "scale(1.04)" : "scale(1)" }}
                   className={`h-full w-full ${slide.imageObjectClass ?? "object-cover object-top"} transition-transform duration-[1200ms] ease-out`}
                 />

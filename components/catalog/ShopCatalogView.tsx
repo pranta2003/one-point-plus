@@ -439,7 +439,7 @@ export function ShopCatalogView({
       <ProductGrid
         products={filteredProducts}
         onResetFilters={resetFilters}
-        priorityCount={5}
+        priorityCount={4}
       />
     </div>
   );

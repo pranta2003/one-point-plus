@@ -107,7 +107,7 @@ export function PanjabiPromoModal() {
         {/* Left / Top Editorial Image Crop */}
         <div className="sm:col-span-5 h-44 sm:h-auto sm:min-h-[260px] bg-[#16221F] overflow-hidden border-b sm:border-b-0 sm:border-r border-[#D8CEBD]">
           <img
-            src="/images/panjabi/hero-panjabi-campaign.jpeg"
+            src="/images/panjabi/hero-panjabi-campaign.webp"
             alt={
               locale === "bn"
                 ? "কাশ্মীর পাঞ্জাবি কালেকশন"

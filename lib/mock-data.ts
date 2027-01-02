@@ -67,7 +67,7 @@ export const SEED_CATEGORIES: Category[] = [
     sort_order: 0,
     is_active: true,
     parent_slug: "men",
-    thumbnail_url: "/images/panjabi/panjabi-1-olive-main.png",
+    thumbnail_url: "/images/panjabi/panjabi-1-olive-main.webp",
   },
   {
     id: "cat-winter",
@@ -200,7 +200,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-kashmir-embroidered-panjabi-img-1",
         product_id: "prod-kashmir-embroidered-panjabi",
-        url: "/images/panjabi/panjabi-1-olive-main.png",
+        url: "/images/panjabi/panjabi-1-olive-main.webp",
         alt_text: "Kashmir Premium Embroidered Panjabi - Olive Green Front",
         sort_order: 1,
         cropPosition: "object-top",
@@ -209,7 +209,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-kashmir-embroidered-panjabi-img-2",
         product_id: "prod-kashmir-embroidered-panjabi",
-        url: "/images/panjabi/panjabi-1-olive-angle.jpeg",
+        url: "/images/panjabi/panjabi-1-olive-angle.webp",
         alt_text: "Kashmir Premium Embroidered Panjabi - Olive Green Detail",
         sort_order: 2,
         cropPosition: "object-top",
@@ -218,7 +218,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-kashmir-embroidered-panjabi-img-3",
         product_id: "prod-kashmir-embroidered-panjabi",
-        url: "/images/panjabi/panjabi-1-blue-main.png",
+        url: "/images/panjabi/panjabi-1-blue-main.webp",
         alt_text: "Kashmir Premium Embroidered Panjabi - Royal Blue Front",
         sort_order: 3,
         cropPosition: "object-top",
@@ -261,7 +261,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-mint-embroidered-panjabi-img-1",
         product_id: "prod-royal-mint-embroidered-panjabi",
-        url: "/images/panjabi/panjabi-2-mint-main.jpeg",
+        url: "/images/panjabi/panjabi-2-mint-main.webp",
         alt_text: "Royal Mint Green Embroidered Panjabi - Front View",
         sort_order: 1,
         cropPosition: "object-top",
@@ -270,7 +270,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-mint-embroidered-panjabi-img-2",
         product_id: "prod-royal-mint-embroidered-panjabi",
-        url: "/images/panjabi/panjabi-2-mint-angle.jpeg",
+        url: "/images/panjabi/panjabi-2-mint-angle.webp",
         alt_text: "Royal Mint Green Embroidered Panjabi - Angle Detail",
         sort_order: 2,
         cropPosition: "object-top",
@@ -308,7 +308,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-white-embroidered-panjabi-img-1",
         product_id: "prod-royal-white-embroidered-panjabi",
-        url: "/images/panjabi/panjabi-3-white-main.jpeg",
+        url: "/images/panjabi/panjabi-3-white-main.webp",
         alt_text: "Royal White Embroidered Panjabi - Front View",
         sort_order: 1,
         cropPosition: "object-top",
@@ -317,7 +317,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-white-embroidered-panjabi-img-2",
         product_id: "prod-royal-white-embroidered-panjabi",
-        url: "/images/panjabi/panjabi-3-white-angle.jpeg",
+        url: "/images/panjabi/panjabi-3-white-angle.webp",
         alt_text: "Royal White Embroidered Panjabi - Angle Detail",
         sort_order: 2,
         cropPosition: "object-top",
@@ -355,7 +355,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-grey-geometric-panjabi-img-1",
         product_id: "prod-royal-grey-geometric-panjabi",
-        url: "/images/panjabi/panjabi-4-grey-main.jpeg",
+        url: "/images/panjabi/panjabi-4-grey-main.webp",
         alt_text: "Royal Grey Geometric Panjabi - Front View",
         sort_order: 1,
         cropPosition: "object-top",
@@ -364,7 +364,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-grey-geometric-panjabi-img-2",
         product_id: "prod-royal-grey-geometric-panjabi",
-        url: "/images/panjabi/panjabi-4-grey-angle.jpeg",
+        url: "/images/panjabi/panjabi-4-grey-angle.webp",
         alt_text: "Royal Grey Geometric Panjabi - Angle Detail",
         sort_order: 2,
         cropPosition: "object-top",
@@ -402,7 +402,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-festive-crimson-gold-panjabi-img-1",
         product_id: "prod-festive-crimson-gold-panjabi",
-        url: "/images/panjabi/panjabi-5-crimson-gold-main.jpeg",
+        url: "/images/panjabi/panjabi-5-crimson-gold-main.webp",
         alt_text: "Crimson Red Gold Embroidered Panjabi - Front View",
         sort_order: 1,
         cropPosition: "object-top",
@@ -411,7 +411,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-festive-crimson-gold-panjabi-img-2",
         product_id: "prod-festive-crimson-gold-panjabi",
-        url: "/images/panjabi/panjabi-5-crimson-gold-angle.jpeg",
+        url: "/images/panjabi/panjabi-5-crimson-gold-angle.webp",
         alt_text: "Crimson Red Gold Embroidered Panjabi - Angle Detail",
         sort_order: 2,
         cropPosition: "object-top",
@@ -449,7 +449,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-butter-yellow-panjabi-img-1",
         product_id: "prod-royal-butter-yellow-panjabi",
-        url: "/images/panjabi/panjabi-6-butter-yellow-main.jpeg",
+        url: "/images/panjabi/panjabi-6-butter-yellow-main.webp",
         alt_text: "Royal Butter Yellow Floral Panjabi - Front View",
         sort_order: 1,
         cropPosition: "object-top",
@@ -458,7 +458,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-butter-yellow-panjabi-img-2",
         product_id: "prod-royal-butter-yellow-panjabi",
-        url: "/images/panjabi/panjabi-6-butter-yellow-angle.jpeg",
+        url: "/images/panjabi/panjabi-6-butter-yellow-angle.webp",
         alt_text: "Royal Butter Yellow Floral Panjabi - Angle Detail",
         sort_order: 2,
         cropPosition: "object-top",
@@ -496,7 +496,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-navy-gold-panjabi-img-1",
         product_id: "prod-royal-navy-gold-panjabi",
-        url: "/images/panjabi/panjabi-7-royal-navy-main.jpeg",
+        url: "/images/panjabi/panjabi-7-royal-navy-main.webp",
         alt_text: "Royal Navy Gold Embroidered Panjabi - Front View",
         sort_order: 1,
         cropPosition: "object-top",
@@ -505,7 +505,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-royal-navy-gold-panjabi-img-2",
         product_id: "prod-royal-navy-gold-panjabi",
-        url: "/images/panjabi/panjabi-7-royal-navy-angle.jpeg",
+        url: "/images/panjabi/panjabi-7-royal-navy-angle.webp",
         alt_text: "Royal Navy Gold Embroidered Panjabi - Angle Detail",
         sort_order: 2,
         cropPosition: "object-top",
@@ -543,7 +543,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-sultan-golden-mustard-panjabi-img-1",
         product_id: "prod-sultan-golden-mustard-panjabi",
-        url: "/images/panjabi/panjabi-8-golden-mustard-main.jpeg",
+        url: "/images/panjabi/panjabi-8-golden-mustard-main.webp",
         alt_text: "Sultan Golden Jacquard Panjabi - Front View",
         sort_order: 1,
         cropPosition: "object-top",
@@ -552,7 +552,7 @@ export const SEED_PRODUCTS: Product[] = [
       {
         id: "prod-sultan-golden-mustard-panjabi-img-2",
         product_id: "prod-sultan-golden-mustard-panjabi",
-        url: "/images/panjabi/panjabi-8-golden-mustard-angle.jpeg",
+        url: "/images/panjabi/panjabi-8-golden-mustard-angle.webp",
         alt_text: "Sultan Golden Jacquard Panjabi - Angle Detail",
         sort_order: 2,
         cropPosition: "object-top",

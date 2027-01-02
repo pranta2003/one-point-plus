@@ -170,7 +170,8 @@ export function HomeStorefrontView() {
                       alt={locale === "bn" ? item.label_bn : item.label_en}
                       width={80}
                       height={80}
-                      loading="eager"
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-top transition-transform duration-200 ease-out group-hover:scale-[1.06]"
                     />
                   )}
@@ -240,7 +241,7 @@ export function HomeStorefrontView() {
                   key={product.id}
                   product={product}
                   index={index}
-                  priority
+                  priority={index < 4}
                 />
               ))}
             </div>
@@ -295,7 +296,7 @@ export function HomeStorefrontView() {
               </Link>
             </motion.div>
 
-            <ProductGrid products={offeredProducts} priorityCount={5} />
+            <ProductGrid products={offeredProducts} priorityCount={0} />
           </div>
         </section>
       )}
@@ -374,7 +375,7 @@ export function HomeStorefrontView() {
         <ProductGrid
           products={mensProducts}
           onResetFilters={() => setMensFilter("all-men")}
-          priorityCount={5}
+          priorityCount={0}
         />
       </section>
 
@@ -418,7 +419,7 @@ export function HomeStorefrontView() {
             </Link>
           </motion.div>
 
-          <ProductGrid products={babyProducts} priorityCount={5} />
+          <ProductGrid products={babyProducts} priorityCount={0} />
         </div>
       </section>
 
