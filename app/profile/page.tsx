@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Loader2,
   Lock,
   Mail,
   ShoppingBag,
@@ -58,9 +59,11 @@ function ProfilePageContent() {
     user,
     authToken,
     mounted,
+    googleRedirectLoading,
+    googleAuthError,
+    clearGoogleAuthError,
     login,
     loginWithGoogle,
-    completeGoogleRedirect,
     register,
     locale,
   } = useStore();
@@ -85,36 +88,6 @@ function ProfilePageContent() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
-  const redirectCheckedRef = useRef(false);
-
-  useEffect(() => {
-    if (!mounted || redirectCheckedRef.current) return;
-    redirectCheckedRef.current = true;
-
-    let active = true;
-    completeGoogleRedirect()
-      .then((signedIn) => {
-        if (!active || !signedIn) return;
-        const storedRedirect = consumeAuthRedirectPath();
-        const target = storedRedirect || safeRedirect;
-        setSuccessMsg(
-          locale === "bn"
-            ? "Google দিয়ে সফলভাবে লগইন হয়েছে!"
-            : "Signed in with Google!"
-        );
-        if (target) {
-          router.replace(target);
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        setErrorMsg(getFriendlyAuthErrorMessage(err, locale));
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [mounted, completeGoogleRedirect, safeRedirect, router, locale]);
 
   useEffect(() => {
     if (mounted && user && authToken) {
@@ -215,6 +188,7 @@ function ProfilePageContent() {
 
   const handleGoogleSignIn = async () => {
     setErrorMsg("");
+    clearGoogleAuthError();
     setSuccessMsg("");
     setGoogleLoading(true);
     try {
@@ -239,8 +213,37 @@ function ProfilePageContent() {
     }
   };
 
+  const displayedError = errorMsg || googleAuthError;
+
   const inputClass =
     "w-full h-11 bg-[#FFFFFF] border border-[#D8CEBD] rounded-xl text-[14px] text-[#16221F] placeholder:text-[#737373] transition-colors focus:outline-none focus:border-[#16221F] focus:ring-2 focus:ring-[#16221F]/10";
+
+  if (!user && googleRedirectLoading) {
+    return (
+      <div
+        data-google-redirect-loading="true"
+        className="mx-auto max-w-[520px] px-4 py-20"
+      >
+        <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-2xl p-8 text-center space-y-4 shadow-[0_8px_28px_rgba(22,34,31,0.06)]">
+          <Loader2
+            className="h-8 w-8 animate-spin text-[#0F4C4B] mx-auto"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <h1 className="text-[19px] font-bold text-[#16221F]">
+            {locale === "bn"
+              ? "Google অ্যাকাউন্ট যাচাই হচ্ছে..."
+              : "Completing Google sign-in..."}
+          </h1>
+          <p className="text-[13.5px] text-[#574D43]">
+            {locale === "bn"
+              ? "অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন, আপনার প্রোফাইল তৈরি হচ্ছে।"
+              : "Please wait a moment while we verify your Google account."}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (
@@ -299,10 +302,13 @@ function ProfilePageContent() {
                 </div>
               )}
 
-              {errorMsg && (
-                <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-[13px] flex items-center gap-2">
+              {displayedError && (
+                <div
+                  role="alert"
+                  className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-[13px] flex items-center gap-2"
+                >
                   <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{errorMsg}</span>
+                  <span>{displayedError}</span>
                 </div>
               )}
 

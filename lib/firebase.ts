@@ -9,6 +9,7 @@ import {
   setPersistence,
   signInWithPopup,
   signInWithRedirect,
+  signOut,
   type Auth,
 } from "firebase/auth";
 import {
@@ -281,6 +282,18 @@ export async function completeGoogleRedirectSignIn(options?: {
   }
 
   return null;
+}
+
+export async function signOutFirebaseIfConfigured(): Promise<void> {
+  if (typeof window === "undefined" || !isFirebaseConfigured) return;
+  try {
+    const auth = await getConfiguredAuth();
+    if (auth.currentUser) {
+      await signOut(auth);
+    }
+  } catch {
+    // Ignore Firebase sign-out errors
+  }
 }
 
 export function getFriendlyAuthErrorMessage(

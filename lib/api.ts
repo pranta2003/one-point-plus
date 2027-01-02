@@ -101,7 +101,7 @@ function writeLocalStore<T>(key: string, value: T): void {
 
 async function requestJson<T>(
   path: string,
-  init?: RequestInit & { adminKey?: string }
+  init?: RequestInit & { adminKey?: string; timeoutMs?: number }
 ): Promise<T> {
   if (!API_BASE) {
     throw new Error("API_BASE_UNSET");
@@ -115,7 +115,8 @@ async function requestJson<T>(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  const timeoutMs = init?.timeoutMs ?? 4500;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   let res: Response;
   try {
@@ -829,12 +830,7 @@ export const api = {
     idToken: string,
     profileHint?: { full_name?: string | null; email?: string | null }
   ): Promise<{ user: UserProfile; token: string }> {
-    try {
-      return await requestJson<{ user: UserProfile; token: string }>("/auth/firebase", {
-        method: "POST",
-        body: JSON.stringify({ idToken }),
-      });
-    } catch {
+    if (!API_BASE) {
       const usersKey = "opp_users_v1";
       const users = readLocalStore<UserProfile[]>(usersKey, []);
       const email = profileHint?.email?.trim() || undefined;
@@ -851,6 +847,60 @@ export const api = {
         writeLocalStore(usersKey, users);
       }
       return { user: found, token: `opp-fb-token-${Date.now()}` };
+    }
+
+    const attemptExchange = async (): Promise<{ user: UserProfile; token: string }> => {
+      try {
+        return await requestJson<{ user: UserProfile; token: string }>("/auth/google", {
+          method: "POST",
+          body: JSON.stringify({ idToken }),
+          timeoutMs: 18000,
+        });
+      } catch (err: unknown) {
+        const status =
+          typeof err === "object" && err !== null && "status" in err
+            ? Number((err as { status?: unknown }).status)
+            : undefined;
+        if (status === 404) {
+          return await requestJson<{ user: UserProfile; token: string }>("/auth/firebase", {
+            method: "POST",
+            body: JSON.stringify({ idToken }),
+            timeoutMs: 18000,
+          });
+        }
+        throw err;
+      }
+    };
+
+    try {
+      return await attemptExchange();
+    } catch (firstErr: unknown) {
+      const status =
+        typeof firstErr === "object" && firstErr !== null && "status" in firstErr
+          ? Number((firstErr as { status?: unknown }).status)
+          : undefined;
+      const shouldRetry = !status || status >= 500 || status === 408 || status === 429;
+      if (!shouldRetry) {
+        console.error("[auth/google] Token exchange failed", {
+          status: status ?? "network",
+          message: firstErr instanceof Error ? firstErr.message : String(firstErr),
+        });
+        throw firstErr;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      try {
+        return await attemptExchange();
+      } catch (retryErr: unknown) {
+        const retryStatus =
+          typeof retryErr === "object" && retryErr !== null && "status" in retryErr
+            ? Number((retryErr as { status?: unknown }).status)
+            : undefined;
+        console.error("[auth/google] Token exchange failed after retry", {
+          status: retryStatus ?? "network",
+          message: retryErr instanceof Error ? retryErr.message : String(retryErr),
+        });
+        throw retryErr;
+      }
     }
   },
 

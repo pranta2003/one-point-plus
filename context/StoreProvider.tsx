@@ -8,14 +8,24 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { useRouter } from "next/navigation";
 import type { CartItem, Product, SiteSettings } from "@/types";
 import { SEED_SETTINGS } from "@/lib/mock-data";
 import { api, type UserProfile } from "@/lib/api";
 import {
+  clearPendingGoogleRedirect,
   completeGoogleRedirectSignIn,
+  consumeAuthRedirectPath,
+  getFriendlyAuthErrorMessage,
+  hasPendingGoogleRedirect,
   initFirebaseAnalyticsIfConsented,
   signInWithGoogle,
+  signOutFirebaseIfConfigured,
+  type GoogleSignInResult,
 } from "@/lib/firebase";
+
+let singletonRedirectResultPromise: Promise<GoogleSignInResult | null> | null = null;
+let singletonRedirectHandled = false;
 
 export type StoreLocale = "bn" | "en";
 
@@ -38,9 +48,11 @@ interface StoreContextValue {
   mounted: boolean;
   user: UserProfile | null;
   authToken: string | null;
+  googleRedirectLoading: boolean;
+  googleAuthError: string | null;
+  clearGoogleAuthError: () => void;
   login: (identifier: string, password?: string) => Promise<void>;
   loginWithGoogle: (safeRedirect?: string | null) => Promise<{ redirected: boolean }>;
-  completeGoogleRedirect: () => Promise<boolean>;
   register: (payload: {
     full_name: string;
     mobile: string;
@@ -85,6 +97,7 @@ function createCartSessionId(): string {
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [locale, setLocaleState] = useState<StoreLocale>("bn");
   const [settings, setSettings] = useState<SiteSettings>(SEED_SETTINGS);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -92,27 +105,41 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
+  const [googleRedirectLoading, setGoogleRedirectLoading] = useState(false);
+  const [googleAuthError, setGoogleAuthError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [isCartOpen, setCartOpen] = useState(false);
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const hasCartInteractedRef = React.useRef(false);
 
+  const clearGoogleAuthError = useCallback(() => {
+    setGoogleAuthError(null);
+  }, []);
+
   useEffect(() => {
+    let initialLocale: StoreLocale = "bn";
+    let initialToken: string | null = null;
+    let initialCart: CartItem[] = [];
+    let initialSessionId = "";
+
     try {
       const savedLocale = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       if (savedLocale === "bn" || savedLocale === "en") {
+        initialLocale = savedLocale;
         setLocaleState(savedLocale);
       }
       const savedCart = window.localStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
-        setCart(JSON.parse(savedCart) as CartItem[]);
+        initialCart = JSON.parse(savedCart) as CartItem[];
+        setCart(initialCart);
       }
       let savedSession = window.localStorage.getItem(CART_SESSION_STORAGE_KEY);
       if (!savedSession) {
         savedSession = createCartSessionId();
         window.localStorage.setItem(CART_SESSION_STORAGE_KEY, savedSession);
       }
+      initialSessionId = savedSession;
       setCartSessionId(savedSession);
       const savedWishlist = window.localStorage.getItem(WISHLIST_STORAGE_KEY);
       if (savedWishlist) {
@@ -124,6 +151,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       const savedToken = window.localStorage.getItem(TOKEN_STORAGE_KEY);
       if (savedToken) {
+        initialToken = savedToken;
         setAuthToken(savedToken);
       }
     } catch {
@@ -131,6 +159,126 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
     setHydrated(true);
 
+    // Single-consumer Firebase redirect resolution (Strict Mode safe)
+    if (!singletonRedirectHandled) {
+      const pendingRedirect = hasPendingGoogleRedirect();
+      if (pendingRedirect && !initialToken) {
+        setGoogleRedirectLoading(true);
+      }
+
+      if (!singletonRedirectResultPromise) {
+        singletonRedirectResultPromise = completeGoogleRedirectSignIn({
+          allowCurrentUserFallback: !initialToken,
+        });
+      }
+
+      let active = true;
+      singletonRedirectResultPromise
+        .then(async (fbResult) => {
+          if (!active) return;
+          if (!fbResult) {
+            if (pendingRedirect) {
+              clearPendingGoogleRedirect();
+            }
+            singletonRedirectHandled = true;
+            return;
+          }
+
+          setGoogleRedirectLoading(true);
+          setGoogleAuthError(null);
+          try {
+            const res = await api.firebaseAuth(fbResult.idToken, {
+              full_name: fbResult.displayName,
+              email: fbResult.email,
+            });
+            if (!active) return;
+            singletonRedirectHandled = true;
+            clearPendingGoogleRedirect();
+            setUser(res.user);
+            setAuthToken(res.token);
+            try {
+              window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.user));
+              window.localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
+            } catch {
+              // ignore storage write errors
+            }
+
+            if (initialCart.length > 0 && initialSessionId) {
+              api.syncCart(
+                {
+                  session_id: initialSessionId,
+                  items: initialCart.map((item) => ({
+                    product_id: item.product_id,
+                    size: item.size,
+                    colour: item.colour,
+                    qty: item.qty,
+                  })),
+                  customer_name: res.user.full_name || null,
+                  customer_contact: res.user.mobile || res.user.email || null,
+                },
+                res.token
+              );
+            }
+
+            const target = consumeAuthRedirectPath();
+            if (target) {
+              router.replace(target);
+            }
+          } catch (exchangeErr: unknown) {
+            if (!active) return;
+            singletonRedirectHandled = true;
+            clearPendingGoogleRedirect();
+            const status =
+              typeof exchangeErr === "object" &&
+              exchangeErr !== null &&
+              "status" in exchangeErr
+                ? Number((exchangeErr as { status?: unknown }).status)
+                : undefined;
+            console.error("[auth] Failed to complete Google profile sync", {
+              status: status ?? "network",
+              message:
+                exchangeErr instanceof Error
+                  ? exchangeErr.message
+                  : String(exchangeErr),
+            });
+            setGoogleAuthError(
+              getFriendlyAuthErrorMessage(exchangeErr, initialLocale)
+            );
+          }
+        })
+        .catch((redirectErr: unknown) => {
+          if (!active) return;
+          singletonRedirectHandled = true;
+          clearPendingGoogleRedirect();
+          console.error("[auth] Firebase getRedirectResult failed", {
+            code:
+              typeof redirectErr === "object" &&
+              redirectErr !== null &&
+              "code" in redirectErr
+                ? String((redirectErr as { code?: unknown }).code)
+                : "unknown",
+            message:
+              redirectErr instanceof Error
+                ? redirectErr.message
+                : String(redirectErr),
+          });
+          setGoogleAuthError(
+            getFriendlyAuthErrorMessage(redirectErr, initialLocale)
+          );
+        })
+        .finally(() => {
+          if (active) {
+            setGoogleRedirectLoading(false);
+          }
+        });
+
+      return () => {
+        active = false;
+      };
+    }
+  }, [router]);
+
+  useEffect(() => {
     api
       .getPublicSettings()
       .then((pub) => {
@@ -237,6 +385,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const loginWithGoogle = useCallback(async (safeRedirect?: string | null) => {
+    setGoogleAuthError(null);
     const fbResult = await signInWithGoogle(safeRedirect);
     if (fbResult.redirected) {
       return { redirected: true };
@@ -248,18 +397,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setUser(res.user);
     setAuthToken(res.token);
     return { redirected: false };
-  }, []);
-
-  const completeGoogleRedirect = useCallback(async () => {
-    const fbResult = await completeGoogleRedirectSignIn();
-    if (!fbResult) return false;
-    const res = await api.firebaseAuth(fbResult.idToken, {
-      full_name: fbResult.displayName,
-      email: fbResult.email,
-    });
-    setUser(res.user);
-    setAuthToken(res.token);
-    return true;
   }, []);
 
   const register = useCallback(
@@ -289,6 +426,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(() => {
     setUser(null);
     setAuthToken(null);
+    setGoogleAuthError(null);
+    clearPendingGoogleRedirect();
+    signOutFirebaseIfConfigured().catch(() => undefined);
     try {
       window.localStorage.removeItem(USER_STORAGE_KEY);
       window.localStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -488,9 +628,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       mounted: hydrated,
       user,
       authToken,
+      googleRedirectLoading,
+      googleAuthError,
+      clearGoogleAuthError,
       login,
       loginWithGoogle,
-      completeGoogleRedirect,
       register,
       updateProfile,
       logout,
@@ -524,9 +666,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       hydrated,
       user,
       authToken,
+      googleRedirectLoading,
+      googleAuthError,
+      clearGoogleAuthError,
       login,
       loginWithGoogle,
-      completeGoogleRedirect,
       register,
       updateProfile,
       logout,
