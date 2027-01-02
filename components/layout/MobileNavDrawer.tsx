@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { getEnabledNavigation } from "@/config/navigation";
 import { useStore } from "@/context/StoreProvider";
+import { useAnimatedPresence } from "@/hooks/useAnimatedPresence";
 import { BrandLogo } from "./BrandLogo";
 
 export function MobileNavDrawer() {
@@ -28,6 +29,7 @@ export function MobileNavDrawer() {
     setMobileMenuOpen,
   } = useStore();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const { shouldRender, isVisible } = useAnimatedPresence(isMobileMenuOpen, 280);
 
   const navItems = getEnabledNavigation();
   const displayWishlistCount = mounted ? wishlistCount : 0;
@@ -50,7 +52,7 @@ export function MobileNavDrawer() {
     };
   }, [isMobileMenuOpen, setMobileMenuOpen]);
 
-  if (!isMobileMenuOpen) return null;
+  if (!shouldRender) return null;
 
   return (
     <div
@@ -58,15 +60,32 @@ export function MobileNavDrawer() {
       aria-modal="true"
       aria-label={locale === "bn" ? "মোবাইল মেনু" : "Mobile Navigation"}
       data-blocking-overlay="true"
+      data-mobile-nav-drawer="true"
+      data-open={isVisible ? "true" : "false"}
       data-lenis-prevent
-      className="fixed inset-0 z-[100] flex bg-black/55 backdrop-blur-[2px]"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
+      className={`fixed inset-0 z-[100] flex ${
+        isVisible ? "pointer-events-auto" : "pointer-events-none"
+      }`}
     >
+      {/* Dimmed Backdrop */}
       <div
+        aria-hidden="true"
+        data-mobile-nav-backdrop="true"
+        onClick={close}
+        className={`fixed inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isVisible ? "opacity-100" : "opacity-0"
+        }`}
+      />
+
+      {/* Sliding Drawer Panel */}
+      <div
+        data-mobile-nav-panel="true"
         data-lenis-prevent
-        className="relative flex flex-col h-full w-[86vw] max-w-[330px] bg-[#FFFFFF] border-r border-[#D8CEBD] shadow-2xl overflow-hidden"
+        className={`relative z-10 flex flex-col h-full w-[86vw] max-w-[330px] bg-[#FFFFFF] border-r border-[#D8CEBD] shadow-2xl overflow-hidden will-change-transform transition-transform ${
+          isVisible
+            ? "translate-x-0 duration-[320ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "-translate-x-full duration-[260ms] ease-[cubic-bezier(0.4,0,1,1)]"
+        }`}
       >
         {/* Top Drawer Header */}
         <div className="shrink-0 flex items-center justify-between px-4 h-[56px] bg-[#FFFFFF] text-[#16221F] border-b border-[#D8CEBD]">
@@ -76,8 +95,9 @@ export function MobileNavDrawer() {
           <button
             type="button"
             onClick={close}
+            data-mobile-nav-close="true"
             aria-label={locale === "bn" ? "মেনু বন্ধ করুন" : "Close menu"}
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 text-[#16221F] hover:text-[#217C76]"
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] -mr-2 text-[#16221F] hover:text-[#217C76] active:scale-90 transition-[color,transform] duration-150"
           >
             <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -128,16 +148,27 @@ export function MobileNavDrawer() {
           {/* Main Categories */}
           <nav aria-label={locale === "bn" ? "ক্যাটাগরি" : "Categories"}>
             <ul className="divide-y divide-[#EFE8DC]">
-              {navItems.map((item) => {
+              {navItems.map((item, idx) => {
                 const hasSubs = item.subcategories.length > 0;
                 const isExpanded = expandedId === item.id;
+                const staggerDelay = isVisible
+                  ? `${Math.min(idx * 20, 160)}ms`
+                  : "0ms";
                 return (
-                  <li key={item.id}>
+                  <li
+                    key={item.id}
+                    style={{ transitionDelay: staggerDelay }}
+                    className={`transition-[opacity,transform] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isVisible
+                        ? "opacity-100 translate-x-0"
+                        : "opacity-0 -translate-x-2"
+                    }`}
+                  >
                     <div className="flex items-center justify-between">
                       <Link
                         href={item.href}
                         onClick={close}
-                        className="flex-1 px-4 py-3.5 text-[15px] font-semibold text-[#16221F] hover:text-[#217C76]"
+                        className="flex-1 px-4 py-3.5 text-[15px] font-semibold text-[#16221F] hover:text-[#217C76] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
                       >
                         {locale === "bn" ? item.label_bn : item.label_en}
                       </Link>
@@ -149,7 +180,7 @@ export function MobileNavDrawer() {
                           }
                           aria-label={`${item.label_bn} সাব-ক্যাটাগরি`}
                           aria-expanded={isExpanded}
-                          className="inline-flex items-center justify-center h-12 w-12 text-[#574D43] hover:text-[#16221F]"
+                          className="inline-flex items-center justify-center h-12 w-12 text-[#574D43] hover:text-[#16221F] active:scale-90 transition-[color,transform] duration-150"
                         >
                           {isExpanded ? (
                             <ChevronDown
@@ -175,7 +206,7 @@ export function MobileNavDrawer() {
                             <Link
                               href={sub.href}
                               onClick={close}
-                              className="block px-6 py-2.5 text-[13.5px] text-[#16221F] hover:text-[#217C76]"
+                              className="block px-6 py-2.5 text-[13.5px] text-[#16221F] hover:text-[#217C76] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
                             >
                               {locale === "bn" ? sub.label_bn : sub.label_en}
                             </Link>
@@ -198,7 +229,7 @@ export function MobileNavDrawer() {
             <Link
               href="/profile"
               onClick={close}
-              className="flex items-center gap-3 py-2.5 text-[14px] font-medium text-[#16221F] hover:text-[#217C76]"
+              className="flex items-center gap-3 px-2 -mx-2 py-2.5 rounded-[3px] text-[14px] font-medium text-[#16221F] hover:text-[#217C76] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
             >
               <User className="h-4 w-4 text-[#217C76]" strokeWidth={1.75} />
               <span>{locale === "bn" ? "আমার প্রোফাইল" : "My Profile"}</span>
@@ -207,7 +238,7 @@ export function MobileNavDrawer() {
             <Link
               href="/shop?wishlist=1"
               onClick={close}
-              className="flex items-center justify-between py-2.5 text-[14px] font-medium text-[#16221F] hover:text-[#217C76]"
+              className="flex items-center justify-between px-2 -mx-2 py-2.5 rounded-[3px] text-[14px] font-medium text-[#16221F] hover:text-[#217C76] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
             >
               <span className="inline-flex items-center gap-3">
                 <Heart className="h-4 w-4 text-[#217C76]" strokeWidth={1.75} />
@@ -221,7 +252,7 @@ export function MobileNavDrawer() {
             <Link
               href="/messages"
               onClick={close}
-              className="flex items-center gap-3 py-2.5 text-[14px] font-medium text-[#16221F] hover:text-[#217C76]"
+              className="flex items-center gap-3 px-2 -mx-2 py-2.5 rounded-[3px] text-[14px] font-medium text-[#16221F] hover:text-[#217C76] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
             >
               <MessageSquare
                 className="h-4 w-4 text-[#217C76]"
@@ -235,7 +266,7 @@ export function MobileNavDrawer() {
             <Link
               href="/contact"
               onClick={close}
-              className="flex items-center gap-3 py-2.5 text-[14px] font-medium text-[#16221F] hover:text-[#217C76]"
+              className="flex items-center gap-3 px-2 -mx-2 py-2.5 rounded-[3px] text-[14px] font-medium text-[#16221F] hover:text-[#217C76] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
             >
               <HelpCircle
                 className="h-4 w-4 text-[#217C76]"
@@ -246,7 +277,7 @@ export function MobileNavDrawer() {
 
             <a
               href={phoneHref}
-              className="flex items-center gap-3 py-2.5 text-[14px] font-semibold text-[#16221F] hover:text-[#217C76] tabular-nums"
+              className="flex items-center gap-3 px-2 -mx-2 py-2.5 rounded-[3px] text-[14px] font-semibold text-[#16221F] hover:text-[#217C76] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150 tabular-nums"
             >
               <Phone className="h-4 w-4 text-[#217C76]" strokeWidth={1.75} />
               <span>{phoneDisplay}</span>
@@ -258,7 +289,7 @@ export function MobileNavDrawer() {
             <Link
               href="/delivery-cod"
               onClick={close}
-              className="block py-1.5 text-[#574D43] hover:text-[#16221F]"
+              className="block px-2 -mx-2 py-1.5 rounded-[3px] text-[#574D43] hover:text-[#16221F] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
             >
               {locale === "bn"
                 ? "ক্যাশ অন ডেলিভারি ও ডেলিভারি চার্জ"
@@ -267,7 +298,7 @@ export function MobileNavDrawer() {
             <Link
               href="/about"
               onClick={close}
-              className="block py-1.5 text-[#574D43] hover:text-[#16221F]"
+              className="block px-2 -mx-2 py-1.5 rounded-[3px] text-[#574D43] hover:text-[#16221F] active:bg-[#F3EDE2] active:scale-[0.99] transition-all duration-150"
             >
               {locale === "bn"
                 ? "One Point Plus সম্পর্কে"
@@ -281,7 +312,7 @@ export function MobileNavDrawer() {
           <Link
             href="/messages"
             onClick={close}
-            className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#16221F] text-[#F5F1EA] text-[14px] font-semibold rounded-[3px] hover:bg-[#0F4C4B] transition-colors"
+            className="w-full h-11 inline-flex items-center justify-center gap-2 bg-[#16221F] text-[#F5F1EA] text-[14px] font-semibold rounded-[3px] hover:bg-[#0F4C4B] active:scale-[0.98] transition-[background-color,transform] duration-150"
           >
             <MessageCircle
               className="h-4 w-4"

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { getEnabledNavigation, type NavCategoryItem } from "@/config/navigation";
 import { useStore } from "@/context/StoreProvider";
+import { useAnimatedPresence } from "@/hooks/useAnimatedPresence";
 import { getFacebookPageUrl } from "@/lib/facebook";
 import { BrandLogo } from "./BrandLogo";
 import { MegaMenu } from "./MegaMenu";
@@ -46,6 +47,12 @@ export function StoreHeader() {
   const [hoveredCategory, setHoveredCategory] = useState<NavCategoryItem | null>(
     null
   );
+  const [cartBadgePopKey, setCartBadgePopKey] = useState(0);
+  const prevCartCountRef = React.useRef<number | null>(null);
+  const {
+    shouldRender: showMobileSearch,
+    isVisible: mobileSearchVisible,
+  } = useAnimatedPresence(mobileSearchOpen, 220);
   const headerRef = React.useRef<HTMLElement | null>(null);
   const announcementRef = React.useRef<HTMLDivElement | null>(null);
   const mobileSearchInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -184,6 +191,14 @@ export function StoreHeader() {
   const displayCartCount = mounted ? cartCount : 0;
   const displayWishlistCount = mounted ? wishlistCount : 0;
 
+  useEffect(() => {
+    if (!mounted) return;
+    if (prevCartCountRef.current !== null && cartCount > prevCartCountRef.current) {
+      setCartBadgePopKey((k) => k + 1);
+    }
+    prevCartCountRef.current = cartCount;
+  }, [cartCount, mounted]);
+
   const navItems = getEnabledNavigation();
   const fbUrl = getFacebookPageUrl(settings.facebook_page_url);
 
@@ -303,7 +318,7 @@ export function StoreHeader() {
                 setMobileMenuOpen(true);
               }}
               aria-label={locale === "bn" ? "মেনু খুলুন" : "Open menu"}
-              className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-[var(--color-header-text)] hover:text-[var(--color-accent)] transition-[color] duration-150 ease-out"
+              className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-[var(--color-header-text)] hover:text-[var(--color-accent)] active:scale-90 transition-[color,transform] duration-150 ease-out"
             >
               <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -378,7 +393,7 @@ export function StoreHeader() {
                     ? "পণ্য খুঁজুন"
                     : "Search products"
               }
-              className="inline-flex items-center justify-center h-11 w-11 text-[#F5F1EA] hover:text-[#FFFFFF] transition-colors duration-150"
+              className="inline-flex items-center justify-center h-11 w-11 text-[#F5F1EA] hover:text-[#FFFFFF] active:scale-90 transition-[color,transform] duration-150"
             >
               {mobileSearchOpen ? (
                 <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
@@ -398,14 +413,19 @@ export function StoreHeader() {
                   ? `ব্যাগ দেখুন (${displayCartCount}টি পণ্য)`
                   : `View cart (${displayCartCount} items)`
               }
-              className="relative inline-flex items-center justify-center h-11 min-w-[44px] px-2 text-[#F5F1EA] hover:text-[#FFFFFF] transition-colors duration-150"
+              className="relative inline-flex items-center justify-center h-11 min-w-[44px] px-2 text-[#F5F1EA] hover:text-[#FFFFFF] active:scale-90 transition-[color,transform] duration-150"
             >
               <ShoppingCart
                 className="h-5 w-5"
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              <span className="ml-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#217C76] text-[#FFFFFF] ring-1 ring-white/25 text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center">
+              <span
+                key={`mobile-badge-${cartBadgePopKey}`}
+                className={`ml-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#217C76] text-[#FFFFFF] ring-1 ring-white/25 text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center ${
+                  cartBadgePopKey > 0 ? "opp-badge-pop" : ""
+                }`}
+              >
                 {displayCartCount}
               </span>
             </button>
@@ -450,7 +470,7 @@ export function StoreHeader() {
                 locale === "bn" ? "প্রোফাইল ও অ্যাকাউন্ট" : "User Profile & Account"
               }
               title={locale === "bn" ? "প্রোফাইল" : "Profile"}
-              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] active:scale-90 transition-[color,transform] duration-150 ease-out"
             >
               <User className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -461,7 +481,7 @@ export function StoreHeader() {
                 locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Contact & Order Help"
               }
               title={locale === "bn" ? "যোগাযোগ ও অর্ডার হেল্প" : "Contact & Order Help"}
-              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] active:scale-90 transition-[color,transform] duration-150 ease-out"
             >
               <HelpCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -472,7 +492,7 @@ export function StoreHeader() {
                 locale === "bn" ? "ইন-অ্যাপ মেসেজিং সাপোর্ট" : "In-App Messaging Support"
               }
               title={locale === "bn" ? "ইন-অ্যাপ মেসেজিং" : "In-App Messaging"}
-              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 w-10 text-[#F5F1EA] hover:text-[#FFFFFF] active:scale-90 transition-[color,transform] duration-150 ease-out"
             >
               <MessageSquare className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             </Link>
@@ -485,14 +505,19 @@ export function StoreHeader() {
                   ? `ব্যাগ দেখুন (${displayCartCount}টি পণ্য)`
                   : `View cart (${displayCartCount} items)`
               }
-              className="relative inline-flex items-center justify-center h-11 px-2.5 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
+              className="relative inline-flex items-center justify-center h-11 px-2.5 text-[#F5F1EA] hover:text-[#FFFFFF] active:scale-90 transition-[color,transform] duration-150 ease-out"
             >
               <ShoppingCart
                 className="h-5 w-5"
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              <span className="ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#217C76] text-[#FFFFFF] ring-1 ring-white/25 text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center">
+              <span
+                key={`desktop-badge-${cartBadgePopKey}`}
+                className={`ml-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#217C76] text-[#FFFFFF] ring-1 ring-white/25 text-[11px] font-semibold leading-none tabular-nums inline-flex items-center justify-center ${
+                  cartBadgePopKey > 0 ? "opp-badge-pop" : ""
+                }`}
+              >
                 {displayCartCount}
               </span>
             </button>
@@ -504,7 +529,7 @@ export function StoreHeader() {
                   ? `উইশলিস্ট (${displayWishlistCount}টি পণ্য)`
                   : `Wishlist (${displayWishlistCount} items)`
               }
-              className="inline-flex items-center justify-center h-11 px-2 text-[#F5F1EA] hover:text-[#FFFFFF] transition-[color] duration-150 ease-out"
+              className="inline-flex items-center justify-center h-11 px-2 text-[#F5F1EA] hover:text-[#FFFFFF] active:scale-90 transition-[color,transform] duration-150 ease-out"
             >
               <Heart className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
               <span className="ml-1 text-[12px] font-semibold tabular-nums">
@@ -515,11 +540,16 @@ export function StoreHeader() {
         </div>
       </div>
 
-      {/* Mobile Slide-Down Search Overlay (only rendered when tapped, zero spacer jump) */}
-      {mobileSearchOpen && (
+      {/* Mobile Slide-Down Search Overlay (GPU-animated, zero spacer jump) */}
+      {showMobileSearch && (
         <div
           data-mobile-search-overlay="true"
-          className="lg:hidden absolute top-full left-0 right-0 bg-[#16221F] border-b border-[#23342E] px-3 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.32)] z-30"
+          data-open={mobileSearchVisible ? "true" : "false"}
+          className={`lg:hidden absolute top-full left-0 right-0 bg-[#16221F] border-b border-[#23342E] px-3 py-2.5 shadow-[0_12px_28px_rgba(0,0,0,0.32)] z-30 will-change-[opacity,transform] transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobileSearchVisible
+              ? "opacity-100 translate-y-0 pointer-events-auto"
+              : "opacity-0 -translate-y-2 pointer-events-none"
+          }`}
         >
           <form
             onSubmit={handleSearchSubmit}

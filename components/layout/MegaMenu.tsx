@@ -43,7 +43,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
             initial={
               prefersReducedMotion
                 ? { opacity: 1 }
-                : { opacity: 0, y: -6 }
+                : { opacity: 0, y: -4 }
             }
             animate={{ opacity: 1, y: 0 }}
             exit={
@@ -51,7 +51,7 @@ export function MegaMenu({ activeCategory, onClose }: MegaMenuProps) {
                 ? { opacity: 0 }
                 : { opacity: 0, y: -4, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
             }
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="hidden lg:block absolute left-0 right-0 top-full bg-[#FFFFFF] text-[#16221F] border-t border-[#0F4C4B]/25 border-b border-[#D8CEBD] shadow-[var(--shadow-overlay)] z-[var(--z-overlay)]"
             role="region"
             aria-label={
