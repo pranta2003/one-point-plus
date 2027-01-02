@@ -52,7 +52,7 @@ export function RealPhotoSlot({
             priority={priority}
             onError={() => setFailed(true)}
             containerClassName="h-full w-full"
-            imgClassName={`h-full w-full object-cover ${cropPosition} transition-transform duration-200 ease-out group-hover:scale-[1.04]`}
+            imgClassName={`h-full w-full object-cover ${cropPosition} transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]`}
           />
         </div>
       </div>

@@ -122,7 +122,7 @@ export function FabricGuideTeaser() {
                   type="button"
                   onClick={() => setSelectedFabric(item.fabric)}
                   aria-pressed={isActive}
-                  className={`shrink-0 h-9 px-4 text-[13px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
+                  className={`shrink-0 h-9 px-4 text-[13px] font-semibold border rounded-[var(--radius-sm)] active:scale-95 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isActive
                       ? "bg-[#FFFFFF] text-[#0F4C4B] border-[#FFFFFF]"
                       : "bg-transparent text-[#EAF3F2] border-white/35 hover:border-white hover:bg-white/10"
@@ -135,7 +135,10 @@ export function FabricGuideTeaser() {
           </div>
 
           {/* Compact Inner Strip */}
-          <div className="bg-[#155E5D] border border-[#2E7A78] rounded-[3px] px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div
+            key={activeItem.fabric}
+            className="opp-tab-enter bg-[#155E5D] border border-[#2E7A78] rounded-[3px] px-4 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-all duration-200"
+          >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
               <h3 className="text-[17px] font-bold text-white leading-none">
                 {locale === "bn" ? activeItem.name_bn : activeItem.name_en}
@@ -150,7 +153,7 @@ export function FabricGuideTeaser() {
             <Link
               href={`/shop?fabric=${encodeURIComponent(activeItem.fabric)}`}
               data-fabric-cta="true"
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-5 bg-[#FFFFFF] text-[#0F4C4B] text-[13px] font-bold rounded-[var(--radius-sm)] hover:bg-[#E6F2F1] transition-colors duration-150 ease-out shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-5 bg-[#FFFFFF] text-[#0F4C4B] text-[13px] font-bold rounded-[var(--radius-sm)] hover:bg-[#E6F2F1] active:scale-95 transition-[background-color,transform] duration-150 ease-out shrink-0"
             >
               <span>{locale === "bn" ? "দেখুন" : "Shop"}</span>
               <ArrowRight

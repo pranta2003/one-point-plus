@@ -14,6 +14,7 @@ import { PanjabiPromoModal } from "./PanjabiPromoModal";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductGridSkeleton } from "@/components/catalog/ProductGridSkeleton";
+import { RevealSection } from "@/components/ui/RevealSection";
 
 type MensHomeFilter = "all-men" | "panjabi" | "polo" | "tshirt" | "formal" | "winter" | "discount";
 
@@ -267,189 +268,171 @@ export function HomeStorefrontView() {
 
       {/* 3. Special Offers — Festive Blush (#FFEFE8) */}
       {offeredProducts.length > 0 && (
-        <section
-          aria-label={
-            locale === "bn" ? "বিশেষ অফার কালেকশন" : "Special Offers"
-          }
-          className="border-b border-[#D8CEBD] bg-[#FFEFE8]"
-        >
-          <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
-            <motion.div
-              initial={canAnimate ? { opacity: 0, y: 14 } : false}
-              whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
-            >
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <span className={`inline-block px-2.5 py-0.5 bg-[#0F4C4B] text-white text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
-                    {locale === "bn" ? "বিশেষ ছাড়" : "Limited Offers"}
-                  </span>
-                  <span className="h-[2px] w-8 bg-[#FED90B]" aria-hidden="true" />
+        <RevealSection>
+          <section
+            aria-label={
+              locale === "bn" ? "বিশেষ অফার কালেকশন" : "Special Offers"
+            }
+            className="border-b border-[#D8CEBD] bg-[#FFEFE8]"
+          >
+            <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14">
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`inline-block px-2.5 py-0.5 bg-[#0F4C4B] text-white text-[11px] font-bold rounded-[2px] ${locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""}`}>
+                      {locale === "bn" ? "বিশেষ ছাড়" : "Limited Offers"}
+                    </span>
+                    <span className="h-[2px] w-8 bg-[#FED90B]" aria-hidden="true" />
+                  </div>
+                  <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
+                    {locale === "bn"
+                      ? "বিশেষ অফার কালেকশন"
+                      : "Special Offers"}
+                  </h2>
+                  <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
+                    {locale === "bn"
+                      ? "সীমিত সময়ের ছাড় — আগের দামের পাশে এখনকার অফার দাম দেখুন।"
+                      : "Limited-time reductions — compare the strikethrough was-price with today's offer price."}
+                  </p>
                 </div>
-                <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
-                  {locale === "bn"
-                    ? "বিশেষ অফার কালেকশন"
-                    : "Special Offers"}
-                </h2>
-                <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
-                  {locale === "bn"
-                    ? "সীমিত সময়ের ছাড় — আগের দামের পাশে এখনকার অফার দাম দেখুন।"
-                    : "Limited-time reductions — compare the strikethrough was-price with today's offer price."}
-                </p>
+                <Link
+                  href="/shop"
+                  className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
+                >
+                  <span>{locale === "bn" ? "সব অফার দেখুন" : "View All Offers"}</span>
+                  <ArrowRight
+                    className="h-4 w-4"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                </Link>
               </div>
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
-              >
-                <span>{locale === "bn" ? "সব অফার দেখুন" : "View All Offers"}</span>
-                <ArrowRight
-                  className="h-4 w-4"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-              </Link>
-            </motion.div>
 
-            <ProductGrid products={offeredProducts} priorityCount={0} loading={catalogLoading} />
-          </div>
-        </section>
+              <ProductGrid products={offeredProducts} priorityCount={0} loading={catalogLoading} />
+            </div>
+          </section>
+        </RevealSection>
       )}
 
       {/* 4. Men's Collection — dedicated Men's-only section with filter pills */}
-      <section
-        aria-label={locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
-        className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
-      >
-        <motion.div
-          initial={canAnimate ? { opacity: 0, y: 14 } : false}
-          whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
+      <RevealSection>
+        <section
+          aria-label={locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
+          className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10"
         >
-          <div>
-            <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
-              {locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
-            </h2>
-            <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
-              {locale === "bn"
-                ? "ছেলেদের সব পোশাক এক জায়গায় — পোলো, টি-শার্ট, ফর্মাল ও উইন্টার কালেকশন।"
-                : "All men's clothing in one place — polos, tees, formal shirts and winter layers."}
-            </p>
-          </div>
-
-          <Link
-            href="/shop"
-            className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
-          >
-            <span>{locale === "bn" ? "সব ছেলেদের পোশাক দেখুন" : "View All Men's Clothing"}</span>
-            <ArrowRight
-              className="h-4 w-4"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-          </Link>
-        </motion.div>
-
-        <div
-          role="group"
-          aria-label={locale === "bn" ? "ছেলেদের ফিল্টার" : "Men's Filters"}
-          className="flex flex-wrap items-center gap-1.5 mb-6"
-        >
-          {(
-            [
-              { id: "all-men", bn: "সব ছেলেদের পোশাক", en: "All Men's Clothing" },
-              { id: "panjabi", bn: "পাঞ্জাবি", en: "Panjabi" },
-              { id: "polo", bn: "পোলো টি-শার্ট", en: "Polo T-Shirts" },
-              { id: "tshirt", bn: "টি-শার্ট", en: "T-Shirts" },
-              { id: "formal", bn: "ফর্মাল শার্ট", en: "Formal Shirts" },
-              { id: "winter", bn: "উইন্টার কালেকশন", en: "Winter Collection" },
-              { id: "discount", bn: "ডিসকাউন্ট অফার", en: "Discount Offers" },
-            ] as const
-          ).map((tab) => {
-            const active = mensFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMensFilter(tab.id)}
-                aria-pressed={active}
-                className={`h-9 px-3 text-[12px] font-semibold border rounded-[var(--radius-sm)] transition-[background-color,border-color,color] duration-150 ease-out ${
-                  active
-                    ? "bg-[#16221F] text-white border-[#16221F]"
-                    : "bg-[#FFFFFF] text-[#16221F] border-[#D8CEBD] hover:border-[#0F4C4B]"
-                }`}
-              >
-                {locale === "bn" ? tab.bn : tab.en}
-              </button>
-            );
-          })}
-        </div>
-
-        <ProductGrid
-          products={mensProducts}
-          onResetFilters={() => setMensFilter("all-men")}
-          priorityCount={0}
-          loading={catalogLoading}
-        />
-      </section>
-
-      {/* 5. Baby's Collection — Soft Peach-Cream (#FFF5EA) */}
-      <section
-        aria-label={locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
-        className="border-t border-[#D8CEBD] bg-[#FFF5EA]"
-      >
-        <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
-          <motion.div
-            initial={canAnimate ? { opacity: 0, y: 14 } : false}
-            whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
-          >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14">
             <div>
               <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
-                {locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
+                {locale === "bn" ? "ছেলেদের কালেকশন" : "Men's Collection"}
               </h2>
               <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
                 {locale === "bn"
-                  ? "শিশুদের নরম ও আরামদায়ক কটন পোশাক — প্রতিদিনের সেট থেকে উইন্টার সেট পর্যন্ত।"
-                  : "Soft, gentle clothing for little ones — from everyday cotton sets to winter warmth."}
+                  ? "ছেলেদের সব পোশাক এক জায়গায় — পোলো, টি-শার্ট, ফর্মাল ও উইন্টার কালেকশন।"
+                  : "All men's clothing in one place — polos, tees, formal shirts and winter layers."}
               </p>
             </div>
+
             <Link
-              href="/shop/babys-clothing"
+              href="/shop"
               className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
             >
-              <span>
-                {locale === "bn"
-                  ? "সব বেবি পোশাক দেখুন"
-                  : "View All Baby's Clothing"}
-              </span>
+              <span>{locale === "bn" ? "সব ছেলেদের পোশাক দেখুন" : "View All Men's Clothing"}</span>
               <ArrowRight
                 className="h-4 w-4"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
             </Link>
-          </motion.div>
+          </div>
 
-          <ProductGrid products={babyProducts} priorityCount={0} loading={catalogLoading} />
-        </div>
-      </section>
+          <div
+            role="group"
+            aria-label={locale === "bn" ? "ছেলেদের ফিল্টার" : "Men's Filters"}
+            className="flex flex-wrap items-center gap-1.5 mb-6"
+          >
+            {(
+              [
+                { id: "all-men", bn: "সব ছেলেদের পোশাক", en: "All Men's Clothing" },
+                { id: "panjabi", bn: "পাঞ্জাবি", en: "Panjabi" },
+                { id: "polo", bn: "পোলো টি-শার্ট", en: "Polo T-Shirts" },
+                { id: "tshirt", bn: "টি-শার্ট", en: "T-Shirts" },
+                { id: "formal", bn: "ফর্মাল শার্ট", en: "Formal Shirts" },
+                { id: "winter", bn: "উইন্টার কালেকশন", en: "Winter Collection" },
+                { id: "discount", bn: "ডিসকাউন্ট অফার", en: "Discount Offers" },
+              ] as const
+            ).map((tab) => {
+              const active = mensFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMensFilter(tab.id)}
+                  aria-pressed={active}
+                  className={`h-9 px-3 text-[12px] font-semibold border rounded-[var(--radius-sm)] active:scale-95 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    active
+                      ? "bg-[#16221F] text-white border-[#16221F]"
+                      : "bg-[#FFFFFF] text-[#16221F] border-[#D8CEBD] hover:border-[#0F4C4B]"
+                  }`}
+                >
+                  {locale === "bn" ? tab.bn : tab.en}
+                </button>
+              );
+            })}
+          </div>
+
+          <ProductGrid
+            products={mensProducts}
+            onResetFilters={() => setMensFilter("all-men")}
+            priorityCount={0}
+            loading={catalogLoading}
+          />
+        </section>
+      </RevealSection>
+
+      {/* 5. Baby's Collection — Soft Peach-Cream (#FFF5EA) */}
+      <RevealSection>
+        <section
+          aria-label={locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
+          className="border-t border-[#D8CEBD] bg-[#FFF5EA]"
+        >
+          <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14">
+              <div>
+                <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
+                  {locale === "bn" ? "বেবি কালেকশন" : "Baby's Collection"}
+                </h2>
+                <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
+                  {locale === "bn"
+                    ? "শিশুদের নরম ও আরামদায়ক কটন পোশাক — প্রতিদিনের সেট থেকে উইন্টার সেট পর্যন্ত।"
+                    : "Soft, gentle clothing for little ones — from everyday cotton sets to winter warmth."}
+                </p>
+              </div>
+              <Link
+                href="/shop/babys-clothing"
+                className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
+              >
+                <span>
+                  {locale === "bn"
+                    ? "সব বেবি পোশাক দেখুন"
+                    : "View All Baby's Clothing"}
+                </span>
+                <ArrowRight
+                  className="h-4 w-4"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+
+            <ProductGrid products={babyProducts} priorityCount={0} loading={catalogLoading} />
+          </div>
+        </section>
+      </RevealSection>
 
       {/* 6. Interactive Fabric Guide Teaser — meets #store-footer cleanly */}
-      <motion.div
-        initial={canAnimate ? { opacity: 0, y: 16 } : false}
-        whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="-mb-16"
-      >
+      <RevealSection className="-mb-16">
         <FabricGuideTeaser />
-      </motion.div>
+      </RevealSection>
     </div>
   );
 }
