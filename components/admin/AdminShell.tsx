@@ -44,7 +44,7 @@ export type AdminSection =
 const ORDER_POLL_INTERVAL_MS = 15_000;
 
 export function AdminShell() {
-  const { locale, setLocale } = useStore();
+  const { locale, setLocale, mounted } = useStore();
   const isEn = locale === "en";
 
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -335,7 +335,7 @@ export function AdminShell() {
     return (
       <div className="min-h-screen bg-[#FFFBF4] flex items-center justify-center p-6">
         <div className="bg-[#FFFFFF] border border-[#D8CEBD] px-6 py-4 rounded-md text-[14.5px] font-medium text-[#525E5A]">
-          {isEn
+          {mounted && isEn
             ? "Verifying admin session..."
             : "অ্যাডমিন সেশন যাচাই করা হচ্ছে..."}
         </div>
