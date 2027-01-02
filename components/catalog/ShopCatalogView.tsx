@@ -43,6 +43,7 @@ export function ShopCatalogView({
       : urlCategory || "all";
 
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [categorySlug, setCategorySlug] = useState<string>(resolvedInitialCategory);
   const [fabric, setFabric] = useState<string>(urlFabric);
   const [colour, setColour] = useState<string>("all");
@@ -81,14 +82,21 @@ export function ShopCatalogView({
   }, [urlSort]);
 
   useEffect(() => {
+    let active = true;
     api
       .getProducts()
       .then((res) => {
-        if (res.items.length > 0) {
+        if (active && res.items.length > 0) {
           setProducts(res.items);
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setCatalogLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const availableColours = useMemo(() => {
@@ -440,6 +448,7 @@ export function ShopCatalogView({
         products={filteredProducts}
         onResetFilters={resetFilters}
         priorityCount={4}
+        loading={catalogLoading}
       />
     </div>
   );

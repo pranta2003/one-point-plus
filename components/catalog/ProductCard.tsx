@@ -8,6 +8,7 @@ import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk, toBanglaDigits } from "@/lib/format";
 import { RealPhotoSlot } from "./RealPhotoSlot";
+import { ShimmerImage } from "@/components/ui/ShimmerImage";
 
 interface ProductCardProps {
   product: Product;
@@ -84,13 +85,14 @@ export function ProductCard({
                   transform: `scale(${secondaryImage.zoomScale ?? 1.25})`,
                 }}
               >
-                <img
+                <ShimmerImage
                   src={secondaryImage.url}
                   alt={`${title} - ${locale === "bn" ? "কাপড়ের ডিটেইল" : "Fabric Detail"}`}
                   width={600}
                   height={800}
-                  loading={priority ? "eager" : "lazy"}
-                  className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${secondaryImage.cropPosition ?? "object-center"}`}
+                  priority={false}
+                  containerClassName="h-full w-full"
+                  imgClassName={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] ${secondaryImage.cropPosition ?? "object-center"}`}
                 />
               </div>
             </div>

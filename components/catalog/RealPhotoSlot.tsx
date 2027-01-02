@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Shirt } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
+import { ShimmerImage } from "@/components/ui/ShimmerImage";
 
 interface RealPhotoSlotProps {
   url?: string | null;
@@ -33,7 +34,7 @@ export function RealPhotoSlot({
   if (hasRealPhoto && url) {
     return (
       <div
-        className={`relative aspect-[3/4] w-full overflow-hidden bg-[var(--color-surface)] ${className}`}
+        className={`relative aspect-[3/4] w-full overflow-hidden bg-[#EFE7DA] ${className}`}
       >
         <div
           className="h-full w-full"
@@ -43,14 +44,15 @@ export function RealPhotoSlot({
               : undefined
           }
         >
-          <img
+          <ShimmerImage
             src={url}
             alt={alt}
             width={600}
             height={800}
-            loading={priority ? "eager" : "lazy"}
+            priority={priority}
             onError={() => setFailed(true)}
-            className={`h-full w-full object-cover ${cropPosition} transition-transform duration-200 ease-out group-hover:scale-[1.04]`}
+            containerClassName="h-full w-full"
+            imgClassName={`h-full w-full object-cover ${cropPosition} transition-transform duration-200 ease-out group-hover:scale-[1.04]`}
           />
         </div>
       </div>

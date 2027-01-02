@@ -5,19 +5,28 @@ import { Shirt } from "lucide-react";
 import type { Product } from "@/types";
 import { useStore } from "@/context/StoreProvider";
 import { ProductCard } from "./ProductCard";
+import { ProductGridSkeleton } from "./ProductGridSkeleton";
 
 interface ProductGridProps {
   products: Product[];
   onResetFilters?: () => void;
   priorityCount?: number;
+  loading?: boolean;
+  skeletonCount?: number;
 }
 
 export function ProductGrid({
   products,
   onResetFilters,
-  priorityCount = 5,
+  priorityCount = 4,
+  loading = false,
+  skeletonCount = 8,
 }: ProductGridProps) {
   const { locale } = useStore();
+
+  if (loading && products.length === 0) {
+    return <ProductGridSkeleton count={skeletonCount} />;
+  }
 
   if (products.length === 0) {
     return (

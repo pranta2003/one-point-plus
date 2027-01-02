@@ -14,6 +14,7 @@ import {
 import { useStore } from "@/context/StoreProvider";
 import { formatPriceTk, toBanglaDigits } from "@/lib/format";
 import { RealPhotoSlot } from "./RealPhotoSlot";
+import { ShimmerImage } from "@/components/ui/ShimmerImage";
 
 const DEFAULT_MENS_SIZES = ["S", "M", "L", "XL", "XXL"];
 
@@ -251,12 +252,13 @@ export function QuickViewModal() {
                             : undefined
                         }
                       >
-                        <img
+                        <ShimmerImage
                           src={img.url}
                           alt={img.alt_text}
                           width={80}
                           height={107}
-                          className={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
+                          containerClassName="h-full w-full"
+                          imgClassName={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
                         />
                       </div>
                     </button>
@@ -276,10 +278,12 @@ export function QuickViewModal() {
                     className="max-h-[34dvh] md:max-h-none overflow-hidden flex items-center justify-center bg-[#FFF3E6] rounded-[4px] md:rounded-none"
                   >
                     {/* Mobile compact image */}
-                    <img
+                    <ShimmerImage
                       src={activeImage?.url ?? ""}
                       alt={activeImage?.alt_text ?? title}
-                      className={`md:hidden h-[32dvh] max-h-[260px] w-full object-cover ${activeImage?.cropPosition ?? "object-top"}`}
+                      priority
+                      containerClassName="md:hidden h-[32dvh] max-h-[260px] w-full"
+                      imgClassName={`h-full w-full object-cover ${activeImage?.cropPosition ?? "object-top"}`}
                     />
                     {/* Desktop full 3:4 RealPhotoSlot */}
                     <div className="hidden md:block w-full">
@@ -323,12 +327,13 @@ export function QuickViewModal() {
                             : "border-[#D8CEBD] opacity-80"
                         }`}
                       >
-                        <img
+                        <ShimmerImage
                           src={img.url}
                           alt={img.alt_text}
                           width={44}
                           height={56}
-                          className={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
+                          containerClassName="h-full w-full"
+                          imgClassName={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
                         />
                       </button>
                     );

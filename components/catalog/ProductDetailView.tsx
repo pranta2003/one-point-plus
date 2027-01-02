@@ -21,6 +21,7 @@ import { formatPriceTk, toBanglaDigits } from "@/lib/format";
 import { isPanjabiProduct } from "@/lib/panjabi";
 import { buildFacebookInboxMessage, getFacebookPageUrl } from "@/lib/facebook";
 import { RealPhotoSlot } from "./RealPhotoSlot";
+import { ShimmerImage } from "@/components/ui/ShimmerImage";
 
 interface ProductDetailViewProps {
   initialProduct: Product;
@@ -232,12 +233,13 @@ export function ProductDetailView({ initialProduct }: ProductDetailViewProps) {
                         : undefined
                     }
                   >
-                    <img
+                    <ShimmerImage
                       src={img.url}
                       alt={img.alt_text}
                       width={80}
                       height={107}
-                      className={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
+                      containerClassName="h-full w-full"
+                      imgClassName={`h-full w-full object-cover ${img.cropPosition ?? "object-top"}`}
                     />
                   </div>
                 </button>

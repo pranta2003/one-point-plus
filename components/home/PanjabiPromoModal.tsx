@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
+import { ShimmerImage } from "@/components/ui/ShimmerImage";
 
 const PROMO_STORAGE_KEY = "opp_panjabi_promo_seen";
 
@@ -106,16 +107,17 @@ export function PanjabiPromoModal() {
 
         {/* Left / Top Editorial Image Crop */}
         <div className="sm:col-span-5 h-44 sm:h-auto sm:min-h-[260px] bg-[#16221F] overflow-hidden border-b sm:border-b-0 sm:border-r border-[#D8CEBD]">
-          <img
+          <ShimmerImage
             src="/images/panjabi/hero-panjabi-campaign.webp"
             alt={
               locale === "bn"
                 ? "কাশ্মীর পাঞ্জাবি কালেকশন"
-                : "Kashmir Panjabi Edit"
+                : "Kashmir Panjabi Collection"
             }
             width={400}
             height={520}
-            className="h-full w-full object-cover object-right sm:object-[72%_20%]"
+            containerClassName="h-full w-full"
+            imgClassName="h-full w-full object-cover object-right sm:object-[72%_20%]"
           />
         </div>
 

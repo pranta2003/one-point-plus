@@ -13,6 +13,7 @@ import { FabricGuideTeaser } from "./FabricGuideTeaser";
 import { PanjabiPromoModal } from "./PanjabiPromoModal";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { ProductGridSkeleton } from "@/components/catalog/ProductGridSkeleton";
 
 type MensHomeFilter = "all-men" | "panjabi" | "polo" | "tshirt" | "formal" | "winter" | "discount";
 
@@ -32,18 +33,26 @@ export function HomeStorefrontView() {
   const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [mensFilter, setMensFilter] = useState<MensHomeFilter>("all-men");
 
   useEffect(() => {
     setMounted(true);
+    let active = true;
     api
       .getProducts()
       .then((res) => {
-        if (res.items.length > 0) {
+        if (active && res.items.length > 0) {
           setProducts(res.items);
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setCatalogLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const lookbookSlides = useMemo(() => {
@@ -235,16 +244,23 @@ export function HomeStorefrontView() {
               </Link>
             </motion.div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-              {panjabiProducts.map((product, index) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={index}
-                  priority={index < 4}
-                />
-              ))}
-            </div>
+            {catalogLoading && panjabiProducts.length === 0 ? (
+              <ProductGridSkeleton
+                count={4}
+                columnsClassName="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+              />
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                {panjabiProducts.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    index={index}
+                    priority={index < 4}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -296,7 +312,7 @@ export function HomeStorefrontView() {
               </Link>
             </motion.div>
 
-            <ProductGrid products={offeredProducts} priorityCount={0} />
+            <ProductGrid products={offeredProducts} priorityCount={0} loading={catalogLoading} />
           </div>
         </section>
       )}
@@ -376,6 +392,7 @@ export function HomeStorefrontView() {
           products={mensProducts}
           onResetFilters={() => setMensFilter("all-men")}
           priorityCount={0}
+          loading={catalogLoading}
         />
       </section>
 
@@ -419,7 +436,7 @@ export function HomeStorefrontView() {
             </Link>
           </motion.div>
 
-          <ProductGrid products={babyProducts} priorityCount={0} />
+          <ProductGrid products={babyProducts} priorityCount={0} loading={catalogLoading} />
         </div>
       </section>
 
