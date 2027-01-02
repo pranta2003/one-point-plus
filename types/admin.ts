@@ -4,25 +4,69 @@ export interface AdminUser {
   display_name: string;
   role: string;
   is_active?: boolean;
+  two_factor_enabled?: boolean;
+  backup_codes_remaining?: number;
   last_login_at?: string | null;
   last_login_ip?: string | null;
   created_at?: string;
 }
 
+export interface AdminSecurityConfigResponse {
+  turnstileEnabled: boolean;
+}
+
 export interface AdminLoginResponse {
+  token?: string;
+  admin?: AdminUser;
+  requiresTwoFactor?: boolean;
+  mfaToken?: string;
+}
+
+export interface Admin2FAVerifyResponse {
   token: string;
   admin: AdminUser;
+  usedBackupCode?: boolean;
+  remainingBackupCodesCount?: number;
+}
+
+export interface Admin2FASetupResponse {
+  issuer: string;
+  account: string;
+  otpauthUrl: string;
+  qrCodeDataUrl: string;
+  manualEntryKey: string;
+  two_factor_enabled: boolean;
+}
+
+export interface Admin2FAEnableResponse {
+  ok: boolean;
+  two_factor_enabled: boolean;
+  backupCodes: string[];
 }
 
 export interface AdminOverviewResponse {
+  kpis?: {
+    total_orders: number;
+    pending_orders: number;
+    total_revenue_tk: number;
+    cod_due_tk: number;
+    total_customers: number;
+    low_stock_count: number;
+  };
+  total_orders?: number;
+  pending_orders?: number;
+  total_revenue_tk?: number;
+  cod_due_tk?: number;
   revenue: {
     today_tk: number;
     last_7d_tk: number;
     last_30d_tk: number;
+    total_tk?: number;
     delivered_tk: number;
     pending_cod_collectible_tk: number;
   };
   order_counts_by_status: Record<string, number>;
+  recent_orders?: AdminOrder[];
   carts: {
     active_count: number;
     abandoned_count: number;
@@ -122,6 +166,12 @@ export interface AdminOrder {
   mfs_trx_id?: string | null;
   courier_name?: string | null;
   tracking_code?: string | null;
+  pathao_city_id?: number | null;
+  pathao_zone_id?: number | null;
+  pathao_area_id?: number | null;
+  consignment_id?: string | null;
+  courier_status?: string | null;
+  parcel_weight_kg?: number;
   quoted_subtotal?: number | null;
   quote_note?: string | null;
   internal_note?: string | null;
@@ -215,14 +265,17 @@ export interface AdminCustomer {
   full_name: string;
   email?: string | null;
   mobile?: string | null;
+  phone?: string | null;
   address?: string | null;
   district?: string | null;
   auth_provider: string;
   created_at: string;
   updated_at: string;
   order_count: number;
+  total_spent_tk?: number;
   lifetime_spent_tk: number;
   last_order_at?: string | null;
+  missing_fields?: string[];
   has_active_cart: boolean;
   active_cart_subtotal: number;
 }

@@ -1,8 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldAlert, ShieldCheck, User } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  ShieldAlert,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { adminApi, AdminApiError } from "@/lib/adminApi";
 import type { AdminUser } from "@/types/admin";
 import { useStore } from "@/context/StoreProvider";
@@ -12,59 +22,278 @@ interface AdminLoginProps {
   sessionMessage?: string | null;
 }
 
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: "light" | "dark" | "auto";
+          callback: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+
+function formatCountdown(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
 export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
   const { locale, setLocale } = useStore();
   const isEn = locale === "en";
 
+  const [step, setStep] = useState<"credentials" | "two_factor">("credentials");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [errorState, setErrorState] = useState<{
-    message: string;
-    kind: "auth" | "locked" | "rate" | "general";
-  } | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!username.trim() || !password) {
-      setErrorState({
-        kind: "auth",
-        message: isEn
-          ? "Enter both your User ID and Password."
-          : "অনুগ্রহ করে ইউজার আইডি ও পাসওয়ার্ড দিন।",
+  // Layer 3: Cloudflare Turnstile
+  const [turnstileRequired, setTurnstileRequired] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+
+  // Layer 4: TOTP 2FA step
+  const [mfaToken, setMfaToken] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [useBackupCode, setUseBackupCode] = useState(false);
+
+  // Layer 2: Lockout countdown
+  const [lockoutSeconds, setLockoutSeconds] = useState(0);
+
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Check backend security-config on mount
+  useEffect(() => {
+    let active = true;
+    adminApi
+      .getSecurityConfig()
+      .then((cfg) => {
+        if (!active) return;
+        setTurnstileRequired(
+          Boolean(cfg.turnstileEnabled && TURNSTILE_SITE_KEY.length > 0)
+        );
+      })
+      .catch(() => {
+        if (active) setTurnstileRequired(false);
       });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Load and render Cloudflare Turnstile when enabled on both server & frontend
+  useEffect(() => {
+    if (!turnstileRequired || step !== "credentials" || !TURNSTILE_SITE_KEY) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const mountWidget = () => {
+      if (cancelled || !turnstileContainerRef.current || !window.turnstile) {
+        return;
+      }
+      if (turnstileWidgetIdRef.current) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+      turnstileWidgetIdRef.current = window.turnstile.render(
+        turnstileContainerRef.current,
+        {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "light",
+          callback: (token: string) => setTurnstileToken(token),
+          "expired-callback": () => setTurnstileToken(""),
+          "error-callback": () => setTurnstileToken(""),
+        }
+      );
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+    } else {
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[data-opp-turnstile="true"]'
+      );
+      if (existing) {
+        existing.addEventListener("load", mountWidget);
+      } else {
+        const script = document.createElement("script");
+        script.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.dataset.oppTurnstile = "true";
+        script.addEventListener("load", mountWidget);
+        document.head.appendChild(script);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [turnstileRequired, step]);
+
+  // Countdown tick for 429 brute-force lockout
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return;
+    const id = window.setInterval(() => {
+      setLockoutSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [lockoutSeconds]);
+
+  const resetTurnstile = () => {
+    setTurnstileToken("");
+    if (turnstileWidgetIdRef.current && window.turnstile) {
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
+  };
+
+  const handleCredentialsSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+    if (lockoutSeconds > 0) return;
+
+    if (!username.trim() || !password) {
+      setErrorMessage(
+        isEn
+          ? "Enter both your admin email and password."
+          : "অনুগ্রহ করে অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিন।"
+      );
+      return;
+    }
+
+    if (turnstileRequired && !turnstileToken) {
+      setErrorMessage(
+        isEn
+          ? "Please complete the Cloudflare security check first."
+          : "অনুগ্রহ করে ক্লাউডফ্লেয়ার সিকিউরিটি যাচাই সম্পন্ন করুন।"
+      );
       return;
     }
 
     setLoading(true);
-    setErrorState(null);
+    setErrorMessage(null);
     try {
-      const res = await adminApi.login(username.trim(), password);
+      const res = await adminApi.login(
+        username.trim(),
+        password,
+        turnstileRequired ? turnstileToken : undefined
+      );
+
+      if (res.requiresTwoFactor && res.mfaToken) {
+        setMfaToken(res.mfaToken);
+        setTotpCode("");
+        setUseBackupCode(false);
+        setStep("two_factor");
+        return;
+      }
+
+      if (res.admin) {
+        onSuccess(res.admin);
+      }
+    } catch (err) {
+      resetTurnstile();
+      if (err instanceof AdminApiError) {
+        if (err.status === 429) {
+          const secs = err.retryAfterSeconds || 1800;
+          setLockoutSeconds(secs);
+          setErrorMessage(
+            isEn
+              ? `Too many failed attempts. Locked for ${Math.ceil(secs / 60)} minutes.`
+              : `অতিরিক্ত ভুল চেষ্টার কারণে ${Math.ceil(secs / 60)} মিনিটের জন্য লক করা হয়েছে।`
+          );
+        } else if (err.status === 401) {
+          setErrorMessage(
+            isEn
+              ? "Invalid email or password."
+              : "ভুল ইমেইল অথবা পাসওয়ার্ড।"
+          );
+        } else {
+          setErrorMessage(err.message);
+        }
+      } else {
+        setErrorMessage(
+          isEn
+            ? "Unable to reach the authentication server."
+            : "অথেনটিকেশন সার্ভারের সাথে সংযোগ করা যায়নি।"
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTwoFactorSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (lockoutSeconds > 0) return;
+
+    const cleanCode = totpCode.trim();
+    if (cleanCode.length < 6) {
+      setErrorMessage(
+        isEn
+          ? "Enter your 6-digit authenticator code or recovery code."
+          : "৬ ডিজিটের অথেনটিকেটর কোড অথবা ব্যাকআপ কোড লিখুন।"
+      );
+      return;
+    }
+
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      const res = await adminApi.verifyTwoFactor(mfaToken, cleanCode);
       onSuccess(res.admin);
     } catch (err) {
       if (err instanceof AdminApiError) {
-        if (err.code === "ACCOUNT_LOCKED") {
-          setErrorState({ kind: "locked", message: err.message });
-        } else if (err.code === "RATE_LIMIT_EXCEEDED" || err.status === 429) {
-          setErrorState({ kind: "rate", message: err.message });
-        } else if (err.status === 401 || err.code === "INVALID_CREDENTIALS") {
-          setErrorState({
-            kind: "auth",
-            message: isEn
-              ? err.message || "Invalid User ID or Password."
-              : "ভুল ইউজার আইডি অথবা পাসওয়ার্ড।",
-          });
+        if (err.status === 429) {
+          const secs = err.retryAfterSeconds || 1800;
+          setLockoutSeconds(secs);
+          setErrorMessage(
+            isEn
+              ? `Too many failed attempts. Locked for ${Math.ceil(secs / 60)} minutes.`
+              : `অতিরিক্ত ভুল চেষ্টার কারণে ${Math.ceil(secs / 60)} মিনিটের জন্য লক করা হয়েছে।`
+          );
+        } else if (err.code === "INVALID_MFA_TOKEN") {
+          setStep("credentials");
+          setMfaToken("");
+          setErrorMessage(
+            isEn
+              ? "2FA session expired. Please sign in again."
+              : "২-ফ্যাক্টর সেশন শেষ হয়েছে। আবার সাইন ইন করুন।"
+          );
         } else {
-          setErrorState({ kind: "general", message: err.message });
+          setErrorMessage(
+            isEn
+              ? err.message || "Invalid authenticator or backup code."
+              : "কোডটি সঠিক নয়। আবার চেষ্টা করুন।"
+          );
         }
       } else {
-        setErrorState({
-          kind: "general",
-          message: isEn
-            ? "Unable to reach the authentication server."
-            : "অথেনটিকেশন সার্ভারের সাথে সংযোগ করা যায়নি।",
-        });
+        setErrorMessage(
+          isEn
+            ? "Verification failed. Please try again."
+            : "যাচাইকরণ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"
+        );
       }
     } finally {
       setLoading(false);
@@ -72,25 +301,28 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
   };
 
   return (
-    <div className="min-h-[calc(100vh-104px)] bg-[#FAF7F2] flex flex-col justify-center py-10 px-4 sm:px-6">
-      <div className="mx-auto w-full max-w-[440px] space-y-5">
+    <div
+      data-admin-login-screen="true"
+      className="min-h-screen bg-[#FFFBF4] text-[#16221F] flex flex-col justify-center py-10 px-4 sm:px-6"
+    >
+      <div className="mx-auto w-full max-w-[420px] space-y-5">
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#555C56] hover:text-[#16221F] transition-colors"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#5B6561] hover:text-[#16221F] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{isEn ? "Back to Storefront" : "স্টোরে ফিরে যান"}</span>
+            <span>{isEn ? "Back to Store" : "স্টোরে ফিরে যান"}</span>
           </Link>
 
-          <div className="inline-flex items-center border border-[#DFD8CA] bg-[#FFFDF9] rounded-[2px] p-0.5 text-[11px] font-semibold">
+          <div className="inline-flex items-center border border-[#D8CEBD] bg-[#FFFFFF] rounded p-0.5 text-[11px] font-semibold">
             <button
               type="button"
               onClick={() => setLocale("bn")}
-              className={`px-2 py-1 rounded-[2px] transition-colors ${
+              className={`px-2.5 py-1 rounded transition-colors ${
                 locale === "bn"
-                  ? "bg-[#16221F] text-[#FAF7F2]"
-                  : "text-[#555C56] hover:text-[#16221F]"
+                  ? "bg-[#16221F] text-[#F5F1E8]"
+                  : "text-[#5B6561] hover:text-[#16221F]"
               }`}
             >
               বাং
@@ -98,10 +330,10 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
             <button
               type="button"
               onClick={() => setLocale("en")}
-              className={`px-2 py-1 rounded-[2px] transition-colors ${
+              className={`px-2.5 py-1 rounded transition-colors ${
                 locale === "en"
-                  ? "bg-[#16221F] text-[#FAF7F2]"
-                  : "text-[#555C56] hover:text-[#16221F]"
+                  ? "bg-[#16221F] text-[#F5F1E8]"
+                  : "text-[#5B6561] hover:text-[#16221F]"
               }`}
             >
               EN
@@ -109,140 +341,245 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
           </div>
         </div>
 
-        <div className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] overflow-hidden">
-          <div className="bg-[#16221F] px-6 py-5 border-b border-[#23342E]">
-            <div className="flex items-center justify-between">
+        <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md overflow-hidden">
+          <div className="bg-[#16221F] px-6 py-5 border-b border-[#243631]">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D9B44A]">
-                  One Point Plus
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CC7C5]">
+                  One Point Plus · HQ
                 </p>
-                <h1 className="text-[20px] font-bold text-[#FAF7F2] mt-1">
-                  {isEn ? "Business Operations Console" : "বিজনেস অপারেশনস কনসোল"}
+                <h1 className="text-[20px] font-semibold tracking-tight text-[#F5F1E8] mt-1">
+                  {step === "two_factor"
+                    ? isEn
+                      ? "Two-Factor Verification"
+                      : "২-ফ্যাক্টর যাচাইকরণ"
+                    : isEn
+                      ? "Operations Console"
+                      : "অপারেশনস কনসোল"}
                 </h1>
               </div>
-              <div className="h-10 w-10 rounded-[2px] bg-[#23342E] border border-[#D9B44A]/40 flex items-center justify-center text-[#D9B44A]">
-                <ShieldCheck className="h-5 w-5" />
+              <div className="h-10 w-10 rounded bg-[#0F4C4B] border border-[#9CC7C5]/25 flex items-center justify-center text-[#F5F1E8] shrink-0">
+                {step === "two_factor" ? (
+                  <KeyRound className="h-5 w-5" strokeWidth={1.75} />
+                ) : (
+                  <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
+                )}
               </div>
             </div>
-            <p className="text-[12px] text-[#FAF7F2]/75 mt-1.5">
-              {isEn
-                ? "Authorized owner sign-in required. Session is isolated to this browser tab."
-                : "শুধুমাত্র অনুমোদিত ওনার সাইন-ইন প্রযোজ্য।"}
+            <p className="text-[12px] text-[#F5F1E8]/75 mt-1.5">
+              {step === "two_factor"
+                ? isEn
+                  ? "Enter the 6-digit code from Google Authenticator."
+                  : "গুগল অথেনটিকেটর অ্যাপের ৬ ডিজিটের কোড দিন।"
+                : isEn
+                  ? "Restricted owner console. Isolated tab session."
+                  : "শুধুমাত্র অনুমোদিত ওনার সাইন-ইন প্রযোজ্য।"}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
-            {sessionMessage && !errorState && (
-              <div className="p-3 bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] text-[12px] text-[#1E2421] font-medium">
+          <div className="p-6 space-y-4">
+            {sessionMessage && !errorMessage && lockoutSeconds === 0 && (
+              <div className="p-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[12.5px] text-[#16221F] font-medium">
                 {sessionMessage}
               </div>
             )}
 
-            {errorState && (
+            {lockoutSeconds > 0 && (
               <div
                 role="alert"
-                className={`p-3.5 rounded-[2px] border text-[13px] flex items-start gap-2.5 ${
-                  errorState.kind === "locked" || errorState.kind === "rate"
-                    ? "bg-[#8B3A2B]/10 border-[#8B3A2B]/40 text-[#8B3A2B]"
-                    : "bg-[#8B3A2B]/5 border-[#8B3A2B]/30 text-[#8B3A2B]"
-                }`}
+                data-admin-lockout-alert="true"
+                className="p-3.5 rounded border bg-[#FEE2E2] border-[#FCA5A5] text-[#B42318] text-[13px] flex items-start gap-2.5"
               >
-                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-                <div>
+                <Clock className="h-4 w-4 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
                   <p className="font-semibold">
-                    {errorState.kind === "locked"
-                      ? isEn
-                        ? "Account Temporarily Locked"
-                        : "অ্যাকাউন্ট সাময়িকভাবে লক"
-                      : errorState.kind === "rate"
-                        ? isEn
-                          ? "Too Many Attempts"
-                          : "অতিরিক্ত চেষ্টা"
-                        : isEn
-                          ? "Sign-In Failed"
-                          : "সাইন-ইন ব্যর্থ হয়েছে"}
+                    {isEn ? "Login Temporarily Locked" : "লগইন সাময়িকভাবে লক"}
                   </p>
-                  <p className="text-[12px] mt-0.5 opacity-90">{errorState.message}</p>
+                  <p className="text-[12px] tabular-nums">
+                    {isEn
+                      ? `Retry available in ${formatCountdown(lockoutSeconds)}`
+                      : `পুনরায় চেষ্টা করতে পারবেন ${formatCountdown(lockoutSeconds)} পরে`}
+                  </p>
                 </div>
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="admin-username"
-                className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[#1E2421]"
+            {errorMessage && lockoutSeconds === 0 && (
+              <div
+                role="alert"
+                className="p-3.5 rounded border bg-[#FEE2E2]/70 border-[#FCA5A5] text-[#B42318] text-[13px] flex items-start gap-2.5"
               >
-                {isEn ? "Admin Email / User ID" : "অ্যাডমিন ইমেইল / ইউজার আইডি"}
-              </label>
-              <div className="relative">
-                <User className="h-4 w-4 text-[#555C56] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="admin-username"
-                  type="text"
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder={
-                    isEn
-                      ? "Enter admin email or user ID"
-                      : "অ্যাডমিন ইমেইল বা ইউজার আইডি লিখুন"
-                  }
-                  className="w-full h-11 pl-9 pr-3 bg-[#FAF7F2] border border-[#DFD8CA] focus:border-[#16221F] focus:outline-none rounded-[2px] text-[14px] text-[#1E2421]"
-                />
+                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                <p className="font-medium leading-snug">{errorMessage}</p>
               </div>
-            </div>
+            )}
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="admin-password"
-                className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[#1E2421]"
-              >
-                {isEn ? "Password" : "পাসওয়ার্ড"}
-              </label>
-              <div className="relative">
-                <Lock className="h-4 w-4 text-[#555C56] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="admin-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isEn ? "Enter password" : "পাসওয়ার্ড লিখুন"}
-                  className="w-full h-11 pl-9 pr-11 bg-[#FAF7F2] border border-[#DFD8CA] focus:border-[#16221F] focus:outline-none rounded-[2px] text-[14px] text-[#1E2421]"
-                />
+            {step === "credentials" ? (
+              <form onSubmit={handleCredentialsSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="admin-username"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B6561]"
+                  >
+                    {isEn ? "Admin Email" : "অ্যাডমিন ইমেইল"}
+                  </label>
+                  <div className="relative">
+                    <User className="h-4 w-4 text-[#5B6561] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="admin-username"
+                      type="email"
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="admin@onepointplus.bd"
+                      className="w-full h-11 pl-9 pr-3 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[14px] text-[#16221F]"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="admin-password"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B6561]"
+                  >
+                    {isEn ? "Password" : "পাসওয়ার্ড"}
+                  </label>
+                  <div className="relative">
+                    <Lock className="h-4 w-4 text-[#5B6561] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="admin-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={isEn ? "Enter password" : "পাসওয়ার্ড লিখুন"}
+                      className="w-full h-11 pl-9 pr-11 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[14px] text-[#16221F]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={
+                        showPassword
+                          ? isEn
+                            ? "Hide password"
+                            : "পাসওয়ার্ড লুকান"
+                          : isEn
+                            ? "Show password"
+                            : "পাসওয়ার্ড দেখুন"
+                      }
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center text-[#5B6561] hover:text-[#16221F]"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {turnstileRequired && (
+                  <div className="pt-1">
+                    <div
+                      ref={turnstileContainerRef}
+                      data-admin-turnstile="true"
+                      className="min-h-[65px] flex items-center justify-center"
+                    />
+                  </div>
+                )}
+
                 <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={
-                    showPassword
-                      ? isEn
-                        ? "Hide password"
-                        : "পাসওয়ার্ড লুকান"
-                      : isEn
-                        ? "Show password"
-                        : "পাসওয়ার্ড দেখুন"
-                  }
-                  className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center text-[#555C56] hover:text-[#16221F]"
+                  type="submit"
+                  disabled={loading || lockoutSeconds > 0}
+                  className="w-full h-11 bg-[#0F4C4B] hover:bg-[#0B3A39] disabled:opacity-55 text-[#FFFFFF] font-semibold text-[14px] rounded transition-colors"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {loading
+                    ? isEn
+                      ? "Verifying..."
+                      : "যাচাই করা হচ্ছে..."
+                    : isEn
+                      ? "Sign In to Console"
+                      : "কনসোলে সাইন ইন করুন"}
                 </button>
-              </div>
-            </div>
+              </form>
+            ) : (
+              <form onSubmit={handleTwoFactorSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="admin-2fa-code"
+                    className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B6561]"
+                  >
+                    {useBackupCode
+                      ? isEn
+                        ? "Single-Use Recovery Code"
+                        : "একবার ব্যবহারযোগ্য ব্যাকআপ কোড"
+                      : isEn
+                        ? "6-Digit Authenticator Code"
+                        : "৬ ডিজিটের অথেনটিকেটর কোড"}
+                  </label>
+                  <input
+                    id="admin-2fa-code"
+                    type="text"
+                    inputMode={useBackupCode ? "text" : "numeric"}
+                    autoComplete="one-time-code"
+                    autoFocus
+                    maxLength={useBackupCode ? 12 : 6}
+                    value={totpCode}
+                    onChange={(e) => setTotpCode(e.target.value)}
+                    placeholder={useBackupCode ? "XXXX-XXXX" : "000000"}
+                    className="w-full h-12 px-4 text-center tracking-[0.25em] font-semibold tabular-nums bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[18px] text-[#16221F]"
+                  />
+                </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-11 bg-[#16221F] hover:bg-[#23342E] disabled:opacity-60 text-[#FAF7F2] font-semibold text-[14px] rounded-[2px] transition-colors flex items-center justify-center gap-2"
-            >
-              {loading
-                ? isEn
-                  ? "Verifying..."
-                  : "যাচাই করা হচ্ছে..."
-                : isEn
-                  ? "Sign In to Console"
-                  : "কনসোলে সাইন ইন করুন"}
-            </button>
-          </form>
+                <button
+                  type="submit"
+                  disabled={loading || lockoutSeconds > 0}
+                  className="w-full h-11 bg-[#0F4C4B] hover:bg-[#0B3A39] disabled:opacity-55 text-[#FFFFFF] font-semibold text-[14px] rounded transition-colors"
+                >
+                  {loading
+                    ? isEn
+                      ? "Verifying Code..."
+                      : "কোড যাচাই হচ্ছে..."
+                    : isEn
+                      ? "Verify & Open Console"
+                      : "যাচাই করে প্রবেশ করুন"}
+                </button>
+
+                <div className="flex items-center justify-between pt-1 text-[12px]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUseBackupCode((prev) => !prev);
+                      setTotpCode("");
+                      setErrorMessage(null);
+                    }}
+                    className="font-semibold text-[#0F4C4B] hover:underline"
+                  >
+                    {useBackupCode
+                      ? isEn
+                        ? "Use 6-digit authenticator code"
+                        : "৬ ডিজিটের কোড ব্যবহার করুন"
+                      : isEn
+                        ? "Use a backup recovery code"
+                        : "ব্যাকআপ কোড ব্যবহার করুন"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("credentials");
+                      setMfaToken("");
+                      setTotpCode("");
+                      setErrorMessage(null);
+                    }}
+                    className="font-medium text-[#5B6561] hover:text-[#16221F]"
+                  >
+                    {isEn ? "Back" : "ফিরে যান"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </div>

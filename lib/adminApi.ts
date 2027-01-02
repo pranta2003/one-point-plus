@@ -1,4 +1,7 @@
 import type {
+  Admin2FAEnableResponse,
+  Admin2FASetupResponse,
+  Admin2FAVerifyResponse,
   AdminAuditEntry,
   AdminCartSession,
   AdminChatLog,
@@ -11,6 +14,7 @@ import type {
   AdminOverviewResponse,
   AdminProduct,
   AdminProductVariant,
+  AdminSecurityConfigResponse,
   AdminStoreSettings,
   AdminSubscriber,
   AdminSupportMessage,
@@ -25,12 +29,19 @@ const ADMIN_TOKEN_KEY = "opp_admin_jwt_v1";
 export class AdminApiError extends Error {
   status: number;
   code: string;
+  retryAfterSeconds?: number;
 
-  constructor(message: string, status: number, code = "API_ERROR") {
+  constructor(
+    message: string,
+    status: number,
+    code = "API_ERROR",
+    retryAfterSeconds?: number
+  ) {
     super(message);
     this.name = "AdminApiError";
     this.status = status;
     this.code = code;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -122,15 +133,40 @@ async function adminFetch<T>(
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     let code = "API_ERROR";
+    let retryAfterSeconds: number | undefined;
+    const retryHeader = res.headers.get("Retry-After");
+    if (retryHeader) {
+      const parsedHeader = Number(retryHeader);
+      if (Number.isFinite(parsedHeader) && parsedHeader > 0) {
+        retryAfterSeconds = parsedHeader;
+      }
+    }
     try {
       const payload = (await res.json()) as {
-        error?: { code?: string; message?: string };
+        error?: string | { code?: string; message?: string };
         message?: string;
+        retryAfterSeconds?: number;
       };
-      message = payload?.error?.message || payload?.message || message;
-      code = payload?.error?.code || code;
+      if (typeof payload?.error === "string") {
+        message = payload.error;
+      } else if (payload?.error && typeof payload.error === "object") {
+        message = payload.error.message || payload.message || message;
+        code = payload.error.code || code;
+      } else if (payload?.message) {
+        message = payload.message;
+      }
+      if (
+        typeof payload?.retryAfterSeconds === "number" &&
+        payload.retryAfterSeconds > 0
+      ) {
+        retryAfterSeconds = payload.retryAfterSeconds;
+      }
     } catch {
       // ignore json parse error
+    }
+
+    if (res.status === 429 && code === "API_ERROR") {
+      code = "RATE_LIMIT_EXCEEDED";
     }
 
     if (res.status === 401 && !init?.skipAuth) {
@@ -138,7 +174,7 @@ async function adminFetch<T>(
       unauthorizedListeners.forEach((fn) => fn());
     }
 
-    throw new AdminApiError(message, res.status, code);
+    throw new AdminApiError(message, res.status, code, retryAfterSeconds);
   }
 
   return (await res.json()) as T;
@@ -192,29 +228,105 @@ function buildQuery(params?: Record<string, string | number | boolean | undefine
 }
 
 export const adminApi = {
-  // Auth
-  async login(username: string, password: string): Promise<AdminLoginResponse> {
-    const res = await adminFetch<AdminLoginResponse>("/admin/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ username, password }),
+  // Auth & Security
+  async getSecurityConfig(): Promise<AdminSecurityConfigResponse> {
+    return adminFetch<AdminSecurityConfigResponse>("/admin/auth/security-config", {
       skipAuth: true,
     });
-    setAdminToken(res.token);
+  },
+
+  async login(
+    identifier: string,
+    password: string,
+    turnstileToken?: string
+  ): Promise<AdminLoginResponse> {
+    const res = await adminFetch<AdminLoginResponse>("/admin/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: identifier,
+        username: identifier,
+        password,
+        ...(turnstileToken ? { turnstileToken } : {}),
+      }),
+      skipAuth: true,
+    });
+    if (!res.requiresTwoFactor && res.token) {
+      setAdminToken(res.token);
+    }
     return res;
+  },
+
+  async verifyTwoFactor(
+    mfaToken: string,
+    code: string
+  ): Promise<Admin2FAVerifyResponse> {
+    const res = await adminFetch<Admin2FAVerifyResponse>(
+      "/admin/auth/verify-2fa",
+      {
+        method: "POST",
+        body: JSON.stringify({ mfaToken, code }),
+        skipAuth: true,
+      }
+    );
+    if (res.token) {
+      setAdminToken(res.token);
+    }
+    return res;
+  },
+
+  async setupTwoFactor(): Promise<Admin2FASetupResponse> {
+    return adminFetch<Admin2FASetupResponse>("/admin/auth/2fa/setup", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
+  },
+
+  async enableTwoFactor(code: string): Promise<Admin2FAEnableResponse> {
+    return adminFetch<Admin2FAEnableResponse>("/admin/auth/2fa/enable", {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    });
+  },
+
+  async disableTwoFactor(
+    password: string,
+    code: string
+  ): Promise<{ ok: boolean; two_factor_enabled: boolean }> {
+    return adminFetch<{ ok: boolean; two_factor_enabled: boolean }>(
+      "/admin/auth/2fa/disable",
+      {
+        method: "POST",
+        body: JSON.stringify({ password, code }),
+      }
+    );
   },
 
   async getMe(): Promise<{ admin: AdminUser }> {
     return adminFetch<{ admin: AdminUser }>("/admin/auth/me");
   },
 
-  async changePassword(current_password: string, new_password: string): Promise<{ ok: boolean; message: string }> {
-    return adminFetch<{ ok: boolean; message: string }>("/admin/auth/change-password", {
-      method: "POST",
-      body: JSON.stringify({ current_password, new_password }),
-    });
+  async changePassword(
+    current_password: string,
+    new_password: string
+  ): Promise<{ ok: boolean; message?: string }> {
+    return adminFetch<{ ok: boolean; message?: string }>(
+      "/admin/auth/change-password",
+      {
+        method: "POST",
+        body: JSON.stringify({ current_password, new_password }),
+      }
+    );
   },
 
   logout(): void {
+    const token = getAdminToken();
+    if (token && API_BASE) {
+      fetch(`${API_BASE}/admin/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        keepalive: true,
+      }).catch(() => undefined);
+    }
     clearAdminToken();
   },
 
@@ -253,6 +365,12 @@ export const adminApi = {
       payment_method?: string;
       courier_name?: string | null;
       tracking_code?: string | null;
+      consignment_id?: string | null;
+      courier_status?: string | null;
+      parcel_weight_kg?: number;
+      pathao_city_id?: number | null;
+      pathao_zone_id?: number | null;
+      pathao_area_id?: number | null;
       quoted_subtotal?: number | null;
       quote_note?: string | null;
       internal_note?: string | null;
@@ -262,6 +380,28 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify(patch),
     });
+  },
+
+  async updateOrderCourier(
+    id: string,
+    patch: {
+      courier_name?: string | null;
+      tracking_code?: string | null;
+      consignment_id?: string | null;
+      courier_status?: string | null;
+      parcel_weight_kg?: number;
+      pathao_city_id?: number | null;
+      pathao_zone_id?: number | null;
+      pathao_area_id?: number | null;
+    }
+  ): Promise<AdminOrder> {
+    return adminFetch<AdminOrder>(
+      `/admin/orders/${encodeURIComponent(id)}/courier`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      }
+    );
   },
 
   downloadOrdersCsv(): Promise<void> {
