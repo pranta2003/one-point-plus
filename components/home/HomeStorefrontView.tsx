@@ -11,8 +11,16 @@ import { useStore } from "@/context/StoreProvider";
 import { LookbookHero } from "./LookbookHero";
 import { FabricGuideTeaser } from "./FabricGuideTeaser";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
+import { ProductCard } from "@/components/catalog/ProductCard";
 
-type MensHomeFilter = "all-men" | "polo" | "tshirt" | "formal" | "winter" | "discount";
+type MensHomeFilter = "all-men" | "panjabi" | "polo" | "tshirt" | "formal" | "winter" | "discount";
+
+const PANJABI_SLUGS_ORDER = [
+  "kashmir-embroidered-panjabi",
+  "royal-mint-embroidered-panjabi",
+  "royal-white-embroidered-panjabi",
+  "royal-grey-geometric-panjabi",
+];
 
 export function HomeStorefrontView() {
   const { locale } = useStore();
@@ -78,10 +86,23 @@ export function HomeStorefrontView() {
     SEED_CATEGORIES.find((c) => c.id === p.category_id)?.slug ??
     p.category_id;
   const isBabyProduct = (p: Product) => catSlugOf(p) === "babys-clothing";
+  const isPanjabiProduct = (p: Product) =>
+    catSlugOf(p) === "panjabi" || p.slug.includes("panjabi");
+
+  const panjabiProducts = useMemo(() => {
+    const matched = products.filter((p) => isPanjabiProduct(p));
+    return [...matched].sort((a, b) => {
+      const ia = PANJABI_SLUGS_ORDER.indexOf(a.slug);
+      const ib = PANJABI_SLUGS_ORDER.indexOf(b.slug);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+  }, [products]);
 
   const mensProducts = useMemo(() => {
     const mens = products.filter((p) => !isBabyProduct(p));
     switch (mensFilter) {
+      case "panjabi":
+        return mens.filter((p) => isPanjabiProduct(p));
       case "polo":
         return mens.filter((p) => catSlugOf(p) === "polo-t-shirts");
       case "tshirt":
@@ -154,6 +175,68 @@ export function HomeStorefrontView() {
           </div>
         </div>
       </section>
+
+      {/* 2.5. Featured Panjabi Collection Row — Top of Product Sections (Above Special Offers & Winter) */}
+      {panjabiProducts.length > 0 && (
+        <section
+          aria-label={locale === "bn" ? "পাঞ্জাবি কালেকশন" : "Panjabi Collection"}
+          data-section="panjabi-featured"
+          className="border-b border-[#D8CEBD] bg-[#FFFBF4]"
+        >
+          <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-8 sm:py-10">
+            <motion.div
+              initial={canAnimate ? { opacity: 0, y: 14 } : false}
+              whileInView={canAnimate ? { opacity: 1, y: 0 } : undefined}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
+            >
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <span
+                    className={`inline-block px-2.5 py-0.5 bg-[#0F4C4B] text-white text-[11px] font-bold rounded-[2px] tabular-nums ${
+                      locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""
+                    }`}
+                  >
+                    {locale === "bn" ? "২০% ছাড়" : "20% OFF"}
+                  </span>
+                  <span className="h-[2px] w-8 bg-[#FED90B]" aria-hidden="true" />
+                </div>
+                <h2 className="text-[20px] sm:text-[24px] font-bold text-[var(--color-text)]">
+                  {locale === "bn" ? "পাঞ্জাবি কালেকশন" : "Panjabi Collection"}
+                </h2>
+                <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
+                  {locale === "bn"
+                    ? "প্রিমিয়াম এমব্রয়ডারি ও জিওমেট্রিক পাঞ্জাবি — সব সাইজে স্টকে আছে, সরাসরি ক্যাশ অন ডেলিভারি।"
+                    : "Premium embroidered & geometric Panjabis — full size range in stock with nationwide Cash on Delivery."}
+                </p>
+              </div>
+              <Link
+                href="/shop?category=men"
+                className="inline-flex items-center gap-1 h-9 px-3 text-[13px] font-semibold text-[var(--color-text)] underline underline-offset-4 hover:text-[var(--color-accent-ink)] shrink-0"
+              >
+                <span>{locale === "bn" ? "ছেলেদের সব কালেকশন" : "Browse Men's Collection"}</span>
+                <ArrowRight
+                  className="h-4 w-4"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </Link>
+            </motion.div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+              {panjabiProducts.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  index={index}
+                  priority
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 3. Special Offers — Festive Blush (#FFEFE8) */}
       {offeredProducts.length > 0 && (
@@ -251,6 +334,7 @@ export function HomeStorefrontView() {
           {(
             [
               { id: "all-men", bn: "সব ছেলেদের পোশাক", en: "All Men's Clothing" },
+              { id: "panjabi", bn: "পাঞ্জাবি", en: "Panjabi" },
               { id: "polo", bn: "পোলো টি-শার্ট", en: "Polo T-Shirts" },
               { id: "tshirt", bn: "টি-শার্ট", en: "T-Shirts" },
               { id: "formal", bn: "ফর্মাল শার্ট", en: "Formal Shirts" },

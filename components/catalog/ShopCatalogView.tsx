@@ -31,13 +31,19 @@ export function ShopCatalogView({
   const { locale, wishlist } = useStore();
 
   const urlQuery = searchParams.get("q") ?? "";
+  const urlCategory = searchParams.get("category") ?? "";
   const urlFabric = searchParams.get("fabric") ?? "all";
   const urlWishlist = searchParams.get("wishlist") === "1";
   const urlOffers = searchParams.get("filter") === "offers";
   const urlSort = searchParams.get("sort") ?? "newest";
 
+  const resolvedInitialCategory =
+    initialCategorySlug !== "all"
+      ? initialCategorySlug
+      : urlCategory || "all";
+
   const [products, setProducts] = useState<Product[]>(SEED_PRODUCTS);
-  const [categorySlug, setCategorySlug] = useState<string>(initialCategorySlug);
+  const [categorySlug, setCategorySlug] = useState<string>(resolvedInitialCategory);
   const [fabric, setFabric] = useState<string>(urlFabric);
   const [colour, setColour] = useState<string>("all");
   const [priceMode, setPriceMode] = useState<"all" | "fixed" | "inbox">("all");
@@ -47,8 +53,12 @@ export function ShopCatalogView({
   const [searchText, setSearchText] = useState<string>(urlQuery);
 
   useEffect(() => {
-    setCategorySlug(initialCategorySlug);
-  }, [initialCategorySlug]);
+    setCategorySlug(
+      initialCategorySlug !== "all"
+        ? initialCategorySlug
+        : urlCategory || "all"
+    );
+  }, [initialCategorySlug, urlCategory]);
 
   useEffect(() => {
     setFabric(urlFabric);
@@ -85,7 +95,9 @@ export function ShopCatalogView({
     const set = new Set<string>();
     for (const p of products) {
       for (const v of p.variants) {
-        set.add(v.colour);
+        if (v.colour && v.colour.trim().length > 0) {
+          set.add(v.colour);
+        }
       }
     }
     return Array.from(set).sort();
@@ -100,11 +112,19 @@ export function ShopCatalogView({
     let list = products.filter((p) => p.is_active);
 
     if (categorySlug && categorySlug !== "all") {
-      list = list.filter((p) => {
-        const cat =
-          p.category ?? SEED_CATEGORIES.find((c) => c.id === p.category_id);
-        return cat?.slug === categorySlug;
-      });
+      if (categorySlug === "men") {
+        list = list.filter((p) => {
+          const cat =
+            p.category ?? SEED_CATEGORIES.find((c) => c.id === p.category_id);
+          return cat?.slug !== "babys-clothing";
+        });
+      } else {
+        list = list.filter((p) => {
+          const cat =
+            p.category ?? SEED_CATEGORIES.find((c) => c.id === p.category_id);
+          return cat?.slug === categorySlug;
+        });
+      }
     }
 
     if (fabric !== "all") {
@@ -201,13 +221,17 @@ export function ShopCatalogView({
     ? locale === "bn"
       ? activeCategory.name_bn
       : activeCategory.name_en
-    : offersOnly
+    : categorySlug === "men"
       ? locale === "bn"
-        ? "বিশেষ অফার কালেকশন"
-        : "Special Offers"
-      : locale === "bn"
-        ? "সব পোশাক কালেকশন"
-        : "All Clothing Collection";
+        ? "ছেলেদের কালেকশন"
+        : "Men's Collection"
+      : offersOnly
+        ? locale === "bn"
+          ? "বিশেষ অফার কালেকশন"
+          : "Special Offers"
+        : locale === "bn"
+          ? "সব পোশাক কালেকশন"
+          : "All Clothing Collection";
 
   return (
     <div className="mx-auto max-w-[1440px] px-3 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -266,6 +290,9 @@ export function ShopCatalogView({
           >
             <option value="all">
               {locale === "bn" ? "সব ক্যাটাগরি" : "All Categories"}
+            </option>
+            <option value="men">
+              {locale === "bn" ? "সব ছেলেদের পোশাক" : "All Men's Clothing"}
             </option>
             {SEED_CATEGORIES.map((c) => (
               <option key={c.id} value={c.slug}>
