@@ -3,14 +3,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Hind_Siliguri, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreProvider";
-import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
-import { StoreHeader } from "@/components/layout/StoreHeader";
-import { StoreFooter } from "@/components/layout/StoreFooter";
-import { CartModal } from "@/components/layout/CartModal";
-import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
-import { QuickViewModal } from "@/components/catalog/QuickViewModal";
-import { FloatingUtilityRail } from "@/components/layout/FloatingUtilityRail";
-import { CookieConsent } from "@/components/layout/CookieConsent";
+import { StorefrontChrome } from "@/components/layout/StorefrontChrome";
 
 const hindSiliguri = Hind_Siliguri({
   variable: "--font-hind",
@@ -92,24 +85,9 @@ export default function RootLayout({
           }}
         />
         <StoreProvider>
-          <SmoothScrollProvider>
-            <Suspense
-              fallback={
-                <div className="h-[88px] lg:h-[149px] bg-[var(--color-header)] border-b border-[#242424]" />
-              }
-            >
-              <StoreHeader />
-            </Suspense>
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <StoreFooter />
-            <FloatingUtilityRail />
-            <CartModal />
-            <MobileNavDrawer />
-            <QuickViewModal />
-            <CookieConsent />
-          </SmoothScrollProvider>
+          <Suspense fallback={<main id="main-content" className="flex-1">{children}</main>}>
+            <StorefrontChrome>{children}</StorefrontChrome>
+          </Suspense>
         </StoreProvider>
       </body>
     </html>

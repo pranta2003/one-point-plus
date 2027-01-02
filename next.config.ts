@@ -42,6 +42,24 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/opp-hq-9x4m",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow, noarchive",
+          },
+        ],
+      },
+      {
+        source: "/opp-hq-9x4m/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow, noarchive",
+          },
+        ],
+      },
+      {
         source: "/images/:path*",
         headers: [
           {
