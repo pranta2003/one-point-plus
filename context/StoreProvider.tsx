@@ -11,7 +11,11 @@ import React, {
 import type { CartItem, Product, SiteSettings } from "@/types";
 import { SEED_SETTINGS } from "@/lib/mock-data";
 import { api, type UserProfile } from "@/lib/api";
-import { initFirebaseAnalyticsIfConsented, signInWithGoogle } from "@/lib/firebase";
+import {
+  completeGoogleRedirectSignIn,
+  initFirebaseAnalyticsIfConsented,
+  signInWithGoogle,
+} from "@/lib/firebase";
 
 export type StoreLocale = "bn" | "en";
 
@@ -35,7 +39,8 @@ interface StoreContextValue {
   user: UserProfile | null;
   authToken: string | null;
   login: (identifier: string, password?: string) => Promise<void>;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: (safeRedirect?: string | null) => Promise<{ redirected: boolean }>;
+  completeGoogleRedirect: () => Promise<boolean>;
   register: (payload: {
     full_name: string;
     mobile: string;
@@ -231,14 +236,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setAuthToken(res.token);
   }, []);
 
-  const loginWithGoogle = useCallback(async () => {
-    const fbResult = await signInWithGoogle();
+  const loginWithGoogle = useCallback(async (safeRedirect?: string | null) => {
+    const fbResult = await signInWithGoogle(safeRedirect);
+    if (fbResult.redirected) {
+      return { redirected: true };
+    }
     const res = await api.firebaseAuth(fbResult.idToken, {
       full_name: fbResult.displayName,
       email: fbResult.email,
     });
     setUser(res.user);
     setAuthToken(res.token);
+    return { redirected: false };
+  }, []);
+
+  const completeGoogleRedirect = useCallback(async () => {
+    const fbResult = await completeGoogleRedirectSignIn();
+    if (!fbResult) return false;
+    const res = await api.firebaseAuth(fbResult.idToken, {
+      full_name: fbResult.displayName,
+      email: fbResult.email,
+    });
+    setUser(res.user);
+    setAuthToken(res.token);
+    return true;
   }, []);
 
   const register = useCallback(
@@ -469,6 +490,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       authToken,
       login,
       loginWithGoogle,
+      completeGoogleRedirect,
       register,
       updateProfile,
       logout,
@@ -504,6 +526,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       authToken,
       login,
       loginWithGoogle,
+      completeGoogleRedirect,
       register,
       updateProfile,
       logout,

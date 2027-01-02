@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -14,6 +14,10 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { useStore } from "@/context/StoreProvider";
+import {
+  consumeAuthRedirectPath,
+  getFriendlyAuthErrorMessage,
+} from "@/lib/firebase";
 import { ProfileShell } from "@/components/profile/ProfileShell";
 
 function getSafeRedirect(raw: string | null): string | null {
@@ -50,8 +54,16 @@ function GoogleGlyph() {
 function ProfilePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, authToken, mounted, login, loginWithGoogle, register, locale } =
-    useStore();
+  const {
+    user,
+    authToken,
+    mounted,
+    login,
+    loginWithGoogle,
+    completeGoogleRedirect,
+    register,
+    locale,
+  } = useStore();
 
   const safeRedirect = getSafeRedirect(searchParams.get("redirect"));
   const isCheckoutRedirect = Boolean(
@@ -73,10 +85,43 @@ function ProfilePageContent() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const redirectCheckedRef = useRef(false);
 
   useEffect(() => {
-    if (mounted && user && authToken && safeRedirect) {
-      router.replace(safeRedirect);
+    if (!mounted || redirectCheckedRef.current) return;
+    redirectCheckedRef.current = true;
+
+    let active = true;
+    completeGoogleRedirect()
+      .then((signedIn) => {
+        if (!active || !signedIn) return;
+        const storedRedirect = consumeAuthRedirectPath();
+        const target = storedRedirect || safeRedirect;
+        setSuccessMsg(
+          locale === "bn"
+            ? "Google দিয়ে সফলভাবে লগইন হয়েছে!"
+            : "Signed in with Google!"
+        );
+        if (target) {
+          router.replace(target);
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setErrorMsg(getFriendlyAuthErrorMessage(err, locale));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [mounted, completeGoogleRedirect, safeRedirect, router, locale]);
+
+  useEffect(() => {
+    if (mounted && user && authToken) {
+      const target = safeRedirect || consumeAuthRedirectPath();
+      if (target) {
+        router.replace(target);
+      }
     }
   }, [mounted, user, authToken, safeRedirect, router]);
 
@@ -173,23 +218,22 @@ function ProfilePageContent() {
     setSuccessMsg("");
     setGoogleLoading(true);
     try {
-      await loginWithGoogle();
+      const result = await loginWithGoogle(safeRedirect);
+      if (result.redirected) {
+        // Browser is navigating to Google OAuth redirect; keep calm status without errors
+        return;
+      }
+      const target = consumeAuthRedirectPath() || safeRedirect;
       setSuccessMsg(
         locale === "bn"
           ? "Google দিয়ে সফলভাবে লগইন হয়েছে!"
           : "Signed in with Google!"
       );
-      if (safeRedirect) {
-        router.replace(safeRedirect);
+      if (target) {
+        router.replace(target);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "";
-      setErrorMsg(
-        msg ||
-          (locale === "bn"
-            ? "Google লগইন সম্পন্ন করা যায়নি।"
-            : "Google Sign-In could not be completed.")
-      );
+      setErrorMsg(getFriendlyAuthErrorMessage(err, locale));
     } finally {
       setGoogleLoading(false);
     }
