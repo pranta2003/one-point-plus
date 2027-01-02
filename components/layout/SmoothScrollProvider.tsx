@@ -29,6 +29,13 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       return;
     }
 
+    const isTouchOrMobile =
+      window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 1024;
+    if (isTouchOrMobile) {
+      document.documentElement.setAttribute("data-lenis-status", "native-mobile");
+      return;
+    }
+
     document.documentElement.setAttribute("data-lenis-status", "active");
     const lenis = new Lenis({
       lerp: 0.065,
@@ -60,6 +67,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, []);
 
   useEffect(() => {
+    if (!lenisRef.current) return;
     const syncOverlayLock = () => {
       const lenis = lenisRef.current;
       if (!lenis) return;
