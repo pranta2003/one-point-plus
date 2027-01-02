@@ -2,14 +2,18 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  Check,
+  Copy,
   Download,
   Eye,
+  Phone,
   Printer,
   RefreshCw,
   Search,
   X,
 } from "lucide-react";
 import { adminApi } from "@/lib/adminApi";
+import { formatAdminVariant, formatOrderForPathao } from "@/lib/adminAlerts";
 import type {
   AdminOrder,
   AdminOrderDetailResponse,
@@ -21,6 +25,11 @@ import { useStore } from "@/context/StoreProvider";
 
 interface AdminOrdersTabProps {
   onRefreshStats?: () => void;
+  initialInspectOrderId?: string | null;
+  onClearInspectOrder?: () => void;
+  unreadOrdersCount?: number;
+  onMarkOrdersSeen?: () => void;
+  liveOrdersVersion?: number;
 }
 
 const ORDER_STATUSES: AdminOrderStatus[] = [
@@ -33,6 +42,20 @@ const ORDER_STATUSES: AdminOrderStatus[] = [
   "cancelled",
   "returned",
 ];
+
+function getStatusLabel(status: AdminOrderStatus, isEn: boolean): string {
+  const labels: Record<AdminOrderStatus, { en: string; bn: string }> = {
+    new: { en: "New", bn: "নতুন" },
+    pending: { en: "Pending", bn: "পেন্ডিং" },
+    confirmed: { en: "Confirmed", bn: "নিশ্চিত" },
+    packed: { en: "Processing", bn: "প্রসেসিং" },
+    shipped: { en: "Shipped", bn: "শিপড" },
+    delivered: { en: "Delivered", bn: "ডেলিভারড" },
+    cancelled: { en: "Cancelled", bn: "বাতিল" },
+    returned: { en: "Returned", bn: "রিটার্নড" },
+  };
+  return isEn ? labels[status].en : labels[status].bn;
+}
 
 const PAYMENT_STATUSES: AdminPaymentStatus[] = [
   "unpaid",
@@ -54,9 +77,16 @@ const PAYMENT_METHODS: AdminPaymentMethod[] = [
   "bank",
 ];
 
-const COURIERS = ["Steadfast", "Pathao", "RedX", "Sundarban", "Other"];
+const COURIERS = ["Pathao", "Steadfast", "RedX", "Sundarban", "Other"];
 
-export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
+export function AdminOrdersTab({
+  onRefreshStats,
+  initialInspectOrderId,
+  onClearInspectOrder,
+  unreadOrdersCount = 0,
+  onMarkOrdersSeen,
+  liveOrdersVersion = 0,
+}: AdminOrdersTabProps) {
   const { locale } = useStore();
   const isEn = locale === "en";
 
@@ -74,14 +104,19 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
+  const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<AdminOrderDetailResponse | null>(null);
 
   // Editable drawer fields
   const [editStatus, setEditStatus] = useState<AdminOrderStatus>("new");
-  const [editPaymentStatus, setEditPaymentStatus] = useState<AdminPaymentStatus>("unpaid");
-  const [editPaymentMethod, setEditPaymentMethod] = useState<AdminPaymentMethod>("cod");
+  const [editPaymentStatus, setEditPaymentStatus] =
+    useState<AdminPaymentStatus>("unpaid");
+  const [editPaymentMethod, setEditPaymentMethod] =
+    useState<AdminPaymentMethod>("cod");
   const [editCourier, setEditCourier] = useState("");
   const [editTracking, setEditTracking] = useState("");
   const [editQuotedSubtotal, setEditQuotedSubtotal] = useState("");
@@ -118,42 +153,113 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, paymentFilter, areaFilter, search, fromDate, toDate, page, isEn]);
+  }, [
+    statusFilter,
+    paymentFilter,
+    areaFilter,
+    search,
+    fromDate,
+    toDate,
+    page,
+    isEn,
+  ]);
 
   useEffect(() => {
     loadOrders();
-  }, [loadOrders]);
+  }, [loadOrders, liveOrdersVersion]);
 
-  const openOrderDrawer = async (orderId: string) => {
-    setDrawerOpen(true);
-    setDetailLoading(true);
-    setSaveMessage(null);
+  const openOrderDrawer = useCallback(
+    async (orderId: string) => {
+      setDrawerOpen(true);
+      setDetailLoading(true);
+      setSaveMessage(null);
+      try {
+        const data = await adminApi.getOrderDetail(orderId);
+        setDetail(data);
+        const o = data.order;
+        setEditStatus(o.status);
+        setEditPaymentStatus(o.payment_status);
+        setEditPaymentMethod(o.payment_method);
+        setEditCourier(o.courier_name || "");
+        setEditTracking(o.tracking_code || "");
+        setEditQuotedSubtotal(
+          o.quoted_subtotal !== null && o.quoted_subtotal !== undefined
+            ? String(o.quoted_subtotal)
+            : String(o.subtotal_tk || "")
+        );
+        setEditQuoteNote(o.quote_note || "");
+        setEditInternalNote(o.internal_note || "");
+      } catch (err) {
+        setSaveMessage(
+          err instanceof Error
+            ? err.message
+            : isEn
+              ? "Failed to load order details."
+              : "অর্ডার বিস্তারিত লোড করা যায়নি।"
+        );
+      } finally {
+        setDetailLoading(false);
+      }
+    },
+    [isEn]
+  );
+
+  useEffect(() => {
+    if (initialInspectOrderId) {
+      openOrderDrawer(initialInspectOrderId);
+      onClearInspectOrder?.();
+    }
+  }, [initialInspectOrderId, onClearInspectOrder, openOrderDrawer]);
+
+  const handleCopyPathao = async (order: AdminOrder) => {
+    const text = formatOrderForPathao(order);
     try {
-      const data = await adminApi.getOrderDetail(orderId);
-      setDetail(data);
-      const o = data.order;
-      setEditStatus(o.status);
-      setEditPaymentStatus(o.payment_status);
-      setEditPaymentMethod(o.payment_method);
-      setEditCourier(o.courier_name || "");
-      setEditTracking(o.tracking_code || "");
-      setEditQuotedSubtotal(
-        o.quoted_subtotal !== null && o.quoted_subtotal !== undefined
-          ? String(o.quoted_subtotal)
-          : String(o.subtotal_tk || "")
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      textarea.remove();
+    }
+    setCopiedOrderId(order.id);
+    window.setTimeout(() => {
+      setCopiedOrderId((prev) => (prev === order.id ? null : prev));
+    }, 2000);
+  };
+
+  const handleInlineStatusChange = async (
+    orderId: string,
+    nextStatus: AdminOrderStatus
+  ) => {
+    setUpdatingStatusId(orderId);
+    setError(null);
+    try {
+      const updated = await adminApi.updateOrder(orderId, {
+        status: nextStatus,
+      });
+      setOrders((prev) =>
+        prev.map((item) =>
+          item.id === orderId ? { ...item, status: updated.status } : item
+        )
       );
-      setEditQuoteNote(o.quote_note || "");
-      setEditInternalNote(o.internal_note || "");
+      if (detail?.order.id === orderId) {
+        setEditStatus(updated.status);
+      }
+      onRefreshStats?.();
     } catch (err) {
-      setSaveMessage(
+      setError(
         err instanceof Error
           ? err.message
           : isEn
-            ? "Failed to load order details."
-            : "অর্ডার বিস্তারিত লোড করা যায়নি।"
+            ? "Failed to update order status."
+            : "অর্ডার স্ট্যাটাস আপডেট ব্যর্থ হয়েছে।"
       );
     } finally {
-      setDetailLoading(false);
+      setUpdatingStatusId(null);
     }
   };
 
@@ -172,7 +278,10 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
         quote_note: editQuoteNote.trim() || null,
         internal_note: editInternalNote.trim() || null,
       };
-      if (detail.order.has_inbox_priced_items && editQuotedSubtotal.trim() !== "") {
+      if (
+        detail.order.has_inbox_priced_items &&
+        editQuotedSubtotal.trim() !== ""
+      ) {
         const parsed = Number(editQuotedSubtotal);
         if (!Number.isNaN(parsed) && parsed >= 0) {
           payload.quoted_subtotal = Math.round(parsed);
@@ -211,16 +320,33 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <div>
-          <h2 className="text-[18px] font-bold text-[#1E2421]">
-            {isEn ? "Orders & Transactions" : "অর্ডার ও লেনদেন"}
-          </h2>
-          <p className="text-[12px] text-[#555C56] tabular-nums">
-            {total} {isEn ? "total orders" : "টি মোট অর্ডার"}
-          </p>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div>
+            <h2 className="text-[18px] font-bold text-[#1E2421]">
+              {isEn ? "Orders & Transactions" : "অর্ডার ও লেনদেন"}
+            </h2>
+            <p className="text-[12px] text-[#555C56] tabular-nums">
+              {total} {isEn ? "total orders" : "টি মোট অর্ডার"} ·{" "}
+              {isEn ? "Live auto-refresh every 15s" : "প্রতি ১৫ সেকেন্ডে অটো-আপডেট"}
+            </p>
+          </div>
+
+          {unreadOrdersCount > 0 && (
+            <button
+              type="button"
+              onClick={onMarkOrdersSeen}
+              className="h-7 px-2.5 inline-flex items-center gap-1.5 bg-[#0F4C4B] text-[#FFFBF4] rounded-[2px] text-[11px] font-semibold tabular-nums hover:bg-[#16221F] transition-colors"
+            >
+              <span>
+                {isEn
+                  ? `New Orders (${unreadOrdersCount}) · Mark Seen`
+                  : `নতুন অর্ডার (${unreadOrdersCount}) · দেখা হয়েছে`}
+              </span>
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -236,7 +362,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
             onClick={loadOrders}
             className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#16221F] text-[#FAF7F2] rounded-[2px] text-[12px] font-semibold"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+            />
             <span>{isEn ? "Refresh" : "রিফ্রেশ"}</span>
           </button>
         </div>
@@ -273,7 +401,7 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
           <option value="">{isEn ? "All Statuses" : "সব স্ট্যাটাস"}</option>
           {ORDER_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s.toUpperCase()}
+              {getStatusLabel(s, isEn)}
             </option>
           ))}
         </select>
@@ -303,8 +431,12 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
           className="h-9 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[12px]"
         >
           <option value="">{isEn ? "All Zones" : "সব এলাকা"}</option>
-          <option value="inside_dhaka">{isEn ? "Inside Dhaka" : "ঢাকার ভিতরে"}</option>
-          <option value="outside_dhaka">{isEn ? "Outside Dhaka" : "ঢাকার বাইরে"}</option>
+          <option value="inside_dhaka">
+            {isEn ? "Inside Dhaka" : "ঢাকার ভিতরে"}
+          </option>
+          <option value="outside_dhaka">
+            {isEn ? "Outside Dhaka" : "ঢাকার বাইরে"}
+          </option>
         </select>
 
         <div className="flex items-center gap-1.5">
@@ -337,105 +469,221 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
         </div>
       )}
 
-      {/* Ledger Table */}
+      {/* Orders Ledger Table */}
       <div
         className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] overflow-x-auto print:hidden"
         data-lenis-prevent
       >
-        <table className="w-full text-left text-[12px] min-w-[820px]">
+        <table className="w-full text-left text-[12px] min-w-[960px]">
           <thead className="bg-[#F3EFE6] border-b border-[#DFD8CA] text-[#555C56] uppercase text-[11px] tracking-wider">
             <tr>
-              <th className="py-2.5 px-3 font-semibold">{isEn ? "Order" : "অর্ডার"}</th>
-              <th className="py-2.5 px-3 font-semibold">{isEn ? "Customer" : "গ্রাহক"}</th>
-              <th className="py-2.5 px-3 font-semibold">{isEn ? "Area" : "এলাকা"}</th>
-              <th className="py-2.5 px-3 font-semibold">{isEn ? "Payment" : "পেমেন্ট"}</th>
-              <th className="py-2.5 px-3 font-semibold">{isEn ? "Status" : "স্ট্যাটাস"}</th>
-              <th className="py-2.5 px-3 font-semibold">{isEn ? "Courier" : "কুরিয়ার"}</th>
-              <th className="py-2.5 px-3 font-semibold text-right">{isEn ? "Total" : "মোট"}</th>
-              <th className="py-2.5 px-3 font-semibold text-right">{isEn ? "Action" : "অ্যাকশন"}</th>
+              <th className="py-2.5 px-3 font-semibold">
+                {isEn ? "Order" : "অর্ডার"}
+              </th>
+              <th className="py-2.5 px-3 font-semibold">
+                {isEn ? "Customer & Address" : "গ্রাহক ও ঠিকানা"}
+              </th>
+              <th className="py-2.5 px-3 font-semibold">
+                {isEn ? "Items" : "পণ্যসমূহ"}
+              </th>
+              <th className="py-2.5 px-3 font-semibold">
+                {isEn ? "Payment & Total" : "পেমেন্ট ও মোট"}
+              </th>
+              <th className="py-2.5 px-3 font-semibold">
+                {isEn ? "Status" : "স্ট্যাটাস"}
+              </th>
+              <th className="py-2.5 px-3 font-semibold text-right">
+                {isEn ? "Actions" : "অ্যাকশন"}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#DFD8CA]">
             {loading && orders.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-[#555C56]">
+                <td colSpan={6} className="py-8 text-center text-[#555C56]">
                   {isEn ? "Loading orders..." : "অর্ডার লোড হচ্ছে..."}
                 </td>
               </tr>
             ) : orders.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-[#555C56]">
+                <td colSpan={6} className="py-8 text-center text-[#555C56]">
                   {isEn ? "No matching orders found." : "কোনো অর্ডার পাওয়া যায়নি।"}
                 </td>
               </tr>
             ) : (
-              orders.map((o) => (
-                <tr key={o.id} className="hover:bg-[#FAF7F2]">
-                  <td className="py-2.5 px-3">
-                    <p className="font-bold text-[#16221F] tabular-nums">{o.order_code}</p>
-                    <p className="text-[11px] text-[#555C56] tabular-nums">
-                      {new Date(o.created_at).toLocaleDateString()}
-                    </p>
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <p className="font-semibold text-[#1E2421]">{o.customer_name}</p>
-                    <p className="text-[11px] text-[#555C56] tabular-nums">{o.mobile}</p>
-                  </td>
-                  <td className="py-2.5 px-3 text-[#555C56]">
-                    <p>{o.district}</p>
-                    <p className="text-[10px] uppercase">{o.delivery_zone.replace("_", " ")}</p>
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <span className="text-[11px] font-semibold uppercase text-[#1E2421]">
-                      {o.payment_method}
-                    </span>
-                    <span className="block text-[10px] uppercase text-[#555C56]">
-                      {o.payment_status}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <span
-                      className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded-[2px] border ${
-                        o.status === "cancelled" || o.status === "returned"
-                          ? "bg-[#8B3A2B]/10 border-[#8B3A2B]/30 text-[#8B3A2B]"
-                          : o.status === "delivered"
-                            ? "bg-[#16221F] border-[#16221F] text-[#FAF7F2]"
-                            : "bg-[#F3EFE6] border-[#DFD8CA] text-[#1E2421]"
-                      }`}
-                    >
-                      {o.status}
-                    </span>
-                    {o.has_inbox_priced_items && (
-                      <span className="block text-[10px] text-[#8B3A2B] font-semibold mt-0.5">
-                        {isEn ? "Ask Price" : "আলোচনা সাপেক্ষ"}
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-2.5 px-3 text-[11px] text-[#555C56]">
-                    {o.courier_name ? (
-                      <>
-                        <p className="font-semibold text-[#1E2421]">{o.courier_name}</p>
-                        <p className="tabular-nums">{o.tracking_code || "—"}</p>
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="py-2.5 px-3 text-right font-bold text-[#1E2421] tabular-nums">
-                    ৳{o.total_tk.toLocaleString()}
-                  </td>
-                  <td className="py-2.5 px-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => openOrderDrawer(o.id)}
-                      className="inline-flex items-center gap-1 h-8 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[11px] font-semibold text-[#16221F]"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      <span>{isEn ? "Inspect" : "বিস্তারিত"}</span>
-                    </button>
-                  </td>
-                </tr>
-              ))
+              orders.map((o) => {
+                const isCopied = copiedOrderId === o.id;
+                const isUpdating = updatingStatusId === o.id;
+                return (
+                  <tr
+                    key={o.id}
+                    data-admin-order-row={o.order_code}
+                    className="hover:bg-[#FAF7F2] align-top"
+                  >
+                    {/* Order Code + Timestamp */}
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <p className="font-bold text-[#16221F] tabular-nums">
+                        {o.order_code}
+                      </p>
+                      <p className="text-[11px] text-[#555C56] tabular-nums mt-0.5">
+                        {new Date(o.created_at).toLocaleString(
+                          isEn ? "en-GB" : "bn-BD",
+                          {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }
+                        )}
+                      </p>
+                    </td>
+
+                    {/* Customer Name + Click-to-Call Phone + Full Address & District */}
+                    <td className="py-3 px-3 max-w-[260px]">
+                      <p className="font-semibold text-[#1E2421]">
+                        {o.customer_name}
+                      </p>
+                      <a
+                        href={`tel:${o.mobile}`}
+                        className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0F4C4B] hover:underline tabular-nums mt-0.5"
+                      >
+                        <Phone className="h-3 w-3 shrink-0" />
+                        <span>{o.mobile}</span>
+                      </a>
+                      <p className="text-[11px] text-[#555C56] leading-snug mt-0.5">
+                        {o.address}, <strong className="text-[#1E2421]">{o.district}</strong>
+                      </p>
+                    </td>
+
+                    {/* Items */}
+                    <td className="py-3 px-3 max-w-[250px]">
+                      <ul className="space-y-1">
+                        {(o.items || []).map((item) => (
+                          <li
+                            key={item.id}
+                            className="text-[11.5px] leading-snug text-[#1E2421]"
+                          >
+                            <span className="font-medium">
+                              {isEn
+                                ? item.product_name_en ||
+                                  item.product?.name_en ||
+                                  item.product_name_bn ||
+                                  item.product_id
+                                : item.product_name_bn ||
+                                  item.product?.name_bn ||
+                                  item.product_name_en ||
+                                  item.product_id}
+                            </span>{" "}
+                            <span className="text-[#555C56] tabular-nums">
+                              ({formatAdminVariant(item.colour, item.size)} ×{" "}
+                              {item.qty})
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+
+                    {/* Payment + Total */}
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <p className="font-bold text-[13px] text-[#16221F] tabular-nums">
+                        ৳{o.total_tk.toLocaleString()}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1 mt-1">
+                        <span className="px-1.5 py-0.5 bg-[#F3EFE6] border border-[#DFD8CA] rounded-[2px] text-[10px] font-bold uppercase text-[#1E2421]">
+                          {o.payment_method}
+                        </span>
+                        {o.delivery_charge_tk === 0 && (
+                          <span className="px-1.5 py-0.5 bg-[#0F4C4B]/10 border border-[#0F4C4B]/30 rounded-[2px] text-[10px] font-semibold text-[#0F4C4B]">
+                            {isEn ? "Free Delivery" : "ফ্রি ডেলিভারি"}
+                          </span>
+                        )}
+                      </div>
+                      {o.has_inbox_priced_items && (
+                        <span className="block text-[10px] text-[#8B3A2B] font-semibold mt-0.5">
+                          {isEn ? "Ask Price" : "আলোচনা সাপেক্ষ"}
+                        </span>
+                      )}
+                    </td>
+
+                    {/* Inline Status Control */}
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <select
+                        aria-label={`${o.order_code} status`}
+                        value={o.status}
+                        disabled={isUpdating}
+                        onChange={(e) =>
+                          handleInlineStatusChange(
+                            o.id,
+                            e.target.value as AdminOrderStatus
+                          )
+                        }
+                        className={`h-8 px-2 border rounded-[2px] text-[11.5px] font-semibold focus:outline-none ${
+                          o.status === "cancelled" || o.status === "returned"
+                            ? "bg-[#8B3A2B]/10 border-[#8B3A2B]/40 text-[#8B3A2B]"
+                            : o.status === "delivered"
+                              ? "bg-[#16221F] border-[#16221F] text-[#FAF7F2]"
+                              : "bg-[#FAF7F2] border-[#DFD8CA] text-[#16221F]"
+                        }`}
+                      >
+                        {ORDER_STATUSES.map((s) => (
+                          <option
+                            key={s}
+                            value={s}
+                            className="bg-[#FFFDF9] text-[#16221F]"
+                          >
+                            {getStatusLabel(s, isEn)}
+                          </option>
+                        ))}
+                      </select>
+                      {o.courier_name && (
+                        <p className="text-[10.5px] text-[#555C56] mt-1 tabular-nums">
+                          {o.courier_name}
+                          {o.tracking_code ? ` · ${o.tracking_code}` : ""}
+                        </p>
+                      )}
+                    </td>
+
+                    {/* Actions: 1-Click Copy for Pathao + Inspect */}
+                    <td className="py-3 px-3 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          data-copy-pathao-btn="true"
+                          onClick={() => handleCopyPathao(o)}
+                          className={`inline-flex items-center gap-1 h-8 px-2.5 border rounded-[2px] text-[11px] font-semibold transition-colors ${
+                            isCopied
+                              ? "bg-[#0F4C4B] border-[#0F4C4B] text-[#FFFBF4]"
+                              : "bg-[#FFFBF4] border-[#0F4C4B]/40 text-[#0F4C4B] hover:bg-[#0F4C4B] hover:text-[#FFFBF4]"
+                          }`}
+                        >
+                          {isCopied ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                          <span>
+                            {isCopied
+                              ? isEn
+                                ? "Copied"
+                                : "কপি হয়েছে"
+                              : isEn
+                                ? "Copy for Pathao"
+                                : "কপি (পাঠাও)"}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openOrderDrawer(o.id)}
+                          className="inline-flex items-center gap-1 h-8 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[11px] font-semibold text-[#16221F]"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>{isEn ? "Inspect" : "বিস্তারিত"}</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -445,7 +693,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-[12px] print:hidden">
           <span className="text-[#555C56] tabular-nums">
-            {isEn ? `Page ${page} of ${totalPages}` : `পৃষ্ঠা ${page} / ${totalPages}`}
+            {isEn
+              ? `Page ${page} of ${totalPages}`
+              : `পৃষ্ঠা ${page} / ${totalPages}`}
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -490,14 +740,36 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
               </div>
               <div className="flex items-center gap-2">
                 {detail && (
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 h-8 px-3 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[12px] font-semibold"
-                  >
-                    <Printer className="h-3.5 w-3.5" />
-                    <span>{isEn ? "Print Invoice" : "ইনভয়েস প্রিন্ট"}</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyPathao(detail.order)}
+                      className="inline-flex items-center gap-1.5 h-8 px-3 bg-[#FFFBF4] border border-[#0F4C4B]/40 hover:bg-[#0F4C4B] hover:text-[#FFFBF4] text-[#0F4C4B] rounded-[2px] text-[12px] font-semibold transition-colors"
+                    >
+                      {copiedOrderId === detail.order.id ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {copiedOrderId === detail.order.id
+                          ? isEn
+                            ? "Copied"
+                            : "কপি হয়েছে"
+                          : isEn
+                            ? "Copy for Pathao"
+                            : "কপি (পাঠাও)"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1.5 h-8 px-3 bg-[#FFFDF9] border border-[#DFD8CA] hover:border-[#16221F] rounded-[2px] text-[12px] font-semibold"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      <span>{isEn ? "Print Invoice" : "ইনভয়েস প্রিন্ট"}</span>
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -512,7 +784,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
 
             {detailLoading || !detail ? (
               <div className="py-12 text-center text-[13px] text-[#555C56]">
-                {isEn ? "Loading order details..." : "অর্ডারের তথ্য লোড হচ্ছে..."}
+                {isEn
+                  ? "Loading order details..."
+                  : "অর্ডারের তথ্য লোড হচ্ছে..."}
               </div>
             ) : (
               <>
@@ -524,7 +798,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                         ONE POINT PLUS
                       </p>
                       <p className="text-[11px] text-[#555C56]">
-                        {isEn ? "Invoice / Packing Slip" : "ইনভয়েস / প্যাকিং স্লিপ"}
+                        {isEn
+                          ? "Invoice / Packing Slip"
+                          : "ইনভয়েস / প্যাকিং স্লিপ"}
                       </p>
                     </div>
                     <div className="text-right text-[12px] tabular-nums">
@@ -544,18 +820,32 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                       <p className="font-semibold text-[#1E2421] mt-0.5">
                         {detail.order.customer_name}
                       </p>
-                      <p className="tabular-nums text-[#555C56]">{detail.order.mobile}</p>
+                      <a
+                        href={`tel:${detail.order.mobile}`}
+                        className="tabular-nums text-[#0F4C4B] font-semibold hover:underline"
+                      >
+                        {detail.order.mobile}
+                      </a>
                       {detail.customer?.email && (
-                        <p className="text-[#555C56]">{detail.customer.email}</p>
+                        <p className="text-[#555C56]">
+                          {detail.customer.email}
+                        </p>
                       )}
                     </div>
                     <div>
                       <p className="font-bold uppercase text-[10px] tracking-wider text-[#555C56]">
                         {isEn ? "Delivery Address" : "ডেলিভারি ঠিকানা"}
                       </p>
-                      <p className="text-[#1E2421] mt-0.5">{detail.order.address}</p>
+                      <p className="text-[#1E2421] mt-0.5">
+                        {detail.order.address}
+                      </p>
                       <p className="text-[#555C56]">
-                        {detail.order.district} ({detail.order.delivery_zone.replace("_", " ")})
+                        {detail.order.district}
+                        {detail.order.delivery_charge_tk === 0
+                          ? isEn
+                            ? " · Free Delivery"
+                            : " · ফ্রি ডেলিভারি"
+                          : ` (${detail.order.delivery_zone.replace("_", " ")})`}
                       </p>
                     </div>
                   </div>
@@ -564,10 +854,18 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                   <table className="w-full text-left text-[12px] border-t border-[#DFD8CA]">
                     <thead className="border-b border-[#DFD8CA] text-[#555C56]">
                       <tr>
-                        <th className="py-2 font-semibold">{isEn ? "Item" : "পণ্য"}</th>
-                        <th className="py-2 font-semibold">{isEn ? "Variant" : "সাইজ/রঙ"}</th>
-                        <th className="py-2 font-semibold text-right">{isEn ? "Qty" : "পরিমাণ"}</th>
-                        <th className="py-2 font-semibold text-right">{isEn ? "Price" : "মূল্য"}</th>
+                        <th className="py-2 font-semibold">
+                          {isEn ? "Item" : "পণ্য"}
+                        </th>
+                        <th className="py-2 font-semibold">
+                          {isEn ? "Variant" : "সাইজ/রঙ"}
+                        </th>
+                        <th className="py-2 font-semibold text-right">
+                          {isEn ? "Qty" : "পরিমাণ"}
+                        </th>
+                        <th className="py-2 font-semibold text-right">
+                          {isEn ? "Price" : "মূল্য"}
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#DFD8CA]">
@@ -575,13 +873,19 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                         <tr key={item.id}>
                           <td className="py-2 font-medium">
                             {isEn
-                              ? item.product_name_en || item.product?.name_en || item.product_id
-                              : item.product_name_bn || item.product?.name_bn || item.product_id}
+                              ? item.product_name_en ||
+                                item.product?.name_en ||
+                                item.product_id
+                              : item.product_name_bn ||
+                                item.product?.name_bn ||
+                                item.product_id}
                           </td>
                           <td className="py-2 text-[#555C56]">
-                            {item.size} / {item.colour}
+                            {formatAdminVariant(item.colour, item.size)}
                           </td>
-                          <td className="py-2 text-right tabular-nums">{item.qty}</td>
+                          <td className="py-2 text-right tabular-nums">
+                            {item.qty}
+                          </td>
                           <td className="py-2 text-right tabular-nums">
                             {item.unit_price_tk !== null
                               ? `৳${(item.unit_price_tk * item.qty).toLocaleString()}`
@@ -596,24 +900,46 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
 
                   {/* Totals */}
                   <div className="border-t border-[#DFD8CA] pt-3 space-y-1 text-[12px] tabular-nums">
-                    <div className="flex justify-between">
-                      <span className="text-[#555C56]">{isEn ? "Subtotal" : "সাবটোটাল"}</span>
-                      <span>৳{detail.order.subtotal_tk.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-[#555C56]">{isEn ? "Delivery Fee" : "ডেলিভারি চার্জ"}</span>
-                      <span>৳{detail.order.delivery_charge_tk.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between text-[14px] font-bold text-[#16221F] pt-1 border-t border-[#DFD8CA]">
+                    {detail.order.delivery_charge_tk > 0 && (
+                      <>
+                        <div className="flex justify-between">
+                          <span className="text-[#555C56]">
+                            {isEn ? "Subtotal" : "সাবটোটাল"}
+                          </span>
+                          <span>
+                            ৳{detail.order.subtotal_tk.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-[#555C56]">
+                            {isEn ? "Delivery Fee" : "ডেলিভারি চার্জ"}
+                          </span>
+                          <span>
+                            ৳{detail.order.delivery_charge_tk.toLocaleString()}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                    <div
+                      className={`flex justify-between text-[14px] font-bold text-[#16221F] ${
+                        detail.order.delivery_charge_tk > 0
+                          ? "pt-1 border-t border-[#DFD8CA]"
+                          : ""
+                      }`}
+                    >
                       <span>{isEn ? "Payable Total" : "সর্বমোট"}</span>
                       <span>৳{detail.order.total_tk.toLocaleString()}</span>
                     </div>
                     {detail.order.courier_name && (
                       <div className="flex justify-between text-[11px] text-[#555C56] pt-1">
-                        <span>{isEn ? "Courier / Tracking" : "কুরিয়ার / ট্র্যাকিং"}</span>
+                        <span>
+                          {isEn ? "Courier / Tracking" : "কুরিয়ার / ট্র্যাকিং"}
+                        </span>
                         <span>
                           {detail.order.courier_name}{" "}
-                          {detail.order.tracking_code ? `(${detail.order.tracking_code})` : ""}
+                          {detail.order.tracking_code
+                            ? `(${detail.order.tracking_code})`
+                            : ""}
                         </span>
                       </div>
                     )}
@@ -626,7 +952,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                   className="bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] p-4 space-y-3 print:hidden"
                 >
                   <h4 className="text-[13px] font-bold text-[#1E2421]">
-                    {isEn ? "Fulfillment & Payment Controls" : "অর্ডার ও পেমেন্ট নিয়ন্ত্রণ"}
+                    {isEn
+                      ? "Fulfillment & Payment Controls"
+                      : "অর্ডার ও পেমেন্ট নিয়ন্ত্রণ"}
                   </h4>
 
                   {saveMessage && (
@@ -642,12 +970,14 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                       </label>
                       <select
                         value={editStatus}
-                        onChange={(e) => setEditStatus(e.target.value as AdminOrderStatus)}
+                        onChange={(e) =>
+                          setEditStatus(e.target.value as AdminOrderStatus)
+                        }
                         className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
                       >
                         {ORDER_STATUSES.map((s) => (
                           <option key={s} value={s}>
-                            {s.toUpperCase()}
+                            {getStatusLabel(s, isEn)}
                           </option>
                         ))}
                       </select>
@@ -659,7 +989,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                       <select
                         value={editPaymentStatus}
                         onChange={(e) =>
-                          setEditPaymentStatus(e.target.value as AdminPaymentStatus)
+                          setEditPaymentStatus(
+                            e.target.value as AdminPaymentStatus
+                          )
                         }
                         className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
                       >
@@ -677,7 +1009,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                       <select
                         value={editPaymentMethod}
                         onChange={(e) =>
-                          setEditPaymentMethod(e.target.value as AdminPaymentMethod)
+                          setEditPaymentMethod(
+                            e.target.value as AdminPaymentMethod
+                          )
                         }
                         className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
                       >
@@ -700,7 +1034,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                         onChange={(e) => setEditCourier(e.target.value)}
                         className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
                       >
-                        <option value="">{isEn ? "Select courier..." : "কুরিয়ার নির্বাচন..."}</option>
+                        <option value="">
+                          {isEn ? "Select courier..." : "কুরিয়ার নির্বাচন..."}
+                        </option>
                         {COURIERS.map((c) => (
                           <option key={c} value={c}>
                             {c}
@@ -716,7 +1052,7 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                         type="text"
                         value={editTracking}
                         onChange={(e) => setEditTracking(e.target.value)}
-                        placeholder="e.g. SF-102938"
+                        placeholder="e.g. PT-102938"
                         className="w-full h-9 px-2.5 bg-[#FAF7F2] border border-[#DFD8CA] rounded-[2px] text-[12px]"
                       />
                     </div>
@@ -725,18 +1061,24 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                   {detail.order.has_inbox_priced_items && (
                     <div className="p-3 bg-[#F3EFE6] border border-[#D9B44A]/60 rounded-[2px] space-y-2.5">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[#16221F]">
-                        {isEn ? "Ask Price Quote Editor" : "আলোচনা সাপেক্ষ মূল্য নির্ধারণ"}
+                        {isEn
+                          ? "Ask Price Quote Editor"
+                          : "আলোচনা সাপেক্ষ মূল্য নির্ধারণ"}
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label className="block text-[11px] font-semibold text-[#555C56] mb-1">
-                            {isEn ? "Quoted Subtotal (Tk)" : "নির্ধারিত সাবটোটাল (টাকা)"}
+                            {isEn
+                              ? "Quoted Subtotal (Tk)"
+                              : "নির্ধারিত সাবটোটাল (টাকা)"}
                           </label>
                           <input
                             type="number"
                             min={0}
                             value={editQuotedSubtotal}
-                            onChange={(e) => setEditQuotedSubtotal(e.target.value)}
+                            onChange={(e) =>
+                              setEditQuotedSubtotal(e.target.value)
+                            }
                             className="w-full h-9 px-2.5 bg-[#FFFDF9] border border-[#DFD8CA] rounded-[2px] text-[12px]"
                           />
                         </div>
@@ -789,7 +1131,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                   </h4>
                   {detail.audit_timeline.length === 0 ? (
                     <p className="text-[12px] text-[#555C56]">
-                      {isEn ? "No audit entries recorded yet." : "এখনো কোনো অডিট রেকর্ড নেই।"}
+                      {isEn
+                        ? "No audit entries recorded yet."
+                        : "এখনো কোনো অডিট রেকর্ড নেই।"}
                     </p>
                   ) : (
                     <div className="space-y-2.5">
@@ -798,7 +1142,9 @@ export function AdminOrdersTab({ onRefreshStats }: AdminOrdersTabProps) {
                           key={entry.id}
                           className="border-l-2 border-[#D9B44A] pl-3 py-0.5 text-[12px]"
                         >
-                          <p className="font-semibold text-[#1E2421]">{entry.summary}</p>
+                          <p className="font-semibold text-[#1E2421]">
+                            {entry.summary}
+                          </p>
                           <p className="text-[11px] text-[#555C56] tabular-nums">
                             @{entry.admin_username} ·{" "}
                             {new Date(entry.created_at).toLocaleString()}

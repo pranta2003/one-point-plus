@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Activity,
   ArrowLeft,
+  Bell,
+  BellOff,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -17,7 +19,15 @@ import {
   X,
 } from "lucide-react";
 import { adminApi, getAdminToken, onAdminUnauthorized } from "@/lib/adminApi";
-import type { AdminUser } from "@/types/admin";
+import {
+  getAlertsEnabled,
+  getLastSeenOrderAt,
+  playOrderAlertChime,
+  sendBrowserOrderNotification,
+  setAlertsEnabled as persistAlertsEnabled,
+  setLastSeenOrderAt,
+} from "@/lib/adminAlerts";
+import type { AdminOrder, AdminUser } from "@/types/admin";
 import { useStore } from "@/context/StoreProvider";
 import { AdminLogin } from "./AdminLogin";
 import { AdminOverviewTab } from "./AdminOverviewTab";
@@ -39,6 +49,8 @@ export type AdminSection =
   | "logs"
   | "settings";
 
+const ORDER_POLL_INTERVAL_MS = 15_000;
+
 export function AdminShell() {
   const { locale, setLocale } = useStore();
   const isEn = locale === "en";
@@ -53,18 +65,139 @@ export function AdminShell() {
   const [lowStockCount, setLowStockCount] = useState(0);
   const [newOrdersCount, setNewOrdersCount] = useState(0);
 
+  // Live order polling & notification state
+  const [unreadNewOrders, setUnreadNewOrders] = useState(0);
+  const [bannerOrder, setBannerOrder] = useState<AdminOrder | null>(null);
+  const [bannerExtraCount, setBannerExtraCount] = useState(0);
+  const [alertsEnabled, setAlertsEnabled] = useState(false);
+  const [inspectOrderId, setInspectOrderId] = useState<string | null>(null);
+  const [liveOrdersVersion, setLiveOrdersVersion] = useState(0);
+
+  const knownOrderIdsRef = useRef<Set<string>>(new Set());
+  const latestOrderTimestampRef = useRef<string | null>(null);
+  const initializedPollRef = useRef(false);
+  const alertsEnabledRef = useRef(false);
+  const localeRef = useRef(locale);
+
+  useEffect(() => {
+    alertsEnabledRef.current = alertsEnabled;
+  }, [alertsEnabled]);
+
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
+
+  useEffect(() => {
+    setAlertsEnabled(getAlertsEnabled());
+  }, []);
+
   const refreshBadges = useCallback(async () => {
     try {
       const ov = await adminApi.getOverview();
       setUnreadMessages(ov.unread_open_messages || 0);
       setLowStockCount(ov.low_stock_count || 0);
       setNewOrdersCount(
-        (ov.order_counts_by_status?.new || 0) + (ov.order_counts_by_status?.pending || 0)
+        (ov.order_counts_by_status?.new || 0) +
+          (ov.order_counts_by_status?.pending || 0)
       );
     } catch {
       // ignore badge fetch errors
     }
   }, []);
+
+  const pollLatestOrders = useCallback(
+    async (isInitial = false) => {
+      try {
+        const res = await adminApi.getOrders({ page: 1, limit: 20 });
+        const items = res.items || [];
+        if (items.length === 0) {
+          initializedPollRef.current = true;
+          return;
+        }
+
+        const newest = items[0];
+        latestOrderTimestampRef.current = newest.created_at;
+
+        const storedLastSeen = getLastSeenOrderAt();
+        if (storedLastSeen !== null) {
+          const unseen = items.filter(
+            (o) => Date.parse(o.created_at) > storedLastSeen
+          );
+          setUnreadNewOrders(unseen.length);
+          if (isInitial && unseen.length > 0) {
+            setBannerOrder(unseen[0]);
+            setBannerExtraCount(Math.max(0, unseen.length - 1));
+          }
+        } else {
+          // First time in this browser: highlight pending/new orders in badge without noisy audio
+          const pendingNew = items.filter(
+            (o) => o.status === "new" || o.status === "pending"
+          );
+          setUnreadNewOrders(pendingNew.length);
+          setLastSeenOrderAt(newest.created_at);
+        }
+
+        if (!initializedPollRef.current) {
+          items.forEach((o) => knownOrderIdsRef.current.add(o.id));
+          initializedPollRef.current = true;
+          return;
+        }
+
+        const newlyArrived = items.filter(
+          (o) => !knownOrderIdsRef.current.has(o.id)
+        );
+        items.forEach((o) => knownOrderIdsRef.current.add(o.id));
+
+        if (newlyArrived.length > 0) {
+          const topNew = newlyArrived[0];
+          setBannerOrder(topNew);
+          setBannerExtraCount(Math.max(0, newlyArrived.length - 1));
+          setLiveOrdersVersion((v) => v + 1);
+          refreshBadges();
+
+          if (alertsEnabledRef.current) {
+            playOrderAlertChime();
+            sendBrowserOrderNotification(topNew, localeRef.current);
+          }
+        }
+      } catch {
+        // ignore transient poll failures
+      }
+    },
+    [refreshBadges]
+  );
+
+  const markOrdersSeen = useCallback(() => {
+    const marker = latestOrderTimestampRef.current || new Date().toISOString();
+    setLastSeenOrderAt(marker);
+    setUnreadNewOrders(0);
+    setBannerOrder(null);
+    setBannerExtraCount(0);
+  }, []);
+
+  const handleToggleAlerts = async () => {
+    if (alertsEnabled) {
+      setAlertsEnabled(false);
+      persistAlertsEnabled(false);
+      return;
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      "Notification" in window &&
+      Notification.permission === "default"
+    ) {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        // ignore permission prompt error
+      }
+    }
+
+    setAlertsEnabled(true);
+    persistAlertsEnabled(true);
+    playOrderAlertChime();
+  };
 
   useEffect(() => {
     const unsubscribe = onAdminUnauthorized(() => {
@@ -108,16 +241,69 @@ export function AdminShell() {
   }, []);
 
   useEffect(() => {
-    if (adminUser) {
-      refreshBadges();
+    if (!adminUser) {
+      initializedPollRef.current = false;
+      knownOrderIdsRef.current.clear();
+      return;
     }
-  }, [adminUser, refreshBadges]);
+
+    refreshBadges();
+    pollLatestOrders(true);
+
+    let timerId: number | null = null;
+
+    const startPolling = () => {
+      if (timerId !== null) window.clearInterval(timerId);
+      timerId = window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          pollLatestOrders(false);
+        }
+      }, ORDER_POLL_INTERVAL_MS);
+    };
+
+    const stopPolling = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        stopPolling();
+      } else {
+        pollLatestOrders(false);
+        startPolling();
+      }
+    };
+
+    const handleFocus = () => {
+      if (document.visibilityState === "visible") {
+        pollLatestOrders(false);
+      }
+    };
+
+    if (document.visibilityState === "visible") {
+      startPolling();
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [adminUser, refreshBadges, pollLatestOrders]);
 
   const handleLogout = () => {
     adminApi.logout();
     setAdminUser(null);
     setSessionMessage(null);
     setMobileDrawerOpen(false);
+    setBannerOrder(null);
+    setUnreadNewOrders(0);
   };
 
   if (checkingAuth) {
@@ -143,6 +329,8 @@ export function AdminShell() {
     );
   }
 
+  const ordersBadgeCount = Math.max(unreadNewOrders, newOrdersCount);
+
   const navItems: Array<{
     id: AdminSection;
     label: string;
@@ -159,8 +347,8 @@ export function AdminShell() {
       id: "orders",
       label: isEn ? "Orders & Transactions" : "অর্ডার ও লেনদেন",
       icon: ShoppingBag,
-      badge: newOrdersCount > 0 ? newOrdersCount : undefined,
-      badgeTone: "gold",
+      badge: ordersBadgeCount > 0 ? ordersBadgeCount : undefined,
+      badgeTone: unreadNewOrders > 0 ? "alert" : "gold",
     },
     {
       id: "products",
@@ -279,7 +467,7 @@ export function AdminShell() {
             </span>
           </div>
           <p className="text-[11px] text-[#FAF7F2]/65 mt-0.5 truncate">
-            @{adminUser.username}
+            {adminUser.username}
           </p>
         </div>
 
@@ -329,7 +517,7 @@ export function AdminShell() {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="bg-[#FFFDF9] border-b border-[#DFD8CA] px-4 sm:px-6 h-14 flex items-center justify-between gap-3 print:hidden">
+        <header className="bg-[#FFFDF9] border-b border-[#DFD8CA] px-3 sm:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2.5 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -344,7 +532,71 @@ export function AdminShell() {
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {/* Unread New-Order Counter Badge */}
+            <button
+              type="button"
+              data-admin-new-orders-badge="true"
+              onClick={() => {
+                setActiveTab("orders");
+                if (bannerOrder) {
+                  setInspectOrderId(bannerOrder.id);
+                }
+                markOrdersSeen();
+              }}
+              className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-[2px] border text-[11.5px] font-semibold tabular-nums transition-colors ${
+                unreadNewOrders > 0
+                  ? "bg-[#0F4C4B] border-[#0F4C4B] text-[#FFFBF4] hover:bg-[#16221F]"
+                  : "bg-[#FFFBF4] border-[#DFD8CA] text-[#16221F] hover:border-[#16221F]"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${
+                  unreadNewOrders > 0 ? "bg-[#FED90B]" : "bg-[#15803D]"
+                }`}
+              />
+              <span>
+                {isEn
+                  ? `New Orders (${unreadNewOrders})`
+                  : `নতুন অর্ডার (${unreadNewOrders})`}
+              </span>
+            </button>
+
+            {/* Browser Notification + Soft Chime Toggle */}
+            <button
+              type="button"
+              data-admin-alert-toggle="true"
+              aria-pressed={alertsEnabled}
+              onClick={handleToggleAlerts}
+              title={
+                isEn
+                  ? "Toggle browser notification and soft chime on new orders"
+                  : "নতুন অর্ডারে ব্রাউজার নোটিফিকেশন ও মৃদু সাউন্ড অ্যালার্ট চালু/বন্ধ করুন"
+              }
+              className={`h-8 px-2.5 inline-flex items-center gap-1.5 rounded-[2px] border text-[11.5px] font-semibold transition-colors ${
+                alertsEnabled
+                  ? "bg-[#16221F] border-[#16221F] text-[#FAF7F2]"
+                  : "bg-[#FAF7F2] border-[#DFD8CA] text-[#555C56] hover:border-[#16221F] hover:text-[#16221F]"
+              }`}
+            >
+              {alertsEnabled ? (
+                <Bell className="h-3.5 w-3.5 text-[#FED90B]" />
+              ) : (
+                <BellOff className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {alertsEnabled
+                  ? isEn
+                    ? "Alerts On"
+                    : "নোটিফিকেশন অ্যালার্ট চালু"
+                  : isEn
+                    ? "Alerts Off"
+                    : "নোটিফিকেশন অ্যালার্ট বন্ধ"}
+              </span>
+            </button>
+
+            {/* Locale Toggle */}
             <div className="inline-flex items-center border border-[#DFD8CA] bg-[#FAF7F2] rounded-[2px] p-0.5 text-[11px] font-semibold">
               <button
                 type="button"
@@ -372,6 +624,51 @@ export function AdminShell() {
           </div>
         </header>
 
+        {/* Dismissible Live New-Order Alert Banner */}
+        {bannerOrder && (
+          <div
+            role="status"
+            data-admin-new-order-banner="true"
+            className="bg-[#0F4C4B] text-[#FFFBF4] border-b border-[#16221F] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 print:hidden"
+          >
+            <div className="flex items-center gap-2 text-[12.5px] font-medium min-w-0">
+              <Bell className="h-4 w-4 text-[#FED90B] shrink-0" />
+              <p className="truncate">
+                {isEn
+                  ? `New order received: ${bannerOrder.order_code} — ${bannerOrder.customer_name} (৳${bannerOrder.total_tk.toLocaleString()})`
+                  : `নতুন অর্ডার এসেছে: ${bannerOrder.order_code} — ${bannerOrder.customer_name} (৳${bannerOrder.total_tk.toLocaleString()})`}
+                {bannerExtraCount > 0
+                  ? isEn
+                    ? ` +${bannerExtraCount} more`
+                    : ` এবং আরও ${bannerExtraCount}টি`
+                  : ""}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = bannerOrder.id;
+                  setActiveTab("orders");
+                  setInspectOrderId(targetId);
+                  markOrdersSeen();
+                }}
+                className="h-7 px-3 bg-[#FED90B] hover:bg-[#F2CE05] text-[#16221F] rounded-[2px] text-[11.5px] font-bold transition-colors"
+              >
+                {isEn ? "View" : "দেখুন"}
+              </button>
+              <button
+                type="button"
+                onClick={markOrdersSeen}
+                aria-label={isEn ? "Dismiss alert" : "বন্ধ করুন"}
+                className="h-7 w-7 inline-flex items-center justify-center rounded-[2px] text-[#FFFBF4]/80 hover:text-[#FFFBF4] hover:bg-[#16221F]/40"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Active Tab Viewport */}
         <div className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
           {activeTab === "overview" && (
@@ -381,7 +678,14 @@ export function AdminShell() {
             />
           )}
           {activeTab === "orders" && (
-            <AdminOrdersTab onRefreshStats={refreshBadges} />
+            <AdminOrdersTab
+              onRefreshStats={refreshBadges}
+              initialInspectOrderId={inspectOrderId}
+              onClearInspectOrder={() => setInspectOrderId(null)}
+              unreadOrdersCount={unreadNewOrders}
+              onMarkOrdersSeen={markOrdersSeen}
+              liveOrdersVersion={liveOrdersVersion}
+            />
           )}
           {activeTab === "products" && (
             <AdminProductsTab onRefreshStats={refreshBadges} />

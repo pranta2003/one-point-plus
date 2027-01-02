@@ -172,7 +172,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                 htmlFor="admin-username"
                 className="block text-[12px] font-semibold uppercase tracking-[0.04em] text-[#1E2421]"
               >
-                {isEn ? "User ID" : "ইউজার আইডি"}
+                {isEn ? "Admin Email / User ID" : "অ্যাডমিন ইমেইল / ইউজার আইডি"}
               </label>
               <div className="relative">
                 <User className="h-4 w-4 text-[#555C56] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -182,7 +182,11 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder={isEn ? "Enter admin user ID" : "অ্যাডমিন ইউজার আইডি লিখুন"}
+                  placeholder={
+                    isEn
+                      ? "Enter admin email or user ID"
+                      : "অ্যাডমিন ইমেইল বা ইউজার আইডি লিখুন"
+                  }
                   className="w-full h-11 pl-9 pr-3 bg-[#FAF7F2] border border-[#DFD8CA] focus:border-[#16221F] focus:outline-none rounded-[2px] text-[14px] text-[#1E2421]"
                 />
               </div>
