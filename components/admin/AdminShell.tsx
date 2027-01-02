@@ -44,9 +44,10 @@ export type AdminSection =
 const ORDER_POLL_INTERVAL_MS = 15_000;
 
 export function AdminShell() {
-  const { locale, setLocale, mounted } = useStore();
+  const { locale, setLocale } = useStore();
   const isEn = locale === "en";
 
+  const [clientReady, setClientReady] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [sessionMessage, setSessionMessage] = useState<string | null>(null);
@@ -82,6 +83,7 @@ export function AdminShell() {
   }, [locale]);
 
   useEffect(() => {
+    setClientReady(true);
     setAlertsEnabled(getAlertsEnabled());
   }, []);
 
@@ -334,8 +336,11 @@ export function AdminShell() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-[#FFFBF4] flex items-center justify-center p-6">
-        <div className="bg-[#FFFFFF] border border-[#D8CEBD] px-6 py-4 rounded-md text-[14.5px] font-medium text-[#525E5A]">
-          {mounted && isEn
+        <div
+          suppressHydrationWarning
+          className="bg-[#FFFFFF] border border-[#D8CEBD] px-6 py-4 rounded-md text-[14.5px] font-medium text-[#525E5A]"
+        >
+          {clientReady && isEn
             ? "Verifying admin session..."
             : "অ্যাডমিন সেশন যাচাই করা হচ্ছে..."}
         </div>
