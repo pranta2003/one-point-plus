@@ -2,11 +2,14 @@
 
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import {
+  browserLocalPersistence,
   getAuth,
   getRedirectResult,
   GoogleAuthProvider,
+  setPersistence,
   signInWithPopup,
   signInWithRedirect,
+  type Auth,
 } from "firebase/auth";
 import {
   getAnalytics,
@@ -15,8 +18,19 @@ import {
 } from "firebase/analytics";
 
 export const AUTH_REDIRECT_STORAGE_KEY = "opp_auth_redirect";
+export const AUTH_REDIRECT_PENDING_KEY = "opp_google_redirect_pending";
 
-const firebaseConfig = {
+function resolveAuthDomain(): string {
+  if (typeof window !== "undefined") {
+    const hostname = window.location.hostname;
+    if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1") {
+      return window.location.host;
+    }
+  }
+  return process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "";
+}
+
+const baseFirebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "",
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "",
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "",
@@ -27,13 +41,15 @@ const firebaseConfig = {
 };
 
 export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey &&
-    firebaseConfig.authDomain &&
-    firebaseConfig.projectId &&
-    firebaseConfig.appId
+  baseFirebaseConfig.apiKey &&
+    baseFirebaseConfig.authDomain &&
+    baseFirebaseConfig.projectId &&
+    baseFirebaseConfig.appId
 );
 
 let cachedApp: FirebaseApp | null = null;
+let cachedAuth: Auth | null = null;
+let persistenceReadyPromise: Promise<void> | null = null;
 let cachedAnalytics: Analytics | null = null;
 
 function getFirebaseApp(): FirebaseApp {
@@ -41,8 +57,29 @@ function getFirebaseApp(): FirebaseApp {
     throw new Error("FIREBASE_NOT_CONFIGURED");
   }
   if (cachedApp) return cachedApp;
-  cachedApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+  const runtimeConfig = {
+    ...baseFirebaseConfig,
+    authDomain: resolveAuthDomain() || baseFirebaseConfig.authDomain,
+  };
+  cachedApp = getApps().length > 0 ? getApp() : initializeApp(runtimeConfig);
   return cachedApp;
+}
+
+async function getConfiguredAuth(): Promise<Auth> {
+  const app = getFirebaseApp();
+  if (!cachedAuth) {
+    cachedAuth = getAuth(app);
+  }
+  if (typeof window !== "undefined" && !persistenceReadyPromise) {
+    persistenceReadyPromise = setPersistence(
+      cachedAuth,
+      browserLocalPersistence
+    ).catch(() => undefined);
+  }
+  if (persistenceReadyPromise) {
+    await persistenceReadyPromise;
+  }
+  return cachedAuth;
 }
 
 export interface GoogleSignInResult {
@@ -87,12 +124,43 @@ export function consumeAuthRedirectPath(): string | null {
   }
 }
 
+export function markPendingGoogleRedirect(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(AUTH_REDIRECT_PENDING_KEY, "1");
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function hasPendingGoogleRedirect(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(AUTH_REDIRECT_PENDING_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function clearPendingGoogleRedirect(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(AUTH_REDIRECT_PENDING_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function isMobileBrowser(): boolean {
   if (typeof window === "undefined" || typeof navigator === "undefined") {
     return false;
   }
   const ua = navigator.userAgent || "";
-  if (/Android|iPhone|iPad|iPod|IEMobile|Opera Mini|Mobile|FBAN|FBAV|Instagram/i.test(ua)) {
+  if (
+    /Android|iPhone|iPad|iPod|IEMobile|Opera Mini|Mobile|FBAN|FBAV|Instagram/i.test(
+      ua
+    )
+  ) {
     return true;
   }
   try {
@@ -134,8 +202,7 @@ export async function signInWithGoogle(
     saveAuthRedirectPath(safeRedirect);
   }
 
-  const app = getFirebaseApp();
-  const auth = getAuth(app);
+  const auth = await getConfiguredAuth();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
 
@@ -145,13 +212,15 @@ export async function signInWithGoogle(
     !isMobileBrowser();
 
   if (!canUsePopup) {
+    markPendingGoogleRedirect();
     await signInWithRedirect(auth, provider);
     return { redirected: true };
   }
 
   try {
     const credential = await signInWithPopup(auth, provider);
-    const idToken = await credential.user.getIdToken();
+    const idToken = await credential.user.getIdToken(true);
+    clearPendingGoogleRedirect();
     return {
       redirected: false,
       idToken,
@@ -165,6 +234,7 @@ export async function signInWithGoogle(
       if (safeRedirect) {
         saveAuthRedirectPath(safeRedirect);
       }
+      markPendingGoogleRedirect();
       await signInWithRedirect(auth, provider);
       return { redirected: true };
     }
@@ -172,24 +242,45 @@ export async function signInWithGoogle(
   }
 }
 
-export async function completeGoogleRedirectSignIn(): Promise<GoogleSignInResult | null> {
+export async function completeGoogleRedirectSignIn(options?: {
+  allowCurrentUserFallback?: boolean;
+}): Promise<GoogleSignInResult | null> {
   if (typeof window === "undefined" || !isFirebaseConfigured) {
     return null;
   }
-  const app = getFirebaseApp();
-  const auth = getAuth(app);
+
+  const auth = await getConfiguredAuth();
   const result = await getRedirectResult(auth);
-  if (!result || !result.user) {
-    return null;
+
+  if (result && result.user) {
+    const idToken = await result.user.getIdToken(true);
+    return {
+      idToken,
+      uid: result.user.uid,
+      email: result.user.email,
+      displayName: result.user.displayName,
+      photoURL: result.user.photoURL,
+    };
   }
-  const idToken = await result.user.getIdToken();
-  return {
-    idToken,
-    uid: result.user.uid,
-    email: result.user.email,
-    displayName: result.user.displayName,
-    photoURL: result.user.photoURL,
-  };
+
+  if (options?.allowCurrentUserFallback) {
+    if (typeof auth.authStateReady === "function") {
+      await auth.authStateReady();
+    }
+    const currentUser = auth.currentUser;
+    if (currentUser) {
+      const idToken = await currentUser.getIdToken(true);
+      return {
+        idToken,
+        uid: currentUser.uid,
+        email: currentUser.email,
+        displayName: currentUser.displayName,
+        photoURL: currentUser.photoURL,
+      };
+    }
+  }
+
+  return null;
 }
 
 export function getFriendlyAuthErrorMessage(
@@ -200,18 +291,25 @@ export function getFriendlyAuthErrorMessage(
     typeof err === "object" && err !== null && "code" in err
       ? String((err as { code?: unknown }).code || "")
       : "";
+  const status =
+    typeof err === "object" && err !== null && "status" in err
+      ? Number((err as { status?: unknown }).status)
+      : undefined;
   const msg = err instanceof Error ? err.message : "";
 
-  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+  if (
+    code === "auth/popup-closed-by-user" ||
+    code === "auth/cancelled-popup-request"
+  ) {
     return locale === "bn"
       ? "Google লগইন বাতিল করা হয়েছে। চাইলে আবার চেষ্টা করুন।"
       : "Google Sign-In was cancelled. Please try again whenever you are ready.";
   }
 
-  if (code === "auth/network-request-failed") {
+  if (code === "auth/network-request-failed" || /timeout|network/i.test(msg)) {
     return locale === "bn"
-      ? "ইন্টারনেট সংযোগে সমস্যা হচ্ছে। অনুগ্রহ করে সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
-      : "Network connection issue. Please check your internet and try again.";
+      ? "সার্ভারের সাথে সংযোগে বিলম্ব হচ্ছে। অনুগ্রহ করে একটু পর আবার চেষ্টা করুন।"
+      : "Connection to the server timed out. Please try again in a moment.";
   }
 
   if (code === "auth/account-exists-with-different-credential") {
@@ -220,16 +318,28 @@ export function getFriendlyAuthErrorMessage(
       : "An account already exists with this email. Please sign in with your email and password.";
   }
 
-  if (code === "auth/too-many-requests") {
+  if (code === "auth/too-many-requests" || status === 429) {
     return locale === "bn"
       ? "অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
       : "Too many sign-in attempts. Please wait a moment and try again.";
   }
 
-  if (msg === "FIREBASE_NOT_CONFIGURED") {
+  if (code === "auth/unauthorized-domain") {
+    return locale === "bn"
+      ? "এই ডোমেইনে Google লগইন অনুমোদিত নয়। অনুগ্রহ করে মোবাইল বা ইমেইল দিয়ে লগইন করুন।"
+      : "Google Sign-In is not authorized for this domain yet. Please sign in with email or mobile.";
+  }
+
+  if (msg === "FIREBASE_NOT_CONFIGURED" || status === 503) {
     return locale === "bn"
       ? "এই মুহূর্তে Google লগইন চালু নেই। অনুগ্রহ করে মোবাইল বা ইমেইল দিয়ে লগইন করুন।"
       : "Google Sign-In is temporarily unavailable. Please sign in with your mobile or email.";
+  }
+
+  if (status === 401) {
+    return locale === "bn"
+      ? "Google টোকেন যাচাই করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"
+      : "Could not verify your Google session. Please try signing in again.";
   }
 
   return locale === "bn"
@@ -261,7 +371,7 @@ function hasAnalyticsConsent(): boolean {
 
 export async function initFirebaseAnalyticsIfConsented(): Promise<Analytics | null> {
   if (typeof window === "undefined") return null;
-  if (!isFirebaseConfigured || !firebaseConfig.measurementId) return null;
+  if (!isFirebaseConfigured || !baseFirebaseConfig.measurementId) return null;
   if (!hasAnalyticsConsent()) return null;
   if (cachedAnalytics) return cachedAnalytics;
 
