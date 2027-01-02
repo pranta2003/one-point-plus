@@ -41,7 +41,7 @@ export function OrderConfirmationView({
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[680px] px-4 py-14 text-center text-[13.5px] text-[#574D43]">
+      <div className="mx-auto max-w-[680px] px-4 py-12 text-center text-[13px] text-[#574D43]">
         {locale === "bn" ? "অর্ডার রসিদ লোড হচ্ছে..." : "Loading receipt..."}
       </div>
     );
@@ -49,23 +49,23 @@ export function OrderConfirmationView({
 
   if (!order) {
     return (
-      <div className="mx-auto max-w-[680px] px-4 py-14 text-center space-y-4">
+      <div className="mx-auto max-w-[680px] px-4 py-12 text-center space-y-4">
         <ShoppingBag
           className="h-8 w-8 text-[#574D43] mx-auto"
           strokeWidth={1.5}
           aria-hidden="true"
         />
-        <h1 className="text-[22px] font-bold text-[#16221F]">
+        <h1 className="text-[20px] font-bold text-[#16221F]">
           {locale === "bn"
-            ? `অর্ডার (${orderCode}) পাওয়া যায়নি`
+            ? `অর্ডার (${orderCode}) পাওয়া যায়নি`
             : `Order (${orderCode}) not found`}
         </h1>
-        <p className="text-[13.5px] text-[#574D43]">
+        <p className="text-[13px] text-[#574D43]">
           {locale === "bn"
             ? "অর্ডার কোডটি যাচাই করুন অথবা সরাসরি ইন-অ্যাপ সাপোর্টে মেসেজ করুন।"
             : "Please verify your order code or reach out to our In-App Support desk."}
         </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-1">
+        <div className="flex flex-wrap justify-center gap-2.5 pt-1">
           <Link
             href="/messages"
             className="h-10 px-5 inline-flex items-center justify-center gap-2 bg-[#16221F] text-[#F5F1EA] hover:bg-[#0F4C4B] text-[13px] font-semibold rounded-[2px] transition-colors"
@@ -89,10 +89,10 @@ export function OrderConfirmationView({
   const supportPhone = settings.support_phone || settings.contact_phone;
 
   return (
-    <div className="px-3 sm:px-4 print:p-0">
-      <div
+    <div className="px-3 sm:px-4 py-3 sm:py-4 print:p-0">
+      <article
         id="order-receipt-card"
-        className="max-w-[680px] mx-auto my-4 sm:my-6 bg-[#FFFFFF] border border-[#D8CEBD] rounded-[2px] p-5 sm:p-6 shadow-sm space-y-4 print:my-0 print:border-0 print:shadow-none print:p-2"
+        className="max-w-[680px] mx-auto bg-[#FFFFFF] border border-[#D8CEBD] border-t-2 border-t-[#16221F] rounded-[2px] p-4 sm:p-5 space-y-3 print:max-w-full print:border print:border-[#D8CEBD] print:p-5"
       >
         <ReceiptHeader
           orderCode={order.order_code}
@@ -103,9 +103,9 @@ export function OrderConfirmationView({
 
         <ReceiptBody order={order} locale={locale} />
 
-        {/* Slim Receipt Footer */}
-        <div className="pt-2 border-t border-[#D8CEBD] space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11.5px] text-[#574D43]">
+        {/* Slim Editorial Footer & Primary Actions */}
+        <div className="pt-2.5 border-t border-[#D8CEBD] space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-[#574D43]">
             <p>
               {locale === "bn"
                 ? "One Point Plus-এর সাথে কেনাকাটার জন্য ধন্যবাদ।"
@@ -113,34 +113,37 @@ export function OrderConfirmationView({
             </p>
             <p className="tabular-nums">
               {locale === "bn"
-                ? `সহায়তার জন্য অর্ডার কোড (${order.order_code}) সংরক্ষণ করুন`
-                : `Keep order code ${order.order_code} for support`}
+                ? `সহায়তার জন্য কোড (${order.order_code}) সংরক্ষণ করুন`
+                : `Keep ${order.order_code} for support`}
               {supportPhone ? ` · ${supportPhone}` : ""}
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5 print:hidden">
+          <div
+            data-receipt-actions="true"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-2 print:hidden"
+          >
             <Link
               href={`/messages?order=${encodeURIComponent(order.order_code)}`}
-              className="flex-1 h-10 inline-flex items-center justify-center gap-2 bg-[#16221F] text-[#F5F1EA] hover:bg-[#0F4C4B] text-[13px] font-semibold rounded-[2px] transition-colors"
+              className="h-9.5 inline-flex items-center justify-center gap-2 bg-[#16221F] text-[#F5F1EA] hover:bg-[#0F4C4B] text-[12.5px] font-semibold rounded-[2px] transition-colors"
             >
-              <MessageSquare className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+              <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.7} aria-hidden="true" />
               <span>
                 {locale === "bn"
                   ? "ইন-অ্যাপ মেসেজ / অর্ডার হেল্প"
-                  : "In-App Message / Track Help"}
+                  : "In-App Message / Order Help"}
               </span>
             </Link>
 
             <Link
               href="/shop"
-              className="flex-1 h-10 inline-flex items-center justify-center border border-[#D8CEBD] bg-[#FFFBF4] text-[#16221F] hover:border-[#16221F] text-[13px] font-semibold rounded-[2px] transition-colors"
+              className="h-9.5 inline-flex items-center justify-center border border-[#D8CEBD] bg-[#FFFBF4] text-[#16221F] hover:border-[#16221F] text-[12.5px] font-semibold rounded-[2px] transition-colors"
             >
               {locale === "bn" ? "আরও কেনাকাটা করুন" : "Continue Shopping"}
             </Link>
           </div>
         </div>
-      </div>
+      </article>
     </div>
   );
 }

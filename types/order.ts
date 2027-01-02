@@ -1,19 +1,32 @@
 export type DeliveryZone = "inside_dhaka" | "outside_dhaka";
 
-export type PaymentMethod = "cod" | "sslcommerz" | "bkash" | "nagad" | "rocket";
+export type PaymentMethod =
+  | "cod"
+  | "sslcommerz"
+  | "bkash"
+  | "nagad"
+  | "rocket"
+  | "bank";
 
 export type PaymentStatus =
+  | "unpaid"
   | "pending"
   | "paid"
+  | "partial"
+  | "refunded"
   | "verification_pending"
-  | "failed";
+  | "failed"
+  | "cancelled";
 
 export type OrderStatus =
   | "new"
+  | "pending"
   | "confirmed"
+  | "packed"
   | "shipped"
   | "delivered"
-  | "cancelled";
+  | "cancelled"
+  | "returned";
 
 export interface OrderItemInput {
   product_id: string;

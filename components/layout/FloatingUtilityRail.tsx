@@ -30,7 +30,8 @@ export function FloatingUtilityRail() {
   return (
     <aside
       aria-label={locale === "bn" ? "সহায়ক শর্টকাট" : "Floating Utilities"}
-      className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2.5"
+      data-floating-utility="true"
+      className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2.5 print:hidden"
     >
       {/* Smooth Back-to-Top Button (only shown after scrolling down) */}
       <AnimatePresence>
