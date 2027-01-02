@@ -11,6 +11,19 @@ export interface AdminUser {
   created_at?: string;
 }
 
+export interface AdminTeamMember {
+  id: string;
+  full_name: string;
+  display_name: string;
+  email: string;
+  username: string;
+  role: string;
+  is_active: boolean;
+  two_factor_enabled: boolean;
+  last_login_at: string | null;
+  created_at: string;
+}
+
 export interface AdminSecurityConfigResponse {
   turnstileEnabled: boolean;
 }

@@ -23,6 +23,7 @@ import { useStore } from "@/context/StoreProvider";
 
 interface AdminProductsTabProps {
   onRefreshStats?: () => void;
+  isOwner?: boolean;
 }
 
 const FABRICS: FabricType[] = [
@@ -35,7 +36,10 @@ const FABRICS: FabricType[] = [
   "Blend",
 ];
 
-export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
+export function AdminProductsTab({
+  onRefreshStats,
+  isOwner = true,
+}: AdminProductsTabProps) {
   const { locale } = useStore();
   const isEn = locale === "en";
 
@@ -344,37 +348,49 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[16px] font-semibold text-[#16221F]">
+          <h2
+            className={`text-2xl sm:text-[26px] font-semibold tracking-[-0.015em] text-[#16221F] ${
+              isEn ? "font-editorial-promo" : "leading-relaxed"
+            }`}
+          >
             {isEn ? "Products & Inventory" : "পণ্য ও ইনভেন্টরি"}
           </h2>
-          <p className="text-[12.5px] text-[#5B6561] tabular-nums">
+          <p className="text-[13.5px] text-[#525E5A] leading-relaxed tabular-nums mt-0.5">
             {total} {isEn ? "products in catalog" : "টি পণ্য"}
+            {!isOwner && (
+              <span className="ml-2 px-2 py-0.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[12px] font-semibold text-[#525E5A]">
+                {isEn ? "Read-only" : "শুধুমাত্র দেখুন"}
+              </span>
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={loadProducts}
-            className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[12px] font-semibold text-[#16221F]"
+            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[14px] font-semibold text-[#16221F] transition-colors active:scale-[0.98]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             <span>{isEn ? "Refresh" : "রিফ্রেশ"}</span>
           </button>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 h-9 px-4 bg-[#0F4C4B] hover:bg-[#0B3A39] text-[#FFFFFF] rounded text-[12px] font-semibold"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>{isEn ? "Add Product" : "নতুন পণ্য"}</span>
-          </button>
+          {isOwner && (
+            <button
+              type="button"
+              data-admin-add-product-btn="true"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 bg-[#0F4C4B] hover:bg-[#0B3A39] text-[#FFFFFF] rounded text-[14px] font-semibold transition-colors active:scale-[0.98]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{isEn ? "Add Product" : "নতুন পণ্য"}</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-3.5 flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="h-4 w-4 text-[#5B6561] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+      <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-4 flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[240px]">
+          <Search className="h-4 w-4 text-[#525E5A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={search}
@@ -382,8 +398,8 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
               setPage(1);
               setSearch(e.target.value);
             }}
-            placeholder={isEn ? "Search name or slug..." : "নাম বা স্লাগ দিয়ে খুঁজুন..."}
-            className="w-full h-10 pl-9 pr-3 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[13px]"
+            placeholder={isEn ? "Search product name or slug..." : "পণ্যের নাম বা স্লাগ খুঁজুন..."}
+            className="w-full min-h-[40px] pl-10 pr-3.5 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[14px] text-[#16221F] placeholder:text-[#525E5A]"
           />
         </div>
         <select
@@ -392,7 +408,7 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
             setPage(1);
             setCategoryFilter(e.target.value);
           }}
-          className="h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[16px] sm:text-[13px] w-full sm:w-auto sm:min-w-[160px]"
+          className="min-h-[40px] px-3.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[14px] text-[#16221F] w-full sm:w-auto sm:min-w-[170px]"
         >
           <option value="">{isEn ? "All Categories" : "সব ক্যাটাগরি"}</option>
           {categories.map((c) => (
@@ -407,7 +423,7 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
             setPage(1);
             setActiveFilter(e.target.value);
           }}
-          className="h-10 px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[16px] sm:text-[13px] w-full sm:w-auto sm:min-w-[140px]"
+          className="min-h-[40px] px-3.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[14px] text-[#16221F] w-full sm:w-auto sm:min-w-[150px]"
         >
           <option value="">{isEn ? "All Status" : "সব অবস্থা"}</option>
           <option value="true">{isEn ? "Active Only" : "শুধু সক্রিয়"}</option>
@@ -416,7 +432,7 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
       </div>
 
       {notice && (
-        <div className="p-3 bg-[#E6F4F1] border border-[#A7D7D2] text-[#0F4C4B] rounded text-[12.5px] font-medium flex items-center justify-between">
+        <div className="p-3.5 bg-[#E6F4F1] border border-[#A7D7D2] text-[#0F4C4B] rounded text-[14px] font-medium flex items-center justify-between">
           <span>{notice}</span>
           <button type="button" onClick={() => setNotice(null)}>
             <X className="h-4 w-4" />
@@ -425,34 +441,38 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
       )}
 
       {error && (
-        <div className="p-3 bg-[#FEE2E2] border border-[#FCA5A5] text-[#B42318] rounded text-[12.5px]">
+        <div className="p-3.5 bg-[#FEE2E2] border border-[#FCA5A5] text-[#B42318] rounded text-[14px]">
           {error}
         </div>
       )}
 
       {/* Desktop Product Table */}
       <div className="hidden md:block bg-[#FFFFFF] border border-[#D8CEBD] rounded-md overflow-x-auto">
-        <table className="w-full text-left text-[13px] min-w-[780px]">
-          <thead className="bg-[#FFFBF4] border-b border-[#D8CEBD] text-[#5B6561] uppercase text-[11px] tracking-[0.06em]">
+        <table className="w-full text-left text-[14.5px] sm:text-[15px] min-w-[820px]">
+          <thead className="bg-[#FFFBF4] border-b border-[#D8CEBD] text-[#5C6662] uppercase text-xs tracking-[0.08em]">
             <tr>
-              <th className="py-3 px-4 font-semibold">{isEn ? "Product" : "পণ্য"}</th>
-              <th className="py-3 px-4 font-semibold">{isEn ? "Category" : "ক্যাটাগরি"}</th>
-              <th className="py-3 px-4 font-semibold">{isEn ? "Price" : "দাম"}</th>
-              <th className="py-3 px-4 font-semibold">{isEn ? "Size Stock" : "স্টক"}</th>
-              <th className="py-3 px-4 font-semibold">{isEn ? "Status" : "অবস্থা"}</th>
-              <th className="py-3 px-4 font-semibold text-right">{isEn ? "Actions" : "অ্যাকশন"}</th>
+              <th className="py-3.5 px-4 font-semibold">{isEn ? "Product" : "পণ্য"}</th>
+              <th className="py-3.5 px-4 font-semibold">{isEn ? "Category" : "ক্যাটাগরি"}</th>
+              <th className="py-3.5 px-4 font-semibold">{isEn ? "Price" : "দাম"}</th>
+              <th className="py-3.5 px-4 font-semibold">{isEn ? "Size Stock" : "স্টক"}</th>
+              <th className="py-3.5 px-4 font-semibold">{isEn ? "Status" : "অবস্থা"}</th>
+              {isOwner && (
+                <th className="py-3.5 px-4 font-semibold text-right">
+                  {isEn ? "Actions" : "অ্যাকশন"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D8CEBD]">
             {loading && products.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-[#5B6561]">
+                <td colSpan={isOwner ? 6 : 5} className="py-10 text-center text-[#525E5A]">
                   {isEn ? "Loading products..." : "পণ্য লোড হচ্ছে..."}
                 </td>
               </tr>
             ) : products.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-[#5B6561]">
+                <td colSpan={isOwner ? 6 : 5} className="py-10 text-center text-[#525E5A]">
                   {isEn ? "No products found." : "কোনো পণ্য পাওয়া যায়নি।"}
                 </td>
               </tr>
@@ -466,8 +486,8 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
                 const thumb = p.images?.[0]?.url;
                 return (
                   <tr key={p.id} className="hover:bg-[#FFFBF4]/70">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3.5">
                         <div className="h-12 w-10 rounded bg-[#FFFBF4] border border-[#D8CEBD] overflow-hidden shrink-0 flex items-center justify-center">
                           {thumb ? (
                             <img
@@ -476,28 +496,34 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
                               className="h-full w-full object-cover object-top"
                             />
                           ) : (
-                            <ImageIcon className="h-4 w-4 text-[#5B6561]" />
+                            <ImageIcon className="h-4 w-4 text-[#525E5A]" />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#16221F] truncate max-w-[240px]">
+                          <p
+                            data-admin-primary-cell="true"
+                            className="text-[14.5px] sm:text-[15px] font-medium text-[#16221F] truncate max-w-[260px]"
+                          >
                             {isEn ? p.name_en : p.name_bn}
                           </p>
-                          <p className="text-[11.5px] text-[#5B6561] truncate max-w-[240px]">
+                          <p
+                            data-admin-secondary-meta="true"
+                            className="text-[13px] sm:text-[13.5px] text-[#525E5A] leading-relaxed truncate max-w-[260px]"
+                          >
                             {p.slug} · {p.fabric}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-[#5B6561]">
+                    <td className="py-3.5 px-4 text-[14px] text-[#525E5A]">
                       {p.category
                         ? isEn
                           ? p.category.name_en
                           : p.category.name_bn
                         : "—"}
                     </td>
-                    <td className="py-3 px-4 tabular-nums whitespace-nowrap">
-                      <p className="font-semibold text-[#16221F]">
+                    <td className="py-3.5 px-4 tabular-nums whitespace-nowrap">
+                      <p className="text-[14.5px] sm:text-[15px] font-semibold text-[#16221F]">
                         {p.price_tk !== null
                           ? `৳${p.price_tk.toLocaleString()}`
                           : isEn
@@ -505,72 +531,92 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
                             : "আলোচনা সাপেক্ষ"}
                       </p>
                       {p.original_price_tk && p.discount_percent ? (
-                        <p className="text-[11px] text-[#0F4C4B] font-medium">
-                          <span className="line-through text-[#5B6561]">
+                        <p className="text-[13px] text-[#0F4C4B] font-medium">
+                          <span className="line-through text-[#525E5A]">
                             ৳{p.original_price_tk.toLocaleString()}
                           </span>{" "}
                           -{p.discount_percent}%
                         </p>
                       ) : null}
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setStockProduct(p)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FFFBF4] hover:border-[#0F4C4B] border border-[#D8CEBD] rounded text-[12px] font-semibold tabular-nums text-[#16221F]"
+                        className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 bg-[#FFFBF4] hover:border-[#0F4C4B] border border-[#D8CEBD] rounded text-[13.5px] font-semibold tabular-nums text-[#16221F]"
                       >
-                        <Layers className="h-3.5 w-3.5 text-[#0F4C4B]" />
+                        <Layers className="h-4 w-4 text-[#0F4C4B]" />
                         <span>
                           {pvList.length} {isEn ? "sizes" : "সাইজ"} ({totalStock})
                         </span>
                         {hasLowStock && (
-                          <AlertTriangle className="h-3.5 w-3.5 text-[#B54708]" />
+                          <AlertTriangle className="h-4 w-4 text-[#B54708]" />
                         )}
                       </button>
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleActive(p)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded border ${
-                          p.is_active
-                            ? "bg-[#DCFCE7] border-[#86EFAC] text-[#067647]"
-                            : "bg-[#FFFBF4] border-[#D8CEBD] text-[#5B6561]"
-                        }`}
-                      >
-                        {p.is_active ? (
-                          <>
-                            <Eye className="h-3 w-3" />
-                            <span>{isEn ? "Active" : "সক্রিয়"}</span>
-                          </>
-                        ) : (
-                          <>
-                            <EyeOff className="h-3 w-3" />
-                            <span>{isEn ? "Hidden" : "লুকানো"}</span>
-                          </>
-                        )}
-                      </button>
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      {isOwner ? (
                         <button
                           type="button"
-                          onClick={() => openEditModal(p)}
-                          aria-label={isEn ? "Edit product" : "সম্পাদনা"}
-                          className="h-8 w-8 inline-flex items-center justify-center border border-[#D8CEBD] hover:border-[#16221F] rounded bg-[#FFFFFF]"
+                          onClick={() => handleToggleActive(p)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[12.5px] font-semibold rounded border ${
+                            p.is_active
+                              ? "bg-[#DCFCE7] border-[#86EFAC] text-[#067647]"
+                              : "bg-[#FFFBF4] border-[#D8CEBD] text-[#525E5A]"
+                          }`}
                         >
-                          <Edit2 className="h-3.5 w-3.5" />
+                          {p.is_active ? (
+                            <>
+                              <Eye className="h-3.5 w-3.5" />
+                              <span>{isEn ? "Active" : "সক্রিয়"}</span>
+                            </>
+                          ) : (
+                            <>
+                              <EyeOff className="h-3.5 w-3.5" />
+                              <span>{isEn ? "Hidden" : "লুকানো"}</span>
+                            </>
+                          )}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(p)}
-                          aria-label={isEn ? "Delete product" : "মুছে ফেলুন"}
-                          className="h-8 w-8 inline-flex items-center justify-center border border-[#D8CEBD] hover:border-[#B42318] text-[#B42318] rounded bg-[#FFFFFF]"
+                      ) : (
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[12.5px] font-semibold rounded border ${
+                            p.is_active
+                              ? "bg-[#DCFCE7] border-[#86EFAC] text-[#067647]"
+                              : "bg-[#FFFBF4] border-[#D8CEBD] text-[#525E5A]"
+                          }`}
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                          {p.is_active
+                            ? isEn
+                              ? "Active"
+                              : "সক্রিয়"
+                            : isEn
+                              ? "Hidden"
+                              : "লুকানো"}
+                        </span>
+                      )}
                     </td>
+                    {isOwner && (
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(p)}
+                            aria-label={isEn ? "Edit product" : "সম্পাদনা"}
+                            className="h-9 w-9 inline-flex items-center justify-center border border-[#D8CEBD] hover:border-[#16221F] rounded bg-[#FFFFFF]"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(p)}
+                            aria-label={isEn ? "Delete product" : "মুছে ফেলুন"}
+                            className="h-9 w-9 inline-flex items-center justify-center border border-[#D8CEBD] hover:border-[#B42318] text-[#B42318] rounded bg-[#FFFFFF]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })
@@ -588,7 +634,7 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
           return (
             <div
               key={p.id}
-              className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-3.5 space-y-3"
+              className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-4 space-y-3"
             >
               <div className="flex items-start gap-3">
                 <div className="h-14 w-11 rounded bg-[#FFFBF4] border border-[#D8CEBD] overflow-hidden shrink-0 flex items-center justify-center">
@@ -599,47 +645,67 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
                       className="h-full w-full object-cover object-top"
                     />
                   ) : (
-                    <ImageIcon className="h-4 w-4 text-[#5B6561]" />
+                    <ImageIcon className="h-4 w-4 text-[#525E5A]" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-[14px] text-[#16221F] truncate">
+                  <p
+                    data-admin-primary-cell="true"
+                    className="font-medium text-[15px] text-[#16221F] truncate"
+                  >
                     {isEn ? p.name_en : p.name_bn}
                   </p>
-                  <p className="text-[12px] text-[#5B6561]">
+                  <p
+                    data-admin-secondary-meta="true"
+                    className="text-[13px] text-[#525E5A] leading-relaxed"
+                  >
                     {p.category ? (isEn ? p.category.name_en : p.category.name_bn) : p.fabric}
                   </p>
-                  <p className="font-bold text-[14px] text-[#0F4C4B] tabular-nums mt-0.5">
+                  <p className="font-semibold text-[15px] text-[#0F4C4B] tabular-nums mt-0.5">
                     {p.price_tk !== null ? `৳${p.price_tk.toLocaleString()}` : "Ask Price"}
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 border-t border-[#D8CEBD] pt-2.5">
+              <div className="flex flex-wrap items-center gap-2 border-t border-[#D8CEBD] pt-3">
                 <button
                   type="button"
                   onClick={() => setStockProduct(p)}
-                  className="h-9 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[12px] font-semibold tabular-nums"
+                  className="min-h-[38px] px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[13.5px] font-semibold tabular-nums"
                 >
                   {pvList.length} {isEn ? "sizes" : "সাইজ"} ({totalStock})
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(p)}
-                  className={`h-9 px-2.5 rounded border text-[12px] font-semibold ${
-                    p.is_active
-                      ? "bg-[#DCFCE7] border-[#86EFAC] text-[#067647]"
-                      : "bg-[#FFFBF4] border-[#D8CEBD] text-[#5B6561]"
-                  }`}
-                >
-                  {p.is_active ? (isEn ? "Active" : "সক্রিয়") : isEn ? "Hidden" : "লুকানো"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEditModal(p)}
-                  className="h-9 px-3 border border-[#D8CEBD] rounded text-[12px] font-semibold ml-auto"
-                >
-                  {isEn ? "Edit" : "সম্পাদনা"}
-                </button>
+                {isOwner ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(p)}
+                      className={`min-h-[38px] px-3 rounded border text-[13.5px] font-semibold ${
+                        p.is_active
+                          ? "bg-[#DCFCE7] border-[#86EFAC] text-[#067647]"
+                          : "bg-[#FFFBF4] border-[#D8CEBD] text-[#525E5A]"
+                      }`}
+                    >
+                      {p.is_active ? (isEn ? "Active" : "সক্রিয়") : isEn ? "Hidden" : "লুকানো"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(p)}
+                      className="min-h-[38px] px-3.5 border border-[#D8CEBD] rounded text-[13.5px] font-semibold ml-auto"
+                    >
+                      {isEn ? "Edit" : "সম্পাদনা"}
+                    </button>
+                  </>
+                ) : (
+                  <span
+                    className={`min-h-[36px] inline-flex items-center px-3 rounded border text-[13px] font-semibold ${
+                      p.is_active
+                        ? "bg-[#DCFCE7] border-[#86EFAC] text-[#067647]"
+                        : "bg-[#FFFBF4] border-[#D8CEBD] text-[#525E5A]"
+                    }`}
+                  >
+                    {p.is_active ? (isEn ? "Active" : "সক্রিয়") : isEn ? "Hidden" : "লুকানো"}
+                  </span>
+                )}
               </div>
             </div>
           );
@@ -647,8 +713,8 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-[12.5px]">
-          <span className="text-[#5B6561] tabular-nums">
+        <div className="flex items-center justify-between text-[14px]">
+          <span className="text-[#525E5A] tabular-nums">
             {isEn ? `Page ${page} of ${totalPages}` : `পৃষ্ঠা ${page} / ${totalPages}`}
           </span>
           <div className="flex items-center gap-2">
@@ -656,7 +722,7 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="h-9 px-3 bg-[#FFFFFF] border border-[#D8CEBD] disabled:opacity-50 rounded font-semibold"
+              className="min-h-[40px] px-3.5 bg-[#FFFFFF] border border-[#D8CEBD] disabled:opacity-50 rounded font-semibold"
             >
               {isEn ? "Previous" : "পূর্ববর্তী"}
             </button>
@@ -664,7 +730,7 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="h-9 px-3 bg-[#FFFFFF] border border-[#D8CEBD] disabled:opacity-50 rounded font-semibold"
+              className="min-h-[40px] px-3.5 bg-[#FFFFFF] border border-[#D8CEBD] disabled:opacity-50 rounded font-semibold"
             >
               {isEn ? "Next" : "পরবর্তী"}
             </button>
@@ -680,19 +746,23 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
             onClick={() => setStockProduct(null)}
           />
           <div className="relative z-10 w-full max-w-[520px] bg-[#FFFBF4] h-full overflow-y-auto border-l border-[#D8CEBD] p-5 space-y-5 shadow-[0_12px_32px_rgba(22,34,31,0.14)]">
-            <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3">
+            <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3.5">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.06em] font-semibold text-[#5B6561]">
+                <p className="text-xs uppercase tracking-[0.08em] font-semibold text-[#5C6662]">
                   {isEn ? "Per-Size Variant Stock" : "সাইজ অনুযায়ী স্টক"}
                 </p>
-                <h3 className="text-[16px] font-bold text-[#16221F]">
+                <h3
+                  className={`text-[19px] font-semibold text-[#16221F] mt-0.5 ${
+                    isEn ? "font-editorial-promo" : ""
+                  }`}
+                >
                   {isEn ? stockProduct.name_en : stockProduct.name_bn}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setStockProduct(null)}
-                className="h-9 w-9 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFFFF]"
+                className="h-10 w-10 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -700,10 +770,10 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
 
             <div className="space-y-3">
               {(stockProduct.product_variants || []).length === 0 ? (
-                <p className="text-[13px] text-[#5B6561]">
+                <p className="text-[14px] text-[#525E5A]">
                   {isEn
-                    ? "No tracked size variants yet. Add one below."
-                    : "কোনো সাইজ ভ্যারিয়েন্ট নেই। নিচে যোগ করুন।"}
+                    ? "No tracked size variants yet."
+                    : "কোনো সাইজ ভ্যারিয়েন্ট নেই।"}
                 </p>
               ) : (
                 (stockProduct.product_variants || []).map((v) => {
@@ -711,52 +781,57 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
                   return (
                     <div
                       key={v.id}
-                      className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-3.5 space-y-2.5"
+                      className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-4 space-y-3"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 bg-[#16221F] text-[#FFFFFF] text-[11px] font-bold rounded">
+                          <span className="px-2.5 py-0.5 bg-[#16221F] text-[#FFFFFF] text-[12.5px] font-semibold rounded">
                             {v.size}
                           </span>
                           {isLow && (
-                            <span className="px-2 py-0.5 bg-[#FEE2E2] text-[#B42318] text-[10.5px] font-semibold rounded">
+                            <span className="px-2 py-0.5 bg-[#FEE2E2] text-[#B42318] text-[12px] font-semibold rounded">
                               {isEn ? "Low Stock" : "কম স্টক"}
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={savingVariantId === v.id || v.stock_qty <= 0}
-                            onClick={() => handleAdjustStock(v, -1)}
-                            className="h-8 w-8 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFBF4] disabled:opacity-40"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="w-10 text-center font-bold text-[14px] tabular-nums">
+                        <div className="flex items-center gap-2">
+                          {isOwner && (
+                            <button
+                              type="button"
+                              disabled={savingVariantId === v.id || v.stock_qty <= 0}
+                              onClick={() => handleAdjustStock(v, -1)}
+                              className="h-9 w-9 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFBF4] disabled:opacity-40"
+                            >
+                              <Minus className="h-4 w-4" />
+                            </button>
+                          )}
+                          <span className="min-w-[40px] text-center font-semibold text-[15px] tabular-nums">
                             {v.stock_qty}
                           </span>
-                          <button
-                            type="button"
-                            disabled={savingVariantId === v.id}
-                            onClick={() => handleAdjustStock(v, 1)}
-                            className="h-8 w-8 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFBF4] disabled:opacity-40"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </button>
+                          {isOwner && (
+                            <button
+                              type="button"
+                              disabled={savingVariantId === v.id}
+                              onClick={() => handleAdjustStock(v, 1)}
+                              className="h-9 w-9 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFBF4] disabled:opacity-40"
+                            >
+                              <Plus className="h-4 w-4" />
+                            </button>
+                          )}
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-[12px]">
+                      <div className="grid grid-cols-2 gap-3 text-[13.5px]">
                         <div>
-                          <label className="block text-[#5B6561] font-semibold mb-0.5">
+                          <label className="block text-[#525E5A] font-semibold mb-1">
                             SKU
                           </label>
                           <input
                             type="text"
+                            readOnly={!isOwner}
                             defaultValue={v.sku || ""}
                             onBlur={(e) => {
-                              if (e.target.value !== (v.sku || "")) {
+                              if (isOwner && e.target.value !== (v.sku || "")) {
                                 handleSaveVariantFields(
                                   v,
                                   e.target.value,
@@ -764,24 +839,25 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
                                 );
                               }
                             }}
-                            className="w-full h-9 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
+                            className="w-full min-h-[40px] px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[14px]"
                           />
                         </div>
                         <div>
-                          <label className="block text-[#5B6561] font-semibold mb-0.5">
+                          <label className="block text-[#525E5A] font-semibold mb-1">
                             {isEn ? "Low-Stock Threshold" : "কম স্টক সীমা"}
                           </label>
                           <input
                             type="number"
                             min={0}
+                            readOnly={!isOwner}
                             defaultValue={v.low_stock_threshold}
                             onBlur={(e) => {
                               const val = Number(e.target.value);
-                              if (!Number.isNaN(val) && val !== v.low_stock_threshold) {
+                              if (isOwner && !Number.isNaN(val) && val !== v.low_stock_threshold) {
                                 handleSaveVariantFields(v, v.sku, val);
                               }
                             }}
-                            className="w-full h-9 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
+                            className="w-full min-h-[40px] px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[14px] tabular-nums"
                           />
                         </div>
                       </div>
@@ -791,68 +867,74 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
               )}
             </div>
 
-            <form
-              onSubmit={handleAddVariant}
-              className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-4 space-y-3"
-            >
-              <h4 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#16221F]">
-                {isEn ? "Add / Update Size Variant" : "নতুন সাইজ যোগ করুন"}
-              </h4>
-              <div className="grid grid-cols-2 gap-2.5 text-[12.5px]">
-                <input
-                  type="text"
-                  value={newSize}
-                  onChange={(e) => setNewSize(e.target.value)}
-                  placeholder={isEn ? "Size (e.g. XL)" : "সাইজ (যেমন XL)"}
-                  required
-                  className="h-9 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
-                />
-                <input
-                  type="text"
-                  value={newSku}
-                  onChange={(e) => setNewSku(e.target.value)}
-                  placeholder="SKU (optional)"
-                  className="h-9 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  value={newStockQty}
-                  onChange={(e) => setNewStockQty(e.target.value)}
-                  placeholder={isEn ? "Stock Qty" : "স্টক সংখ্যা"}
-                  className="h-9 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  value={newLowThreshold}
-                  onChange={(e) => setNewLowThreshold(e.target.value)}
-                  placeholder={isEn ? "Alert Threshold" : "সতর্কতা সীমা"}
-                  className="h-9 px-2.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={savingVariantId === "new"}
-                className="h-9 px-4 bg-[#0F4C4B] text-[#FFFFFF] text-[12.5px] font-semibold rounded"
+            {isOwner && (
+              <form
+                onSubmit={handleAddVariant}
+                className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-4 space-y-3"
               >
-                {isEn ? "Save Size Variant" : "সাইজ সংরক্ষণ করুন"}
-              </button>
-            </form>
+                <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#5C6662]">
+                  {isEn ? "Add / Update Size Variant" : "নতুন সাইজ যোগ করুন"}
+                </h4>
+                <div className="grid grid-cols-2 gap-2.5 text-[14px]">
+                  <input
+                    type="text"
+                    value={newSize}
+                    onChange={(e) => setNewSize(e.target.value)}
+                    placeholder={isEn ? "Size (e.g. XL)" : "সাইজ (যেমন XL)"}
+                    required
+                    className="min-h-[40px] px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
+                  />
+                  <input
+                    type="text"
+                    value={newSku}
+                    onChange={(e) => setNewSku(e.target.value)}
+                    placeholder="SKU (optional)"
+                    className="min-h-[40px] px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={newStockQty}
+                    onChange={(e) => setNewStockQty(e.target.value)}
+                    placeholder={isEn ? "Stock Qty" : "স্টক সংখ্যা"}
+                    className="min-h-[40px] px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded tabular-nums"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={newLowThreshold}
+                    onChange={(e) => setNewLowThreshold(e.target.value)}
+                    placeholder={isEn ? "Alert Threshold" : "সতর্কতা সীমা"}
+                    className="min-h-[40px] px-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded tabular-nums"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingVariantId === "new"}
+                  className="min-h-[40px] px-4 py-2 bg-[#0F4C4B] text-[#FFFFFF] text-[14px] font-semibold rounded"
+                >
+                  {isEn ? "Save Size Variant" : "সাইজ সংরক্ষণ করুন"}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}
 
       {/* Create / Edit Product Modal */}
-      {modalOpen && (
+      {isOwner && modalOpen && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-[#16221F]/60"
             onClick={() => setModalOpen(false)}
           />
           <div className="relative z-10 w-full max-w-[680px] max-h-[90vh] overflow-y-auto bg-[#FFFBF4] border border-[#D8CEBD] rounded-md p-5 sm:p-6 space-y-4 shadow-[0_12px_32px_rgba(22,34,31,0.16)]">
-            <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3">
-              <h3 className="text-[16px] font-bold text-[#16221F]">
+            <div className="flex items-center justify-between border-b border-[#D8CEBD] pb-3.5">
+              <h3
+                className={`text-[20px] font-semibold text-[#16221F] ${
+                  isEn ? "font-editorial-promo" : ""
+                }`}
+              >
                 {editing
                   ? isEn
                     ? "Edit Product"
@@ -864,13 +946,13 @@ export function AdminProductsTab({ onRefreshStats }: AdminProductsTabProps) {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="h-9 w-9 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFFFF]"
+                className="h-10 w-10 flex items-center justify-center border border-[#D8CEBD] rounded bg-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveProduct} className="space-y-4 text-[13px]">
+            <form onSubmit={handleSaveProduct} className="space-y-4 text-[14px]">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-[#5B6561] mb-1">

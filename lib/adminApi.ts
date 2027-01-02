@@ -18,6 +18,7 @@ import type {
   AdminStoreSettings,
   AdminSubscriber,
   AdminSupportMessage,
+  AdminTeamMember,
   AdminUser,
   PaginatedResponse,
 } from "@/types/admin";
@@ -640,5 +641,56 @@ export const adminApi = {
       method: "PATCH",
       body: JSON.stringify(patch),
     });
+  },
+
+  // Team Management (OWNER-only)
+  async getTeam(): Promise<{ items: AdminTeamMember[]; total: number }> {
+    return adminFetch<{ items: AdminTeamMember[]; total: number }>("/admin/team");
+  },
+
+  async createTeamManager(payload: {
+    full_name: string;
+    email: string;
+    password: string;
+  }): Promise<AdminTeamMember> {
+    return adminFetch<AdminTeamMember>("/admin/team", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateTeamMemberStatus(
+    id: string,
+    is_active: boolean
+  ): Promise<AdminTeamMember> {
+    return adminFetch<AdminTeamMember>(
+      `/admin/team/${encodeURIComponent(id)}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ is_active }),
+      }
+    );
+  },
+
+  async resetTeamMemberPassword(
+    id: string,
+    payload: { password: string; disable_2fa?: boolean }
+  ): Promise<{ ok: boolean; member: AdminTeamMember }> {
+    return adminFetch<{ ok: boolean; member: AdminTeamMember }>(
+      `/admin/team/${encodeURIComponent(id)}/reset-password`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async deleteTeamMember(id: string): Promise<{ deleted: boolean; id: string }> {
+    return adminFetch<{ deleted: boolean; id: string }>(
+      `/admin/team/${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+      }
+    );
   },
 };

@@ -334,7 +334,7 @@ export function AdminShell() {
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-[#FFFBF4] flex items-center justify-center p-6">
-        <div className="bg-[#FFFFFF] border border-[#D8CEBD] px-6 py-4 rounded-md text-[13px] font-medium text-[#5B6561]">
+        <div className="bg-[#FFFFFF] border border-[#D8CEBD] px-6 py-4 rounded-md text-[14.5px] font-medium text-[#525E5A]">
           {isEn
             ? "Verifying admin session..."
             : "অ্যাডমিন সেশন যাচাই করা হচ্ছে..."}
@@ -398,15 +398,20 @@ export function AdminShell() {
   ];
 
   const activeNav = navItems.find((n) => n.id === activeTab);
+  const isOwner = adminUser.role === "OWNER";
 
   const renderSidebarContent = (isMobile = false) => (
     <div className="flex flex-col h-full bg-[#16221F] text-[#F5F1E8]">
-      <div className="px-5 py-4 min-h-[56px] border-b border-[#243631] flex items-center justify-between gap-2">
+      <div className="px-5 py-4 min-h-[64px] border-b border-[#243631] flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9CC7C5]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9CC7C5]">
             One Point Plus · HQ
           </p>
-          <p className="text-[15px] font-semibold tracking-tight text-[#F5F1E8] truncate mt-0.5">
+          <p
+            className={`text-[18px] font-semibold tracking-[-0.015em] text-[#F5F1E8] truncate mt-0.5 ${
+              isEn ? "font-editorial-promo" : "leading-snug"
+            }`}
+          >
             {isEn ? "Operations Console" : "অপারেশনস কনসোল"}
           </p>
         </div>
@@ -425,7 +430,7 @@ export function AdminShell() {
       <nav
         aria-label={isEn ? "Admin navigation" : "অ্যাডমিন মেনু"}
         data-admin-sidebar-nav="true"
-        className="flex-1 px-3 py-4 space-y-1 overflow-y-auto"
+        className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -439,24 +444,24 @@ export function AdminShell() {
                 setActiveTab(item.id);
                 if (isMobile) setMobileDrawerOpen(false);
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded text-[13.5px] font-medium transition-colors text-left border-l-[3px] ${
+              className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded text-[15px] font-medium transition-colors text-left border-l-[3px] active:scale-[0.99] ${
                 active
                   ? "bg-[#0F4C4B] text-[#FFFFFF] border-[#9CC7C5]"
-                  : "text-[#F5F1E8]/80 hover:text-[#FFFFFF] hover:bg-[#20322D] border-transparent"
+                  : "text-[#F5F1E8]/85 hover:text-[#FFFFFF] hover:bg-[#20322D] border-transparent"
               }`}
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <Icon
                   className={`h-[18px] w-[18px] shrink-0 ${
-                    active ? "text-[#FFFFFF]" : "text-[#9CC7C5]/80"
+                    active ? "text-[#FFFFFF]" : "text-[#9CC7C5]/85"
                   }`}
                   strokeWidth={1.75}
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate leading-snug">{item.label}</span>
               </span>
               {item.badge !== undefined && (
                 <span
-                  className={`px-1.5 py-0.5 text-[11px] font-semibold rounded tabular-nums shrink-0 ${
+                  className={`px-2 py-0.5 text-[12px] font-semibold rounded tabular-nums shrink-0 ${
                     item.badgeTone === "warning"
                       ? "bg-[#B54708] text-[#FFFFFF]"
                       : "bg-[#243631] text-[#F5F1E8]"
@@ -471,21 +476,28 @@ export function AdminShell() {
       </nav>
 
       <div className="p-4 border-t border-[#243631] space-y-3">
-        <div className="bg-[#1D2D29] border border-[#2C423B] rounded px-3 py-2.5">
+        <div className="bg-[#1D2D29] border border-[#2C423B] rounded px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-[#F5F1E8] truncate">
+            <span className="text-[14px] font-semibold text-[#F5F1E8] truncate">
               {adminUser.display_name || adminUser.username}
             </span>
-            <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#0F4C4B] text-[#F5F1E8] rounded shrink-0">
+            <span
+              data-admin-role-badge="true"
+              className={`px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded shrink-0 ${
+                isOwner
+                  ? "bg-[#0F4C4B] text-[#F5F1E8]"
+                  : "bg-[#FEF0C7] text-[#16221F]"
+              }`}
+            >
               {adminUser.role || "OWNER"}
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2 mt-1">
-            <p className="text-[11px] text-[#F5F1E8]/65 truncate">
+          <div className="flex items-center justify-between gap-2 mt-1.5">
+            <p className="text-[13px] text-[#F5F1E8]/75 truncate">
               {adminUser.username}
             </p>
             <span
-              className="inline-flex items-center gap-1 text-[10px] font-semibold shrink-0"
+              className="inline-flex items-center gap-1 text-[11.5px] font-semibold shrink-0"
               title={
                 adminUser.two_factor_enabled
                   ? "2FA Active"
@@ -493,11 +505,11 @@ export function AdminShell() {
               }
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`h-2 w-2 rounded-full ${
                   adminUser.two_factor_enabled ? "bg-[#34D399]" : "bg-[#FBBF24]"
                 }`}
               />
-              <span className="text-[#F5F1E8]/75">
+              <span className="text-[#F5F1E8]/80">
                 {adminUser.two_factor_enabled ? "2FA" : "No 2FA"}
               </span>
             </span>
@@ -507,17 +519,17 @@ export function AdminShell() {
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 border border-[#F5F1E8]/20 hover:border-[#F5F1E8]/45 rounded text-[12px] font-medium text-[#F5F1E8]/85 hover:text-[#FFFFFF]"
+            className="flex-1 min-h-[40px] px-3 flex items-center justify-center gap-1.5 border border-[#F5F1E8]/25 hover:border-[#F5F1E8]/50 rounded text-[13.5px] font-medium text-[#F5F1E8]/90 hover:text-[#FFFFFF]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>{isEn ? "Store" : "স্টোর"}</span>
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex-1 h-9 px-2.5 flex items-center justify-center gap-1.5 bg-[#B42318] hover:bg-[#912018] rounded text-[12px] font-semibold text-[#FFFFFF] transition-colors"
+            className="flex-1 min-h-[40px] px-3 flex items-center justify-center gap-1.5 bg-[#B42318] hover:bg-[#912018] rounded text-[13.5px] font-semibold text-[#FFFFFF] transition-colors active:scale-[0.98]"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="h-4 w-4" />
             <span>{isEn ? "Log Out" : "লগ আউট"}</span>
           </button>
         </div>
@@ -531,7 +543,7 @@ export function AdminShell() {
       className="min-h-screen bg-[#FFFBF4] text-[#16221F] flex overflow-x-clip"
     >
       {/* Desktop Fixed Pine Sidebar */}
-      <aside className="hidden lg:block w-[248px] shrink-0 border-r border-[#D8CEBD] print:hidden">
+      <aside className="hidden lg:block w-[256px] shrink-0 border-r border-[#D8CEBD] print:hidden">
         <div className="sticky top-0 h-screen">{renderSidebarContent(false)}</div>
       </aside>
 
@@ -551,7 +563,7 @@ export function AdminShell() {
       {/* Workspace Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Persistent Top Command Bar */}
-        <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#D8CEBD] px-3 sm:px-6 min-h-[56px] py-2 flex items-center justify-between gap-2 print:hidden">
+        <header className="sticky top-0 z-30 bg-[#FFFFFF] border-b border-[#D8CEBD] px-3 sm:px-6 min-h-[64px] py-2.5 flex items-center justify-between gap-2 print:hidden">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -561,7 +573,11 @@ export function AdminShell() {
             >
               <Menu className="h-5 w-5" strokeWidth={1.75} />
             </button>
-            <h1 className="text-[16px] sm:text-[20px] font-semibold tracking-tight text-[#16221F] truncate">
+            <h1
+              className={`text-2xl sm:text-[26px] font-semibold tracking-[-0.015em] text-[#16221F] truncate ${
+                isEn ? "font-editorial-promo" : "leading-snug"
+              }`}
+            >
               {activeNav?.label}
             </h1>
           </div>
@@ -573,7 +589,7 @@ export function AdminShell() {
                 type="button"
                 data-admin-new-orders-badge="true"
                 onClick={() => setBellDropdownOpen((prev) => !prev)}
-                className={`h-9 sm:h-9 px-2.5 inline-flex items-center gap-1.5 rounded border text-[12px] font-semibold tabular-nums transition-colors ${
+                className={`min-h-[40px] px-3 inline-flex items-center gap-1.5 rounded border text-[13.5px] font-semibold tabular-nums transition-colors ${
                   unreadNewOrders > 0
                     ? "bg-[#0F4C4B] border-[#0F4C4B] text-[#FFFFFF] hover:bg-[#0B3A39]"
                     : "bg-[#FFFBF4] border-[#D8CEBD] text-[#16221F] hover:border-[#16221F]"
@@ -589,9 +605,9 @@ export function AdminShell() {
               </button>
 
               {bellDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-[300px] sm:w-[340px] bg-[#FFFFFF] border border-[#D8CEBD] rounded-md shadow-[0_12px_32px_rgba(22,34,31,0.12)] z-50 overflow-hidden">
-                  <div className="px-3.5 py-2.5 bg-[#FFFBF4] border-b border-[#D8CEBD] flex items-center justify-between">
-                    <span className="text-[12px] font-semibold text-[#16221F]">
+                <div className="absolute right-0 mt-2 w-[310px] sm:w-[360px] bg-[#FFFFFF] border border-[#D8CEBD] rounded-md shadow-[0_12px_32px_rgba(22,34,31,0.12)] z-50 overflow-hidden">
+                  <div className="px-4 py-3 bg-[#FFFBF4] border-b border-[#D8CEBD] flex items-center justify-between">
+                    <span className="text-[14px] font-semibold text-[#16221F]">
                       {isEn ? "Recent Orders" : "সাম্প্রতিক অর্ডার"}
                     </span>
                     <button
@@ -600,16 +616,16 @@ export function AdminShell() {
                         markOrdersSeen();
                         setBellDropdownOpen(false);
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F4C4B] hover:underline"
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0F4C4B] hover:underline"
                     >
                       <CheckCheck className="h-3.5 w-3.5" />
                       <span>{isEn ? "Mark seen" : "দেখা হয়েছে"}</span>
                     </button>
                   </div>
 
-                  <div className="max-h-[280px] overflow-y-auto divide-y divide-[#D8CEBD]">
+                  <div className="max-h-[300px] overflow-y-auto divide-y divide-[#D8CEBD]">
                     {recentBellOrders.length === 0 ? (
-                      <p className="p-4 text-[12px] text-[#5B6561] text-center">
+                      <p className="p-4 text-[13.5px] text-[#525E5A] text-center">
                         {isEn ? "No recent orders." : "কোনো সাম্প্রতিক অর্ডার নেই।"}
                       </p>
                     ) : (
@@ -618,20 +634,20 @@ export function AdminShell() {
                           key={o.id}
                           type="button"
                           onClick={() => handleJumpToOrder(o.id)}
-                          className="w-full text-left px-3.5 py-2.5 hover:bg-[#FFFBF4] transition-colors flex items-center justify-between gap-2"
+                          className="w-full text-left px-4 py-3 hover:bg-[#FFFBF4] transition-colors flex items-center justify-between gap-2"
                         >
                           <div className="min-w-0">
-                            <p className="text-[12.5px] font-semibold text-[#16221F] tabular-nums">
+                            <p className="text-[14.5px] font-semibold text-[#16221F] tabular-nums">
                               {o.order_code}{" "}
-                              <span className="font-normal text-[#5B6561]">
+                              <span className="font-normal text-[#525E5A]">
                                 · {o.customer_name}
                               </span>
                             </p>
-                            <p className="text-[11px] text-[#5B6561] truncate">
+                            <p className="text-[13px] text-[#525E5A] truncate leading-relaxed">
                               {o.district} · {o.mobile}
                             </p>
                           </div>
-                          <span className="text-[12.5px] font-semibold text-[#0F4C4B] tabular-nums shrink-0">
+                          <span className="text-[14.5px] font-semibold text-[#0F4C4B] tabular-nums shrink-0">
                             ৳{o.total_tk.toLocaleString()}
                           </span>
                         </button>
@@ -653,10 +669,10 @@ export function AdminShell() {
                   ? "Toggle order alert sound & notification"
                   : "অর্ডার সাউন্ড অ্যালার্ট চালু/বন্ধ"
               }
-              className={`h-9 w-9 sm:w-auto sm:px-2.5 inline-flex items-center justify-center gap-1.5 rounded border text-[12px] font-medium transition-colors ${
+              className={`min-h-[40px] w-10 sm:w-auto sm:px-3 inline-flex items-center justify-center gap-1.5 rounded border text-[13.5px] font-medium transition-colors ${
                 alertsEnabled
                   ? "bg-[#16221F] border-[#16221F] text-[#FFFFFF]"
-                  : "bg-[#FFFFFF] border-[#D8CEBD] text-[#5B6561] hover:border-[#16221F] hover:text-[#16221F]"
+                  : "bg-[#FFFFFF] border-[#D8CEBD] text-[#525E5A] hover:border-[#16221F] hover:text-[#16221F]"
               }`}
             >
               {alertsEnabled ? (
@@ -676,14 +692,14 @@ export function AdminShell() {
             </button>
 
             {/* BN / EN Toggle */}
-            <div className="inline-flex items-center border border-[#D8CEBD] bg-[#FFFBF4] rounded p-0.5 text-[11.5px] font-semibold">
+            <div className="inline-flex items-center border border-[#D8CEBD] bg-[#FFFBF4] rounded p-0.5 text-[13px] font-semibold">
               <button
                 type="button"
                 onClick={() => setLocale("bn")}
-                className={`h-7 px-2 rounded transition-colors ${
+                className={`h-8 px-2.5 rounded transition-colors ${
                   locale === "bn"
                     ? "bg-[#16221F] text-[#FFFFFF]"
-                    : "text-[#5B6561] hover:text-[#16221F]"
+                    : "text-[#525E5A] hover:text-[#16221F]"
                 }`}
               >
                 বাং
@@ -691,10 +707,10 @@ export function AdminShell() {
               <button
                 type="button"
                 onClick={() => setLocale("en")}
-                className={`h-7 px-2 rounded transition-colors ${
+                className={`h-8 px-2.5 rounded transition-colors ${
                   locale === "en"
                     ? "bg-[#16221F] text-[#FFFFFF]"
-                    : "text-[#5B6561] hover:text-[#16221F]"
+                    : "text-[#525E5A] hover:text-[#16221F]"
                 }`}
               >
                 EN
@@ -706,7 +722,7 @@ export function AdminShell() {
               type="button"
               data-admin-top-logout="true"
               onClick={handleLogout}
-              className="h-9 px-2.5 sm:px-3.5 inline-flex items-center gap-1.5 rounded border border-[#16221F] bg-[#FFFFFF] text-[#16221F] hover:bg-[#B42318] hover:border-[#B42318] hover:text-[#FFFFFF] text-[12px] font-semibold transition-colors shrink-0"
+              className="min-h-[40px] px-3 sm:px-3.5 inline-flex items-center gap-1.5 rounded border border-[#16221F] bg-[#FFFFFF] text-[#16221F] hover:bg-[#B42318] hover:border-[#B42318] hover:text-[#FFFFFF] text-[13.5px] font-semibold transition-colors shrink-0 active:scale-[0.98]"
             >
               <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               <span>{isEn ? "Log Out" : "লগ আউট"}</span>
@@ -719,9 +735,9 @@ export function AdminShell() {
           <div
             role="status"
             data-admin-new-order-banner="true"
-            className="bg-[#0F4C4B] text-[#FFFFFF] border-b border-[#16221F] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 print:hidden"
+            className="bg-[#0F4C4B] text-[#FFFFFF] border-b border-[#16221F] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 print:hidden"
           >
-            <div className="flex items-center gap-2 text-[12.5px] font-medium min-w-0">
+            <div className="flex items-center gap-2 text-[14px] font-medium min-w-0">
               <Bell className="h-4 w-4 text-[#9CC7C5] shrink-0" />
               <p className="truncate tabular-nums">
                 {isEn
@@ -738,7 +754,7 @@ export function AdminShell() {
               <button
                 type="button"
                 onClick={() => handleJumpToOrder(bannerOrder.id)}
-                className="h-7 px-3 bg-[#FFFFFF] hover:bg-[#FFFBF4] text-[#16221F] rounded text-[11.5px] font-semibold transition-colors"
+                className="h-8 px-3.5 bg-[#FFFFFF] hover:bg-[#FFFBF4] text-[#16221F] rounded text-[13px] font-semibold transition-colors"
               >
                 {isEn ? "Inspect" : "দেখুন"}
               </button>
@@ -746,7 +762,7 @@ export function AdminShell() {
                 type="button"
                 onClick={markOrdersSeen}
                 aria-label={isEn ? "Dismiss alert" : "বন্ধ করুন"}
-                className="h-7 w-7 inline-flex items-center justify-center rounded text-[#FFFFFF]/80 hover:text-[#FFFFFF] hover:bg-[#16221F]/40"
+                className="h-8 w-8 inline-flex items-center justify-center rounded text-[#FFFFFF]/85 hover:text-[#FFFFFF] hover:bg-[#16221F]/40"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -774,7 +790,10 @@ export function AdminShell() {
             />
           )}
           {activeTab === "products" && (
-            <AdminProductsTab onRefreshStats={refreshBadges} />
+            <AdminProductsTab
+              onRefreshStats={refreshBadges}
+              isOwner={isOwner}
+            />
           )}
           {activeTab === "customers" && <AdminCustomersTab />}
           {activeTab === "settings" && (

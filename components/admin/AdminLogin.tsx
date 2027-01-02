@@ -309,20 +309,20 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#5B6561] hover:text-[#16221F] transition-colors"
+            className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#525E5A] hover:text-[#16221F] transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" />
             <span>{isEn ? "Back to Store" : "স্টোরে ফিরে যান"}</span>
           </Link>
 
-          <div className="inline-flex items-center border border-[#D8CEBD] bg-[#FFFFFF] rounded p-0.5 text-[11px] font-semibold">
+          <div className="inline-flex items-center border border-[#D8CEBD] bg-[#FFFFFF] rounded p-0.5 text-[13px] font-semibold">
             <button
               type="button"
               onClick={() => setLocale("bn")}
               className={`px-2.5 py-1 rounded transition-colors ${
                 locale === "bn"
                   ? "bg-[#16221F] text-[#F5F1E8]"
-                  : "text-[#5B6561] hover:text-[#16221F]"
+                  : "text-[#525E5A] hover:text-[#16221F]"
               }`}
             >
               বাং
@@ -333,7 +333,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
               className={`px-2.5 py-1 rounded transition-colors ${
                 locale === "en"
                   ? "bg-[#16221F] text-[#F5F1E8]"
-                  : "text-[#5B6561] hover:text-[#16221F]"
+                  : "text-[#525E5A] hover:text-[#16221F]"
               }`}
             >
               EN
@@ -345,10 +345,14 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
           <div className="bg-[#16221F] px-6 py-5 border-b border-[#243631]">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9CC7C5]">
+                <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#9CC7C5]">
                   One Point Plus · HQ
                 </p>
-                <h1 className="text-[20px] font-semibold tracking-tight text-[#F5F1E8] mt-1">
+                <h1
+                  className={`text-2xl sm:text-[26px] font-semibold tracking-[-0.015em] text-[#F5F1E8] mt-1 ${
+                    isEn ? "font-editorial-promo" : "leading-snug"
+                  }`}
+                >
                   {step === "two_factor"
                     ? isEn
                       ? "Two-Factor Verification"
@@ -366,20 +370,20 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                 )}
               </div>
             </div>
-            <p className="text-[12px] text-[#F5F1E8]/75 mt-1.5">
+            <p className="text-[13.5px] text-[#F5F1E8]/80 mt-2 leading-relaxed">
               {step === "two_factor"
                 ? isEn
                   ? "Enter the 6-digit code from Google Authenticator."
                   : "গুগল অথেনটিকেটর অ্যাপের ৬ ডিজিটের কোড দিন।"
                 : isEn
-                  ? "Restricted owner console. Isolated tab session."
-                  : "শুধুমাত্র অনুমোদিত ওনার সাইন-ইন প্রযোজ্য।"}
+                  ? "Restricted owner & manager console. Isolated tab session."
+                  : "শুধুমাত্র অনুমোদিত ওনার ও ম্যানেজার সাইন-ইন প্রযোজ্য।"}
             </p>
           </div>
 
           <div className="p-6 space-y-4">
             {sessionMessage && !errorMessage && lockoutSeconds === 0 && (
-              <div className="p-3 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[12.5px] text-[#16221F] font-medium">
+              <div className="p-3.5 bg-[#FFFBF4] border border-[#D8CEBD] rounded text-[14px] text-[#16221F] font-medium leading-relaxed">
                 {sessionMessage}
               </div>
             )}
@@ -388,14 +392,14 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
               <div
                 role="alert"
                 data-admin-lockout-alert="true"
-                className="p-3.5 rounded border bg-[#FEE2E2] border-[#FCA5A5] text-[#B42318] text-[13px] flex items-start gap-2.5"
+                className="p-3.5 rounded border bg-[#FEE2E2] border-[#FCA5A5] text-[#B42318] text-[14px] flex items-start gap-2.5"
               >
                 <Clock className="h-4 w-4 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <p className="font-semibold">
                     {isEn ? "Login Temporarily Locked" : "লগইন সাময়িকভাবে লক"}
                   </p>
-                  <p className="text-[12px] tabular-nums">
+                  <p className="text-[13.5px] tabular-nums">
                     {isEn
                       ? `Retry available in ${formatCountdown(lockoutSeconds)}`
                       : `পুনরায় চেষ্টা করতে পারবেন ${formatCountdown(lockoutSeconds)} পরে`}
@@ -407,10 +411,10 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
             {errorMessage && lockoutSeconds === 0 && (
               <div
                 role="alert"
-                className="p-3.5 rounded border bg-[#FEE2E2]/70 border-[#FCA5A5] text-[#B42318] text-[13px] flex items-start gap-2.5"
+                className="p-3.5 rounded border bg-[#FEE2E2]/70 border-[#FCA5A5] text-[#B42318] text-[14px] flex items-start gap-2.5"
               >
                 <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
-                <p className="font-medium leading-snug">{errorMessage}</p>
+                <p className="font-medium leading-relaxed">{errorMessage}</p>
               </div>
             )}
 
@@ -419,12 +423,12 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="admin-username"
-                    className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B6561]"
+                    className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#5C6662]"
                   >
                     {isEn ? "Admin Email" : "অ্যাডমিন ইমেইল"}
                   </label>
                   <div className="relative">
-                    <User className="h-4 w-4 text-[#5B6561] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <User className="h-4 w-4 text-[#525E5A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-username"
                       type="email"
@@ -432,7 +436,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="admin@onepointplus.bd"
-                      className="w-full h-11 pl-9 pr-3 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[14px] text-[#16221F]"
+                      className="w-full min-h-[44px] pl-10 pr-3.5 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[15px] text-[#16221F]"
                     />
                   </div>
                 </div>
@@ -440,12 +444,12 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="admin-password"
-                    className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B6561]"
+                    className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#5C6662]"
                   >
                     {isEn ? "Password" : "পাসওয়ার্ড"}
                   </label>
                   <div className="relative">
-                    <Lock className="h-4 w-4 text-[#5B6561] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="h-4 w-4 text-[#525E5A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-password"
                       type={showPassword ? "text" : "password"}
@@ -453,7 +457,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={isEn ? "Enter password" : "পাসওয়ার্ড লিখুন"}
-                      className="w-full h-11 pl-9 pr-11 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[16px] sm:text-[14px] text-[#16221F]"
+                      className="w-full min-h-[44px] pl-10 pr-11 bg-[#FFFBF4] border border-[#D8CEBD] focus:border-[#0F4C4B] focus:outline-none rounded text-[15px] text-[#16221F]"
                     />
                     <button
                       type="button"
@@ -467,7 +471,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                             ? "Show password"
                             : "পাসওয়ার্ড দেখুন"
                       }
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center text-[#5B6561] hover:text-[#16221F]"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center text-[#525E5A] hover:text-[#16221F]"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -491,7 +495,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                 <button
                   type="submit"
                   disabled={loading || lockoutSeconds > 0}
-                  className="w-full h-11 bg-[#0F4C4B] hover:bg-[#0B3A39] disabled:opacity-55 text-[#FFFFFF] font-semibold text-[14px] rounded transition-colors"
+                  className="w-full min-h-[44px] px-4 py-2.5 bg-[#0F4C4B] hover:bg-[#0B3A39] disabled:opacity-55 text-[#FFFFFF] font-semibold text-[15px] rounded transition-colors active:scale-[0.98]"
                 >
                   {loading
                     ? isEn
@@ -507,7 +511,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="admin-2fa-code"
-                    className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#5B6561]"
+                    className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#5C6662]"
                   >
                     {useBackupCode
                       ? isEn
@@ -534,7 +538,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                 <button
                   type="submit"
                   disabled={loading || lockoutSeconds > 0}
-                  className="w-full h-11 bg-[#0F4C4B] hover:bg-[#0B3A39] disabled:opacity-55 text-[#FFFFFF] font-semibold text-[14px] rounded transition-colors"
+                  className="w-full min-h-[44px] px-4 py-2.5 bg-[#0F4C4B] hover:bg-[#0B3A39] disabled:opacity-55 text-[#FFFFFF] font-semibold text-[15px] rounded transition-colors active:scale-[0.98]"
                 >
                   {loading
                     ? isEn
@@ -545,7 +549,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                       : "যাচাই করে প্রবেশ করুন"}
                 </button>
 
-                <div className="flex items-center justify-between pt-1 text-[12px]">
+                <div className="flex items-center justify-between pt-1 text-[13.5px]">
                   <button
                     type="button"
                     onClick={() => {
@@ -572,7 +576,7 @@ export function AdminLogin({ onSuccess, sessionMessage }: AdminLoginProps) {
                       setTotpCode("");
                       setErrorMessage(null);
                     }}
-                    className="font-medium text-[#5B6561] hover:text-[#16221F]"
+                    className="font-medium text-[#525E5A] hover:text-[#16221F]"
                   >
                     {isEn ? "Back" : "ফিরে যান"}
                   </button>

@@ -99,7 +99,7 @@ export function AdminOverviewTab({
 
   if (loading && !overview) {
     return (
-      <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-10 text-center text-[13px] text-[#5B6561]">
+      <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-10 text-center text-[14.5px] text-[#525E5A]">
         {isEn ? "Loading business metrics..." : "ব্যবসায়িক তথ্য লোড হচ্ছে..."}
       </div>
     );
@@ -108,11 +108,11 @@ export function AdminOverviewTab({
   if (error && !overview) {
     return (
       <div className="bg-[#FFFFFF] border border-[#FCA5A5] rounded-md p-6 space-y-3">
-        <p className="text-[13px] font-semibold text-[#B42318]">{error}</p>
+        <p className="text-[14.5px] font-semibold text-[#B42318]">{error}</p>
         <button
           type="button"
           onClick={loadData}
-          className="h-9 px-4 bg-[#0F4C4B] text-[#FFFFFF] text-[12px] font-semibold rounded"
+          className="min-h-[40px] px-4 py-2 bg-[#0F4C4B] text-[#FFFFFF] text-[14px] font-semibold rounded"
         >
           {isEn ? "Retry" : "আবার চেষ্টা করুন"}
         </button>
@@ -138,10 +138,14 @@ export function AdminOverviewTab({
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[16px] font-semibold text-[#16221F]">
+          <h2
+            className={`text-2xl sm:text-[26px] font-semibold tracking-[-0.015em] text-[#16221F] ${
+              isEn ? "font-editorial-promo" : "leading-relaxed"
+            }`}
+          >
             {isEn ? "Daily Operations Snapshot" : "দৈনিক অপারেশনস সারসংক্ষেপ"}
           </h2>
-          <p className="text-[12.5px] text-[#5B6561]">
+          <p className="text-[13.5px] text-[#525E5A] leading-relaxed mt-0.5">
             {isEn
               ? "Live revenue, pending dispatch actions, COD due, and customer ledger"
               : "লাইভ বিক্রি, পেন্ডিং অর্ডার, বকেয়া COD এবং গ্রাহক তথ্য"}
@@ -151,10 +155,10 @@ export function AdminOverviewTab({
           type="button"
           onClick={loadData}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[12px] font-semibold text-[#16221F]"
+          className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#16221F] rounded text-[14px] font-semibold text-[#16221F] transition-colors active:scale-[0.98]"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
             strokeWidth={1.75}
           />
           <span>{isEn ? "Refresh" : "রিফ্রেশ"}</span>
@@ -168,16 +172,19 @@ export function AdminOverviewTab({
       >
         <div
           data-admin-kpi-card="revenue"
-          className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-2"
+          className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-2.5"
         >
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+          <div className="flex items-center justify-between text-[13.5px] font-semibold text-[#525E5A]">
             <span>{isEn ? "Total Revenue" : "মোট বিক্রি"}</span>
             <TrendingUp className="h-4 w-4 text-[#0F4C4B]" strokeWidth={1.75} />
           </div>
-          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
+          <p
+            data-admin-kpi-value="revenue"
+            className="text-[30px] sm:text-[34px] leading-tight font-semibold text-[#16221F] tabular-nums"
+          >
             ৳{totalRevenue.toLocaleString()}
           </p>
-          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+          <p className="text-[13px] sm:text-[13.5px] text-[#525E5A] leading-relaxed tabular-nums">
             {isEn ? "Today:" : "আজ:"} ৳
             {overview.revenue.today_tk.toLocaleString()} · 30d: ৳
             {overview.revenue.last_30d_tk.toLocaleString()}
@@ -188,32 +195,38 @@ export function AdminOverviewTab({
           type="button"
           data-admin-kpi-card="pending"
           onClick={() => onNavigate("orders")}
-          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#0F4C4B] rounded-md p-5 space-y-2 transition-colors"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#0F4C4B] rounded-md p-5 space-y-2.5 transition-colors"
         >
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+          <div className="flex items-center justify-between text-[13.5px] font-semibold text-[#525E5A]">
             <span>{isEn ? "Pending Orders" : "পেন্ডিং অর্ডার"}</span>
             <Clock className="h-4 w-4 text-[#B54708]" strokeWidth={1.75} />
           </div>
-          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
+          <p
+            data-admin-kpi-value="pending"
+            className="text-[30px] sm:text-[34px] leading-tight font-semibold text-[#16221F] tabular-nums"
+          >
             {pendingOrders}
           </p>
-          <p className="text-[11.5px] text-[#B54708] font-medium">
+          <p className="text-[13px] sm:text-[13.5px] text-[#B54708] font-medium leading-relaxed">
             {isEn ? "Awaiting confirmation →" : "কনফার্মেশনের অপেক্ষায় →"}
           </p>
         </button>
 
         <div
           data-admin-kpi-card="cod"
-          className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-2"
+          className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-2.5"
         >
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+          <div className="flex items-center justify-between text-[13.5px] font-semibold text-[#525E5A]">
             <span>{isEn ? "COD Due" : "বকেয়া COD"}</span>
             <Banknote className="h-4 w-4 text-[#0F4C4B]" strokeWidth={1.75} />
           </div>
-          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
+          <p
+            data-admin-kpi-value="cod"
+            className="text-[30px] sm:text-[34px] leading-tight font-semibold text-[#16221F] tabular-nums"
+          >
             ৳{codDue.toLocaleString()}
           </p>
-          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+          <p className="text-[13px] sm:text-[13.5px] text-[#525E5A] leading-relaxed tabular-nums">
             {isEn ? "Delivered:" : "ডেলিভার্ড:"} ৳
             {overview.revenue.delivered_tk.toLocaleString()}
           </p>
@@ -223,16 +236,19 @@ export function AdminOverviewTab({
           type="button"
           data-admin-kpi-card="customers"
           onClick={() => onNavigate("customers")}
-          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#0F4C4B] rounded-md p-5 space-y-2 transition-colors"
+          className="text-left bg-[#FFFFFF] border border-[#D8CEBD] hover:border-[#0F4C4B] rounded-md p-5 space-y-2.5 transition-colors"
         >
-          <div className="flex items-center justify-between text-[12px] font-semibold text-[#5B6561]">
+          <div className="flex items-center justify-between text-[13.5px] font-semibold text-[#525E5A]">
             <span>{isEn ? "Total Customers" : "মোট গ্রাহক"}</span>
             <Users className="h-4 w-4 text-[#0F4C4B]" strokeWidth={1.75} />
           </div>
-          <p className="text-[28px] leading-tight font-bold text-[#16221F] tabular-nums">
+          <p
+            data-admin-kpi-value="customers"
+            className="text-[30px] sm:text-[34px] leading-tight font-semibold text-[#16221F] tabular-nums"
+          >
             {overview.total_customers.toLocaleString()}
           </p>
-          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+          <p className="text-[13px] sm:text-[13.5px] text-[#525E5A] leading-relaxed tabular-nums">
             {overview.low_stock_count > 0 ? (
               <span className="text-[#B54708] font-medium">
                 {overview.low_stock_count}{" "}
@@ -251,7 +267,11 @@ export function AdminOverviewTab({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 bg-[#FFFFFF] border border-[#D8CEBD] rounded-md overflow-hidden">
           <div className="px-5 py-4 border-b border-[#D8CEBD] flex items-center justify-between gap-2">
-            <h3 className="text-[15px] font-semibold text-[#16221F] flex items-center gap-2">
+            <h3
+              className={`text-[18px] font-semibold tracking-[-0.01em] text-[#16221F] flex items-center gap-2 ${
+                isEn ? "font-editorial-promo" : "leading-relaxed"
+              }`}
+            >
               <ShoppingBag
                 className="h-4 w-4 text-[#0F4C4B]"
                 strokeWidth={1.75}
@@ -265,35 +285,35 @@ export function AdminOverviewTab({
             <button
               type="button"
               onClick={() => onNavigate("orders")}
-              className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0F4C4B] hover:underline"
+              className="inline-flex items-center gap-1 text-[14px] font-semibold text-[#0F4C4B] hover:underline"
             >
               <span>{isEn ? "All Orders" : "সব অর্ডার"}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
 
           {recentOrders.length === 0 ? (
-            <p className="p-8 text-center text-[13px] text-[#5B6561]">
+            <p className="p-8 text-center text-[14.5px] text-[#525E5A]">
               {isEn ? "No orders placed yet." : "এখনো কোনো অর্ডার আসেনি।"}
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px] min-w-[560px]">
-                <thead className="bg-[#FFFBF4] border-b border-[#D8CEBD] text-[#5B6561] text-[11px] uppercase tracking-[0.06em]">
+              <table className="w-full text-left text-[14.5px] sm:text-[15px] min-w-[580px]">
+                <thead className="bg-[#FFFBF4] border-b border-[#D8CEBD] text-[#5C6662] text-xs uppercase tracking-[0.08em]">
                   <tr>
-                    <th className="py-2.5 px-4 font-semibold">
+                    <th className="py-3 px-4 font-semibold">
                       {isEn ? "Order" : "অর্ডার"}
                     </th>
-                    <th className="py-2.5 px-4 font-semibold">
+                    <th className="py-3 px-4 font-semibold">
                       {isEn ? "Customer" : "গ্রাহক"}
                     </th>
-                    <th className="py-2.5 px-4 font-semibold">
+                    <th className="py-3 px-4 font-semibold">
                       {isEn ? "Status" : "স্ট্যাটাস"}
                     </th>
-                    <th className="py-2.5 px-4 font-semibold text-right">
+                    <th className="py-3 px-4 font-semibold text-right">
                       {isEn ? "Total" : "মোট"}
                     </th>
-                    <th className="py-2.5 px-4 font-semibold text-right">
+                    <th className="py-3 px-4 font-semibold text-right">
                       {isEn ? "Action" : "অ্যাকশন"}
                     </th>
                   </tr>
@@ -303,43 +323,49 @@ export function AdminOverviewTab({
                     const meta = getCanonicalStatusMeta(o.status, isEn);
                     return (
                       <tr key={o.id} className="hover:bg-[#FFFBF4]">
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <p className="font-semibold text-[#16221F] tabular-nums">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <p
+                            data-admin-primary-cell="true"
+                            className="text-[14.5px] sm:text-[15px] font-semibold text-[#16221F] tabular-nums"
+                          >
                             {o.order_code}
                           </p>
-                          <p className="text-[11px] text-[#5B6561] tabular-nums">
+                          <p
+                            data-admin-secondary-meta="true"
+                            className="text-[13px] sm:text-[13.5px] text-[#525E5A] leading-relaxed tabular-nums"
+                          >
                             {new Date(o.created_at).toLocaleDateString(
                               isEn ? "en-GB" : "bn-BD",
                               { day: "2-digit", month: "short" }
                             )}
                           </p>
                         </td>
-                        <td className="py-3 px-4">
-                          <p className="font-medium text-[#16221F] truncate max-w-[180px]">
+                        <td className="py-3.5 px-4">
+                          <p className="text-[14.5px] sm:text-[15px] font-medium text-[#16221F] truncate max-w-[200px]">
                             {o.customer_name}
                           </p>
-                          <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+                          <p className="text-[13px] sm:text-[13.5px] text-[#525E5A] leading-relaxed tabular-nums">
                             {o.mobile} · {o.district}
                           </p>
                         </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex px-2 py-0.5 text-[11px] font-semibold rounded border ${meta.cls}`}
+                            className={`inline-flex px-2.5 py-0.5 text-[12.5px] font-semibold rounded border ${meta.cls}`}
                           >
                             {meta.label}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          <p className="font-semibold text-[#16221F] tabular-nums">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <p className="text-[14.5px] sm:text-[15px] font-semibold text-[#16221F] tabular-nums">
                             ৳{o.total_tk.toLocaleString()}
                           </p>
                           {o.delivery_charge_tk === 0 && (
-                            <span className="text-[10.5px] font-medium text-[#0F4C4B]">
+                            <span className="text-[13px] font-medium text-[#0F4C4B]">
                               {isEn ? "Free Delivery" : "ফ্রি ডেলিভারি"}
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() =>
@@ -347,7 +373,7 @@ export function AdminOverviewTab({
                                 ? onInspectOrder(o.id)
                                 : onNavigate("orders")
                             }
-                            className="h-8 px-3 bg-[#FFFBF4] border border-[#D8CEBD] hover:border-[#0F4C4B] hover:text-[#0F4C4B] rounded text-[12px] font-semibold text-[#16221F] transition-colors"
+                            className="min-h-[36px] px-3.5 py-1.5 bg-[#FFFBF4] border border-[#D8CEBD] hover:border-[#0F4C4B] hover:text-[#0F4C4B] rounded text-[13.5px] font-semibold text-[#16221F] transition-colors"
                           >
                             {isEn ? "Inspect" : "দেখুন"}
                           </button>
@@ -364,11 +390,15 @@ export function AdminOverviewTab({
         {/* Right Column: Compact Top Products + Low Stock Callout */}
         <div className="space-y-5">
           <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-3">
-            <h3 className="text-[15px] font-semibold text-[#16221F]">
+            <h3
+              className={`text-[18px] font-semibold tracking-[-0.01em] text-[#16221F] ${
+                isEn ? "font-editorial-promo" : "leading-relaxed"
+              }`}
+            >
               {isEn ? "Top Selling Products" : "সর্বাধিক বিক্রিত পণ্য"}
             </h3>
             {overview.top_products.length === 0 ? (
-              <p className="text-[12.5px] text-[#5B6561] py-4 text-center">
+              <p className="text-[13.5px] text-[#525E5A] py-4 text-center leading-relaxed">
                 {isEn ? "No sales recorded yet." : "এখনো বিক্রির তথ্য নেই।"}
               </p>
             ) : (
@@ -376,18 +406,18 @@ export function AdminOverviewTab({
                 {overview.top_products.map((tp, idx) => (
                   <div
                     key={tp.product_id}
-                    className="py-2.5 flex items-center justify-between gap-3"
+                    className="py-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-[13px] font-medium text-[#16221F] truncate">
+                      <p className="text-[14.5px] font-medium text-[#16221F] truncate">
                         {idx + 1}.{" "}
                         {isEn ? tp.name_en : tp.name_bn || tp.name_en}
                       </p>
-                      <p className="text-[11.5px] text-[#5B6561] tabular-nums">
+                      <p className="text-[13px] text-[#525E5A] leading-relaxed tabular-nums">
                         {tp.qty_sold} {isEn ? "sold" : "টি বিক্রি"}
                       </p>
                     </div>
-                    <span className="text-[13px] font-semibold text-[#0F4C4B] tabular-nums shrink-0">
+                    <span className="text-[14.5px] font-semibold text-[#0F4C4B] tabular-nums shrink-0">
                       ৳{tp.revenue_tk.toLocaleString()}
                     </span>
                   </div>
@@ -399,23 +429,27 @@ export function AdminOverviewTab({
           {overview.low_stock_variants.length > 0 && (
             <div className="bg-[#FFFFFF] border border-[#D8CEBD] rounded-md p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[14px] font-semibold text-[#16221F] flex items-center gap-1.5">
+                <h3
+                  className={`text-[17px] font-semibold text-[#16221F] flex items-center gap-1.5 ${
+                    isEn ? "font-editorial-promo" : "leading-relaxed"
+                  }`}
+                >
                   <AlertTriangle className="h-4 w-4 text-[#B54708]" />
                   <span>{isEn ? "Low Stock Alert" : "কম স্টক সতর্কতা"}</span>
                 </h3>
                 <button
                   type="button"
                   onClick={() => onNavigate("products")}
-                  className="text-[11.5px] font-semibold text-[#0F4C4B] hover:underline"
+                  className="text-[13.5px] font-semibold text-[#0F4C4B] hover:underline"
                 >
                   {isEn ? "Restock →" : "স্টক দেখুন →"}
                 </button>
               </div>
-              <div className="divide-y divide-[#D8CEBD] text-[12px]">
+              <div className="divide-y divide-[#D8CEBD] text-[14px]">
                 {overview.low_stock_variants.slice(0, 4).map((v) => (
                   <div
                     key={v.id}
-                    className="py-2 flex items-center justify-between gap-2"
+                    className="py-2.5 flex items-center justify-between gap-2"
                   >
                     <span className="truncate text-[#16221F]">
                       {isEn ? v.product_name_en : v.product_name_bn} ({v.size})
