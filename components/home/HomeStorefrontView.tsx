@@ -10,6 +10,7 @@ import { SEED_CATEGORIES, SEED_PRODUCTS } from "@/lib/mock-data";
 import { useStore } from "@/context/StoreProvider";
 import { LookbookHero } from "./LookbookHero";
 import { FabricGuideTeaser } from "./FabricGuideTeaser";
+import { PanjabiPromoModal } from "./PanjabiPromoModal";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { ProductCard } from "@/components/catalog/ProductCard";
 
@@ -20,6 +21,10 @@ const PANJABI_SLUGS_ORDER = [
   "royal-mint-embroidered-panjabi",
   "royal-white-embroidered-panjabi",
   "royal-grey-geometric-panjabi",
+  "festive-crimson-gold-panjabi",
+  "royal-butter-yellow-panjabi",
+  "royal-navy-gold-panjabi",
+  "sultan-golden-mustard-panjabi",
 ];
 
 export function HomeStorefrontView() {
@@ -139,6 +144,9 @@ export function HomeStorefrontView() {
 
   return (
     <div>
+      {/* 0. Restrained Once-Per-Session Editorial Promo Popup */}
+      <PanjabiPromoModal />
+
       {/* 1. Editorial Lookbook Hero */}
       <LookbookHero slides={lookbookSlides} />
 
@@ -192,13 +200,15 @@ export function HomeStorefrontView() {
               className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 lg:pr-14"
             >
               <div>
-                <div className="flex items-center gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
                   <span
-                    className={`inline-block px-2.5 py-0.5 bg-[#0F4C4B] text-white text-[11px] font-bold rounded-[2px] tabular-nums ${
-                      locale === "en" ? "uppercase tracking-[0.08em] font-brand" : ""
+                    className={`inline-block px-2.5 py-0.5 bg-[#0F4C4B] text-[#FFFBF4] text-[11px] font-bold rounded-[2px] tabular-nums ${
+                      locale === "en" ? "uppercase tracking-[0.06em] font-brand" : ""
                     }`}
                   >
-                    {locale === "bn" ? "২০% ছাড়" : "20% OFF"}
+                    {locale === "bn"
+                      ? "২০% ছাড় · সারা বাংলাদেশে ফ্রি ডেলিভারি"
+                      : "20% Off · Free Nationwide Delivery"}
                   </span>
                   <span className="h-[2px] w-8 bg-[#FED90B]" aria-hidden="true" />
                 </div>
@@ -207,8 +217,8 @@ export function HomeStorefrontView() {
                 </h2>
                 <p className="text-[13px] text-[var(--color-text-muted)] mt-1">
                   {locale === "bn"
-                    ? "প্রিমিয়াম এমব্রয়ডারি ও জিওমেট্রিক পাঞ্জাবি — সব সাইজে স্টকে আছে, সরাসরি ক্যাশ অন ডেলিভারি।"
-                    : "Premium embroidered & geometric Panjabis — full size range in stock with nationwide Cash on Delivery."}
+                    ? "প্রিমিয়াম এমব্রয়ডারি ও জ্যাকার্ড পাঞ্জাবি — সব সাইজে স্টকে আছে, সারা বাংলাদেশে ফ্রি ক্যাশ অন ডেলিভারি।"
+                    : "Premium embroidered & jacquard Panjabis — full size range in stock with free nationwide Cash on Delivery."}
                 </p>
               </div>
               <Link

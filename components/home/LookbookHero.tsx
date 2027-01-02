@@ -13,8 +13,9 @@ interface LookbookHeroProps {
 
 interface HeroCampaignSlide {
   id: string;
-  product: Product;
+  product?: Product;
   imageUrl: string;
+  imageObjectClass?: string;
   eyebrow_bn?: string;
   eyebrow_en?: string;
   headline_bn: string;
@@ -25,6 +26,21 @@ interface HeroCampaignSlide {
   cta_en: string;
   href: string;
 }
+
+const PANJABI_HERO_SLIDE: HeroCampaignSlide = {
+  id: "hero-panjabi-campaign",
+  imageUrl: "/images/panjabi/hero-panjabi-campaign.jpeg",
+  imageObjectClass: "object-cover object-right md:object-[75%_25%]",
+  eyebrow_bn: "PANJABI EDIT · ২০% ছাড়",
+  eyebrow_en: "PANJABI EDIT · 20% OFF",
+  headline_bn: "কাশ্মীর পাঞ্জাবি কালেকশন",
+  headline_en: "Kashmir Panjabi Edit",
+  sub_bn: "২০% ছাড় ও সারা বাংলাদেশে ফ্রি ডেলিভারি",
+  sub_en: "20% Off & Free Delivery Across Bangladesh",
+  cta_bn: "পাঞ্জাবি দেখুন",
+  cta_en: "Shop Panjabi",
+  href: "/shop/panjabi",
+};
 
 const HERO_SLIDE_IMAGES = [
   "https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=1920&h=1080&q=80",
@@ -53,61 +69,65 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
     setMounted(true);
   }, []);
 
-  const campaigns: HeroCampaignSlide[] = slides.slice(0, 4).map((product, idx) => {
-    const copy = [
-      {
-        eyebrow_bn: "শীতকালীন কালেকশন",
-        eyebrow_en: "WINTER '26",
-        headline_bn: "শীতের নতুন অনুভূতি",
-        headline_en: "A New Feel For Winter",
-        sub_bn: "নরম ফ্লিস, নিখুঁত ফিটিং",
-        sub_en: "Soft fleece, tailored comfort",
-        cta_bn: "কালেকশন দেখুন",
-        cta_en: "Shop Now",
-        href: "/shop/winter-collection",
-      },
-      {
-        eyebrow_bn: "পোলো এডিট",
-        eyebrow_en: "POLO EDIT",
-        headline_bn: "ক্লাসিক পিকে পোলো",
-        headline_en: "Classic Pique Polos",
-        sub_bn: "অফিস ও প্রতিদিনের আরাম",
-        sub_en: "Crisp breathable collar fit",
-        cta_bn: "কালেকশন দেখুন",
-        cta_en: "Shop Now",
-        href: "/shop/polo-t-shirts",
-      },
-      {
-        eyebrow_bn: "ডেইলি কটন",
-        eyebrow_en: "DAILY COTTON",
-        headline_bn: "প্রিমিয়াম কটন টি-শার্ট",
-        headline_en: "Premium Cotton Tees",
-        sub_bn: "প্রতিদিনের ফ্রেশ লুক",
-        sub_en: "Clean everyday cotton comfort",
-        cta_bn: "কালেকশন দেখুন",
-        cta_en: "Shop Now",
-        href: "/shop/t-shirts",
-      },
-      {
-        eyebrow_bn: "মেনস ও বেবি",
-        eyebrow_en: "SEASONAL EDIT",
-        headline_bn: "উইন্টার মেনস কালেকশন",
-        headline_en: "Winter Menswear Edit",
-        sub_bn: "হুডি, জ্যাকেট ও লেয়ারিং",
-        sub_en: "Hoodies, jackets & layers",
-        cta_bn: "কালেকশন দেখুন",
-        cta_en: "Shop Now",
-        href: "/shop/winter-collection",
-      },
-    ][idx % 4];
+  const campaigns: HeroCampaignSlide[] = [
+    PANJABI_HERO_SLIDE,
+    ...slides.slice(0, 4).map((product, idx) => {
+      const copy = [
+        {
+          eyebrow_bn: "শীতকালীন কালেকশন",
+          eyebrow_en: "WINTER '26",
+          headline_bn: "শীতের নতুন অনুভূতি",
+          headline_en: "A New Feel For Winter",
+          sub_bn: "নরম ফ্লিস, নিখুঁত ফিটিং",
+          sub_en: "Soft fleece, tailored comfort",
+          cta_bn: "কালেকশন দেখুন",
+          cta_en: "Shop Now",
+          href: "/shop/winter-collection",
+        },
+        {
+          eyebrow_bn: "পোলো এডিট",
+          eyebrow_en: "POLO EDIT",
+          headline_bn: "ক্লাসিক পিকে পোলো",
+          headline_en: "Classic Pique Polos",
+          sub_bn: "অফিস ও প্রতিদিনের আরাম",
+          sub_en: "Crisp breathable collar fit",
+          cta_bn: "কালেকশন দেখুন",
+          cta_en: "Shop Now",
+          href: "/shop/polo-t-shirts",
+        },
+        {
+          eyebrow_bn: "ডেইলি কটন",
+          eyebrow_en: "DAILY COTTON",
+          headline_bn: "প্রিমিয়াম কটন টি-শার্ট",
+          headline_en: "Premium Cotton Tees",
+          sub_bn: "প্রতিদিনের ফ্রেশ লুক",
+          sub_en: "Clean everyday cotton comfort",
+          cta_bn: "কালেকশন দেখুন",
+          cta_en: "Shop Now",
+          href: "/shop/t-shirts",
+        },
+        {
+          eyebrow_bn: "মেনস ও বেবি",
+          eyebrow_en: "SEASONAL EDIT",
+          headline_bn: "উইন্টার মেনস কালেকশন",
+          headline_en: "Winter Menswear Edit",
+          sub_bn: "হুডি, জ্যাকেট ও লেয়ারিং",
+          sub_en: "Hoodies, jackets & layers",
+          cta_bn: "কালেকশন দেখুন",
+          cta_en: "Shop Now",
+          href: "/shop/winter-collection",
+        },
+      ][idx % 4];
 
-    return {
-      id: product.id,
-      product,
-      imageUrl: HERO_SLIDE_IMAGES[idx % HERO_SLIDE_IMAGES.length],
-      ...copy,
-    };
-  });
+      return {
+        id: product.id,
+        product,
+        imageUrl: HERO_SLIDE_IMAGES[idx % HERO_SLIDE_IMAGES.length],
+        imageObjectClass: "object-cover object-top",
+        ...copy,
+      };
+    }),
+  ];
 
   useEffect(() => {
     if (!mounted || campaigns.length <= 1 || isPaused || ctaHovered) {
@@ -199,8 +219,8 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                   width={1920}
                   height={1080}
                   loading="eager"
-                  style={{ transform: isActive ? "scale(1.06)" : "scale(1)" }}
-                  className="h-full w-full object-cover object-top transition-transform duration-[1200ms] ease-out"
+                  style={{ transform: isActive ? "scale(1.04)" : "scale(1)" }}
+                  className={`h-full w-full ${slide.imageObjectClass ?? "object-cover object-top"} transition-transform duration-[1200ms] ease-out`}
                 />
               </motion.div>
 
@@ -274,7 +294,7 @@ export function LookbookHero({ slides }: LookbookHeroProps) {
                       delay: isActive ? 0.31 : 0,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="hidden sm:block text-[15px] sm:text-[16px] font-normal leading-relaxed text-[var(--color-primary-contrast)]/85 max-w-[40ch]"
+                    className="text-[13.5px] sm:text-[16px] font-normal leading-relaxed text-[var(--color-primary-contrast)]/90 max-w-[40ch]"
                   >
                     {locale === "bn" ? slide.sub_bn : slide.sub_en}
                   </motion.p>

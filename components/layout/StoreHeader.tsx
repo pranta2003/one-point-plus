@@ -271,10 +271,13 @@ export function StoreHeader() {
               {(locale === "bn"
                 ? settings.announcement_bn ||
                   settings.announcement_bar_bn ||
-                  "ক্রিসমাস ও শীতকালীন অফার — সর্বোচ্চ ৪০% পর্যন্ত ছাড়"
+                  "পাঞ্জাবি ও শীতকালীন অফার — ২০% ছাড় · পাঞ্জাবিতে সারা বাংলাদেশে ফ্রি ডেলিভারি"
                 : settings.announcement_en ||
-                  "Christmas & Winter Offer — Up to 40% Off"
-              ).replace(/\s*[·•-]\s*(এখনই দেখুন|Shop Special Offers)\s*$/i, "")}
+                  "Panjabi & Winter Offer — 20% Off · Free Nationwide Panjabi Delivery"
+              )
+                .replace(/৪০%/g, "২০%")
+                .replace(/40%/g, "20%")
+                .replace(/\s*[·•-]\s*(এখনই দেখুন|Shop Special Offers)\s*$/i, "")}
             </span>
             <span
               className={`shrink-0 inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-[2px] bg-[#16221F] text-[#FED90B] border border-[#16221F] group-hover/ribbon:bg-[#0F4C4B] group-hover/ribbon:text-[#FFFFFF] group-hover/ribbon:border-[#0F4C4B] transition-colors duration-150 font-bold leading-none ${
