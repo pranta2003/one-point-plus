@@ -81,7 +81,7 @@ export function PanjabiPromoModal() {
       role="dialog"
       aria-modal="true"
       aria-label={
-        locale === "bn" ? "পাঞ্জাবিতে ২০% ছাড়" : "20% Off Panjabi Edit"
+        locale === "bn" ? "পাঞ্জাবিতে ২০% ছাড়" : "20% Off Panjabi Collection"
       }
       data-panjabi-promo-modal="true"
       data-lenis-prevent
@@ -132,11 +132,15 @@ export function PanjabiPromoModal() {
           </span>
 
           <h2
-            className={`text-[22px] sm:text-[26px] font-bold text-[#16221F] leading-snug ${
-              locale === "en" ? "font-serif tracking-[-0.01em]" : ""
+            className={`text-[#16221F] ${
+              locale === "en"
+                ? "font-editorial-promo italic font-semibold text-[26px] sm:text-[30px] tracking-[-0.02em] leading-[1.12]"
+                : "text-[23px] sm:text-[27px] font-bold tracking-[-0.015em] leading-[1.22]"
             }`}
           >
-            {locale === "bn" ? "পাঞ্জাবিতে ২০% ছাড়" : "20% Off Panjabi Edit"}
+            {locale === "bn"
+              ? "পাঞ্জাবিতে ২০% ছাড়"
+              : "20% Off Panjabi Collection"}
           </h2>
 
           <p className="text-[13.5px] text-[#574D43] leading-relaxed">

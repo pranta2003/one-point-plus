@@ -65,6 +65,7 @@
   --font-sans: var(--font-hind), var(--font-jakarta), system-ui, -apple-system, sans-serif;
   --font-en: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   --font-editorial: var(--font-display-serif), Georgia, serif;
+  --font-promo-serif: var(--font-playfair), var(--font-display-serif), Georgia, serif;
 
   /* HeroUI v3 Flat Editorial Overrides */
   --radius: 0.125rem;
@@ -166,6 +167,10 @@ select {
 
 .font-brand {
   font-family: var(--font-en);
+}
+
+.font-editorial-promo {
+  font-family: var(--font-promo-serif);
 }
 
 /* Strip HeroUI default shadows and glow rings for sharp retail surfaces */

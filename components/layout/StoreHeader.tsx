@@ -255,17 +255,17 @@ export function StoreHeader() {
           ref={announcementRef}
           data-announcement-bar="true"
           data-collapsed={hideAnnouncement ? "true" : "false"}
-          className="bg-[#FED90B] text-[#16221F] h-[32px] lg:h-[44px] border-b border-[#16221F]/15 overflow-hidden"
+          className="bg-[#FED90B] text-[#16221F] min-h-[32px] lg:h-[44px] border-b border-[#16221F]/15"
         >
           <Link
             href="/shop?filter=offers"
-            className="group/ribbon mx-auto max-w-[1440px] px-3 sm:px-6 h-full flex items-center justify-center gap-2 lg:gap-2.5 text-center hover:bg-[#f2ce05] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16221F]"
+            className="group/ribbon mx-auto max-w-[1440px] px-3 sm:px-6 min-h-[32px] lg:h-full py-0.5 lg:py-1.5 flex items-center justify-center gap-2 lg:gap-2.5 text-center hover:bg-[#f2ce05] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#16221F]"
           >
             <span
-              className={`block min-w-0 truncate lg:whitespace-nowrap font-semibold leading-none ${
+              className={`block min-w-0 truncate lg:whitespace-nowrap font-semibold leading-normal py-0.5 ${
                 locale === "en"
                   ? "text-[11px] sm:text-[12.5px] lg:text-[14.5px] tracking-[0.05em] lg:tracking-[0.06em] uppercase font-brand"
-                  : "text-[11.5px] sm:text-[13.5px] lg:text-[16px] tracking-[0.01em] lg:tracking-[0.02em]"
+                  : "text-[11.5px] sm:text-[13.5px] lg:text-[15.5px] tracking-[0.01em] lg:tracking-[0.02em]"
               }`}
             >
               {(locale === "bn"
@@ -280,7 +280,7 @@ export function StoreHeader() {
                 .replace(/\s*[·•-]\s*(এখনই দেখুন|Shop Special Offers)\s*$/i, "")}
             </span>
             <span
-              className={`shrink-0 inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-[2px] bg-[#16221F] text-[#FED90B] border border-[#16221F] group-hover/ribbon:bg-[#0F4C4B] group-hover/ribbon:text-[#FFFFFF] group-hover/ribbon:border-[#0F4C4B] transition-colors duration-150 font-bold leading-none ${
+              className={`shrink-0 inline-flex items-center px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-[2px] bg-[#16221F] text-[#FED90B] border border-[#16221F] group-hover/ribbon:bg-[#0F4C4B] group-hover/ribbon:text-[#FFFFFF] group-hover/ribbon:border-[#0F4C4B] transition-colors duration-150 font-bold leading-snug ${
                 locale === "en"
                   ? "text-[9.5px] lg:text-[11px] tracking-[0.06em] lg:tracking-[0.08em] uppercase font-brand"
                   : "text-[10px] lg:text-[12px]"
@@ -293,7 +293,7 @@ export function StoreHeader() {
 
         {/* Main Header: Deep Pine-Charcoal (#16221F) */}
         <div className="mx-auto max-w-[1440px] px-2.5 sm:px-6">
-          <div className="flex flex-nowrap items-center justify-between gap-2 lg:gap-3 h-[56px] lg:h-16">
+          <div className="flex flex-nowrap items-center justify-between gap-2 lg:gap-3 h-[54px] lg:h-16">
           {/* Left: Mobile Menu Button + BrandLogo */}
           <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
             <button

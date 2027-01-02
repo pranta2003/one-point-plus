@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Hind_Siliguri, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreProvider";
 import { SmoothScrollProvider } from "@/components/layout/SmoothScrollProvider";
@@ -23,6 +23,15 @@ const cormorantGaramond = Cormorant_Garamond({
   variable: "--font-display-serif",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -70,7 +79,7 @@ export default function RootLayout({
     <html
       lang="bn"
       suppressHydrationWarning
-      className={`${hindSiliguri.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} h-full`}
+      className={`${hindSiliguri.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} ${playfairDisplay.variable} h-full`}
     >
       <body
         suppressHydrationWarning
