@@ -67,6 +67,10 @@
   --font-editorial: var(--font-display-serif), Georgia, serif;
   --font-promo-serif: var(--font-playfair), var(--font-display-serif), Georgia, serif;
 
+  /* Editorial Motion Tokens (GPU-only) */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
   /* HeroUI v3 Flat Editorial Overrides */
   --radius: 0.125rem;
   --field-radius: 0.125rem;
@@ -224,6 +228,53 @@ select {
   pointer-events: none;
 }
 
+/* Luxury Editorial GPU Motion Utilities */
+@keyframes opp-page-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.opp-page-enter {
+  animation: opp-page-enter 240ms var(--ease-editorial) both;
+}
+
+@keyframes opp-badge-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.opp-badge-pop {
+  animation: opp-badge-pop 260ms var(--ease-editorial) both;
+}
+
+@keyframes opp-tab-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.opp-tab-enter {
+  animation: opp-tab-enter 200ms var(--ease-editorial) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -251,6 +302,14 @@ select {
   .opp-shimmer::after {
     animation: none !important;
     display: none !important;
+  }
+
+  .opp-page-enter,
+  .opp-badge-pop,
+  .opp-tab-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
